@@ -221,3 +221,4 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
     </div>
   );
 };
+

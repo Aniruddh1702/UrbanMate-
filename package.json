@@ -10,9 +10,15 @@
   ],
   "scripts": {
     "dev:server": "npm run dev --workspace=server",
+    "dev:client": "npm run dev --workspace=client",
+    "seed:server": "npm run seed --workspace=server",
     "build:shared": "npm run build --workspace=@urbanmate/shared",
     "build:server": "npm run build --workspace=server",
+    "build:client": "npm run build --workspace=client",
+    "build:all": "npm run build:shared && npm run build:server && npm run build:client",
     "test:server": "npm run test --workspace=server",
+    "test:e2e": "npm run test --workspace=server -- tests/e2e/e2eUserJourney.test.ts",
+    "test:all": "npm run test:server",
     "lint:server": "npm run lint --workspace=server",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
