@@ -44,3 +44,4 @@ router.post('/logout', authenticate, authController.logout);
 router.get('/me', authenticate, authController.getMe);
 
 export const authRoutes = router;
+

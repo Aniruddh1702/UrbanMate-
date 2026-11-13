@@ -50,3 +50,4 @@ describe('JWT Token Utilities', () => {
     expect(() => verifyAccessToken('invalid.token.structure')).toThrow(AppError);
   });
 });
+
