@@ -32,3 +32,4 @@ export const getOpenApiSpec = (_req: Request, res: Response): void => {
   res.setHeader('Content-Type', 'text/yaml');
   fs.createReadStream(specPath).pipe(res);
 };
+

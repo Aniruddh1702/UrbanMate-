@@ -27,3 +27,4 @@ export const serviceFilterQuerySchema = paginationQuerySchema.extend({
 });
 
 export type ServiceFilterQuery = z.infer<typeof serviceFilterQuerySchema>;
+

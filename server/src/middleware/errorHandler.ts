@@ -15,17 +15,20 @@ export const errorHandler = (
   const timestamp = new Date().toISOString();
 
   // Handle Zod validation errors
-  if (err instanceof ZodError) {
+  if (err instanceof ZodError || err.name === 'ZodError') {
+    const zodErr = err as ZodError;
     res.status(422).json({
       success: false,
       error: {
         code: ErrorCode.VALIDATION_ERROR,
         message: 'Request validation failed',
-        details: err.issues.map((issue) => ({
-          field: issue.path.join('.'),
-          message: issue.message,
-          code: issue.code,
-        })),
+        details: zodErr.issues
+          ? zodErr.issues.map((issue) => ({
+              field: issue.path.join('.'),
+              message: issue.message,
+              code: issue.code,
+            }))
+          : [],
         timestamp,
       },
     });

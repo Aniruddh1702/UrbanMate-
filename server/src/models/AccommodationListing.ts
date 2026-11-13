@@ -161,3 +161,4 @@ export const AccommodationListing = model<IAccommodationListing>(
   'AccommodationListing',
   accommodationListingSchema
 );
+

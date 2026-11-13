@@ -25,3 +25,4 @@ export interface CollegeDTO {
   createdAt: string;
   updatedAt: string;
 }
+

@@ -100,3 +100,4 @@ userSchema.methods['setRefreshToken'] = async function (
 };
 
 export const User = model<IUser, IUserModel>('User', userSchema);
+

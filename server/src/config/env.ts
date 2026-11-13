@@ -18,6 +18,10 @@ const envSchema = z.object({
     .default('info'),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(900000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(100),
+  JWT_SECRET: z.string().min(16).default('urbanmate_dev_jwt_secret_key_minimum_32_chars'),
+  JWT_EXPIRES_IN: z.string().default('15m'),
+  REFRESH_TOKEN_SECRET: z.string().min(16).default('urbanmate_dev_refresh_token_secret_min_32_chars'),
+  REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

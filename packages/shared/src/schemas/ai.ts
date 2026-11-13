@@ -16,3 +16,4 @@ export const aiChatRequestSchema = z.object({
 });
 
 export type AIChatRequestInput = z.infer<typeof aiChatRequestSchema>;
+

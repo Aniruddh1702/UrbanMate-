@@ -61,3 +61,4 @@ collegeSchema.index({ location: '2dsphere' });
 collegeSchema.index({ cityId: 1, name: 1 });
 
 export const College = model<ICollege>('College', collegeSchema);
+

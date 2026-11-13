@@ -23,3 +23,4 @@ describe('User Model Password Hashing with Argon2', () => {
     expect(isWrongMatch).toBe(false);
   });
 });
+

@@ -84,3 +84,4 @@ export const StudentProfile = model<IStudentProfile>(
   'StudentProfile',
   studentProfileSchema
 );
+

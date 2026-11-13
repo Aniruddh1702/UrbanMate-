@@ -54,3 +54,4 @@ citySchema.index({ name: 1, state: 1 }, { unique: true });
 citySchema.index({ location: '2dsphere' });
 
 export const City = model<ICity>('City', citySchema);
+

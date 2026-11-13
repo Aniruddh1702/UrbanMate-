@@ -66,3 +66,4 @@ export interface AccommodationListingDTO {
   createdAt: string;
   updatedAt: string;
 }
+

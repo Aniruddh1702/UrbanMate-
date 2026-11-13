@@ -28,3 +28,4 @@ export interface ServiceListingDTO {
   createdAt: string;
   updatedAt: string;
 }
+

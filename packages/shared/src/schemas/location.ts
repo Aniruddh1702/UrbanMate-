@@ -29,3 +29,4 @@ export const createCollegeSchema = z.object({
 });
 
 export type CreateCollegeInput = z.infer<typeof createCollegeSchema>;
+

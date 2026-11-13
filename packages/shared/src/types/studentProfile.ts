@@ -52,3 +52,4 @@ export interface StudentProfileDTO {
   createdAt: string;
   updatedAt: string;
 }
+

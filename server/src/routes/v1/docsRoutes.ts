@@ -6,3 +6,4 @@ const router = Router();
 router.get('/openapi.yaml', getOpenApiSpec);
 
 export const docsRoutes = router;
+

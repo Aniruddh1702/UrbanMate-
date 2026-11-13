@@ -37,3 +37,4 @@ export type CreateStudentProfileInput = z.infer<typeof createStudentProfileSchem
 export const updateStudentProfileSchema = createStudentProfileSchema.partial();
 
 export type UpdateStudentProfileInput = z.infer<typeof updateStudentProfileSchema>;
+

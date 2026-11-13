@@ -62,3 +62,4 @@ export const accommodationFilterQuerySchema = paginationQuerySchema.extend({
 });
 
 export type AccommodationFilterQuery = z.infer<typeof accommodationFilterQuerySchema>;
+

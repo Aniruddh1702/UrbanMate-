@@ -73,3 +73,4 @@ export const AIConversation = model<IAIConversation>(
   'AIConversation',
   aiConversationSchema
 );
+

@@ -36,3 +36,4 @@ export interface AIChatResponseDTO {
   message: AIChatMessage;
   suggestions?: string[];
 }
+
