@@ -32,3 +32,4 @@ export const reportFilterQuerySchema = paginationQuerySchema.extend({
 });
 
 export type ReportFilterQuery = z.infer<typeof reportFilterQuerySchema>;
+

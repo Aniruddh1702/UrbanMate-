@@ -10,6 +10,8 @@ import { serviceRoutes } from './serviceRoutes.js';
 import { savedItemRoutes } from './savedItemRoutes.js';
 import { reportRoutes } from './reportRoutes.js';
 import { transportRoutes } from './transportRoutes.js';
+import { aiRoutes } from './aiRoutes.js';
+import { adminRoutes } from './adminRoutes.js';
 
 const router = Router();
 
@@ -24,5 +26,7 @@ router.use('/services', serviceRoutes);
 router.use('/saved', savedItemRoutes);
 router.use('/reports', reportRoutes);
 router.use('/transport', transportRoutes);
+router.use('/ai', aiRoutes);
+router.use('/admin', adminRoutes);
 
 export const v1Router = router;

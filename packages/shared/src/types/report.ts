@@ -35,3 +35,4 @@ export interface ReportDTO {
   createdAt: string;
   updatedAt: string;
 }
+

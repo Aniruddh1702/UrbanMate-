@@ -31,3 +31,4 @@ export const transportQuerySchema = z.object({
 });
 
 export type TransportQuery = z.infer<typeof transportQuerySchema>;
+

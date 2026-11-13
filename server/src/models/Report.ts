@@ -73,3 +73,4 @@ const reportSchema = new Schema<IReport>(
 reportSchema.index({ status: 1, createdAt: -1 });
 
 export const Report = model<IReport>('Report', reportSchema);
+
