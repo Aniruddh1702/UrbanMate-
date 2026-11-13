@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import {
+  Crown,
   Compass,
   MapPin,
   Building2,
@@ -9,14 +10,10 @@ import {
   Train,
   ShieldCheck,
   Clock,
-  ExternalLink,
   ChevronRight,
+  Sparkles,
   Layers,
-  Eye,
-  CheckCircle2,
-  Navigation,
-  Radio,
-  Crosshair,
+  Award,
 } from 'lucide-react';
 
 export interface CampusSpatialPOI {
@@ -33,104 +30,104 @@ export interface CampusSpatialPOI {
   image: string;
   tags: string[];
   description: string;
-  coords: { x: number; y: number }; // Percentage 0..100 in the radar view
+  coords: { x: number; y: number };
 }
 
 const DEFAULT_POIS: CampusSpatialPOI[] = [
   {
     id: 'central-campus',
-    name: 'IISc / Central Campus — Academic Hub',
+    name: 'IISc / Central University — Sovereign Academic Concourse',
     category: 'campus',
-    distanceToCampus: 'Campus Epicenter',
+    distanceToCampus: 'Academic Epicenter',
     walkMinutes: 0,
-    gateAccess: 'Main Gate & Library Concourse',
+    gateAccess: 'Grand Portal & Heritage Library',
     priceNote: 'University Core',
     rating: 4.9,
     verified: true,
     address: 'CV Raman Rd, Bengaluru, Karnataka 560012',
     image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80',
-    tags: ['Main Concourse', 'Central Library', 'Research Labs', 'Shuttle Terminal'],
-    description: 'Central academic headquarters with 24/7 digital library, research labs, student council helpdesk, and campus transit node.',
+    tags: ['Grand Concourse', '24/7 Archival Library', 'Scholars Hall', 'Campus Transit'],
+    description: 'Central academic headquarters featuring 7-tier archival library, student council chambers, and private university transit hub.',
     coords: { x: 50, y: 50 },
   },
   {
     id: 'poi-cambridge-pg',
     name: 'Stanza Living — Cambridge House',
     category: 'pg',
-    distanceToCampus: '250m from Gate 2',
+    distanceToCampus: '250m from Portal 2',
     walkMinutes: 3,
-    gateAccess: 'Gate 2 Pedestrian Corridor',
-    priceNote: '₹11,000/mo (3x Meals)',
+    gateAccess: 'Portal 2 Pedestrian Boulevard',
+    priceNote: '₹11,000/mo (Chef Prepared Dining)',
     rating: 4.8,
     verified: true,
     address: '88, 7th Cross, Koramangala 4th Block, Bengaluru',
     image: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80',
-    tags: ['Biometric Entry', '100 Mbps Wi-Fi', 'Daily Meals', 'Quiet Study Bay'],
-    description: 'High-rated verified student living with dedicated quiet study bays, high-speed fiber, and biometric perimeter access.',
+    tags: ['Biometric Access', 'Fiber Wi-Fi', 'Artisanal Meals', 'Quiet Study Chambers'],
+    description: 'Distinguished collegiate living featuring silent oak study bays, high-speed fiber connectivity, and sovereign perimeter security.',
     coords: { x: 34, y: 38 },
   },
   {
     id: 'poi-zolo-scholar',
-    name: 'Zolo Scholar — Boys Residency',
+    name: 'Zolo Scholar — Gentlemen Residency',
     category: 'hostel',
-    distanceToCampus: '400m from Gate 1',
+    distanceToCampus: '400m from Portal 1',
     walkMinutes: 5,
-    gateAccess: 'Gate 1 via SG Palya Road',
+    gateAccess: 'Portal 1 via SG Palya Road',
     priceNote: '₹9,500/mo (Double Sharing)',
     rating: 4.6,
     verified: true,
     address: '14, Bhavani Nagar, SG Palya, Bengaluru',
     image: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80',
-    tags: ['Boys Only', 'Power Backup', 'Gym Included', 'No Curfew'],
-    description: 'Designed exclusively for university scholars. Equipped with gym facilities, backup generators, and 24/7 resident warden.',
+    tags: ['Gentlemen Only', 'Power Reserve', 'Gymnasium', '24/7 Warden'],
+    description: 'Curated for university scholars. Equipped with wellness gymnasium, full generator backup, and round-the-clock resident warden.',
     coords: { x: 68, y: 32 },
   },
   {
     id: 'poi-annapoorna-tiffin',
-    name: 'Annapoorna Student Mess & Dabba Service',
+    name: 'Annapurna Royal Mess & Dining Service',
     category: 'food',
-    distanceToCampus: '180m from Library Gate',
+    distanceToCampus: '180m from Library Arch',
     walkMinutes: 2,
-    gateAccess: 'Library Gate Back Alley',
-    priceNote: '₹2,800/mo (Lunch + Dinner)',
+    gateAccess: 'Library Arch Boulevard',
+    priceNote: '₹2,800/mo (Daily Gourmet Dabbas)',
     rating: 4.7,
     verified: true,
     address: '32/1, 1st Cross, Tavarekere Main Rd, Bengaluru',
     image: 'https://images.unsplash.com/photo-1613292443284-c772179f8006?auto=format&fit=crop&w=800&q=80',
-    tags: ['Pure Veg Option', 'Clean Stainless Kitchen', 'Monthly Tiffin', 'Hygienic Prep'],
-    description: 'Student-favourite subscription mess offering wholesome hot rotis, lentils, rice and seasonal vegetables with doorstep tiffin delivery.',
+    tags: ['Pure Vegetarian', 'Stainless Brass Prep', 'Monthly Subscription', 'Hygienic Standards'],
+    description: 'Wholesome artisanal dining serving fresh hot phulkas, heritage lentils, organic rice and seasonal farm produce delivered to your doorstep.',
     coords: { x: 42, y: 64 },
   },
   {
     id: 'poi-metro-station',
-    name: 'Koramangala / Dairy Circle Metro Hub',
+    name: 'Koramangala Royal Transit Interchange',
     category: 'transit',
-    distanceToCampus: '650m (Direct Pathway)',
+    distanceToCampus: '650m (Direct Boulevard)',
     walkMinutes: 8,
-    gateAccess: 'Direct via Ring Road Skywalk',
-    priceNote: '₹20–₹45 Metro Fare',
+    gateAccess: 'Direct Ring Road Skywalk',
+    priceNote: 'Regulated BMRCL Smart Card',
     rating: 4.8,
     verified: true,
     address: 'Hosur Main Road, Bengaluru',
     image: 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=800&q=80',
-    tags: ['Green Line / Pink Line', 'Feeder Shuttles', 'Smart Card Concession', 'Auto Stand'],
-    description: 'Rapid transit interchange connecting to Kempegowda Majestic Terminal, MG Road, and Electronic City corridor in under 25 minutes.',
+    tags: ['Green & Pink Lines', 'Executive Feeder Shuttles', 'Student Concession', 'Chauffeur Stand'],
+    description: 'Rapid transit interchange connecting to Kempegowda Central, MG Road, and southern tech corridors in under 20 minutes.',
     coords: { x: 74, y: 72 },
   },
   {
     id: 'poi-hive-co-living',
-    name: 'The Hive — Academic Residences',
+    name: 'The Hive — Sovereign Residences',
     category: 'pg',
-    distanceToCampus: '500m from Main Gate',
+    distanceToCampus: '500m from Main Portal',
     walkMinutes: 6,
-    gateAccess: 'Main Gate via 5th Block',
-    priceNote: '₹14,000/mo (Single Studio)',
+    gateAccess: 'Main Portal via 4th Block',
+    priceNote: '₹14,000/mo (Executive Studio)',
     rating: 4.9,
     verified: true,
     address: '112, 80 Feet Road, Koramangala 4th Block, Bengaluru',
     image: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80',
-    tags: ['Co-Ed Living', 'Air Conditioned', 'Cafeteria Onsite', 'Rooftop Lounge'],
-    description: 'Boutique serviced student living with curated community events, modern acoustic workstations, high-speed fiber, and biometric security.',
+    tags: ['Co-Living', 'Air Conditioned', 'Private Cafe', 'Rooftop Solarium'],
+    description: 'Boutique serviced university suites featuring curated scholar salons, ergonomic oak desks, fiber internet, and biometric entry.',
     coords: { x: 25, y: 68 },
   },
 ];
@@ -142,7 +139,7 @@ interface CampusSpatialDeckProps {
 }
 
 export default function CampusSpatialDeck({
-  collegeName = 'IISc / Bangalore Campus',
+  collegeName = 'IISc / Bangalore Central Campus',
   onExploreAccommodations,
   onAskAIBuddy,
 }: CampusSpatialDeckProps) {
@@ -160,39 +157,38 @@ export default function CampusSpatialDeck({
   }, [selectedPOIId]);
 
   return (
-    <div className="terminal-card rounded-sm overflow-hidden border border-surface-border bg-surface-raised">
-      {/* Top Telemetry Header */}
-      <div className="p-4 border-b border-surface-border bg-[#0C0E14] flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="rounded-sm overflow-hidden border border-gold-DEFAULT/30 bg-[#0C121E] shadow-royal-card">
+      {/* Top Royal Header */}
+      <div className="p-5 border-b border-gold-DEFAULT/20 bg-gradient-to-r from-[#0C121E] via-[#101826] to-[#0C121E] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1 font-mono text-[11px]">
-            <span className="flex items-center gap-1.5 text-signal-amber font-semibold">
-              <Crosshair className="w-3.5 h-3.5" />
-              <span>SPATIAL_ISOCHRONE_ENGINE</span>
-            </span>
-            <span className="text-steel-600">|</span>
-            <span className="text-steel-400">1000M CAMPUS RADAR</span>
+          <div className="flex items-center gap-2 mb-1 font-display text-[11px] text-gold-DEFAULT">
+            <Compass className="w-4 h-4 text-gold-DEFAULT" />
+            <span className="tracking-widest uppercase font-bold">SOVEREIGN CARTOGRAPHY · 1000M RADIUS</span>
           </div>
-          <h2 className="text-base font-semibold text-white tracking-tight">
-            Campus Walking Perimeters: <span className="text-signal-amber">{collegeName.split('(')[0].trim()}</span>
+          <h2 className="text-xl font-serif font-bold text-white tracking-tight">
+            Imperial Campus Radar: <span className="text-gold-200">{collegeName.split('/')[0].trim()}</span>
           </h2>
+          <p className="font-serif-italic text-xs text-gold-300/80 mt-0.5">
+            Architectural distance rings mapping verified residences, dining halls, and campus portals.
+          </p>
         </div>
 
         {/* Category Controls */}
-        <div className="flex items-center gap-1.5 overflow-x-auto font-mono text-[11px]">
+        <div className="flex items-center gap-1.5 overflow-x-auto font-display text-[10px]">
           {[
-            { id: 'all', label: 'ALL_NODES' },
-            { id: 'pg', label: 'PGS' },
+            { id: 'all', label: 'ALL ESTATES' },
+            { id: 'pg', label: 'PREMIER PGS' },
             { id: 'hostel', label: 'HOSTELS' },
-            { id: 'food', label: 'MESS_TIFFIN' },
-            { id: 'transit', label: 'TRANSIT' },
+            { id: 'food', label: 'DINING & MESS' },
+            { id: 'transit', label: 'TRANSIT PORTALS' },
           ].map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id as any)}
-              className={`px-2.5 py-1 border transition-colors shrink-0 ${
+              className={`px-3 py-1.5 border transition-all shrink-0 rounded-sm ${
                 activeCategory === cat.id
-                  ? 'bg-signal-amber text-obsidian-950 font-bold border-signal-amber'
-                  : 'bg-[#090A0D] border-surface-border text-steel-400 hover:text-white hover:border-steel-600'
+                  ? 'btn-gold shadow-sm'
+                  : 'bg-[#080D15] border-gold-DEFAULT/25 text-steel-400 hover:text-gold-200 hover:border-gold-DEFAULT/50'
               }`}
             >
               {cat.label}
@@ -201,39 +197,39 @@ export default function CampusSpatialDeck({
         </div>
       </div>
 
-      {/* Main Split Workbench: Radar Isochrone (Left 7 cols) & POI Dossier (Right 5 cols) */}
+      {/* Main Split: Astrolabe Vector Map (Left 7) & Royal Grant Dossier (Right 5) */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: Vector Radar Canvas */}
-        <div className="lg:col-span-7 p-6 bg-[#090A0D] relative flex items-center justify-center min-h-[420px] border-b lg:border-b-0 lg:border-r border-surface-border select-none">
-          {/* Subtle Grid Lines */}
-          <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
+        {/* Left: Astrolabe Vector Map */}
+        <div className="lg:col-span-7 p-6 bg-[#070A10] relative flex items-center justify-center min-h-[420px] border-b lg:border-b-0 lg:border-r border-gold-DEFAULT/20 select-none">
+          {/* Subtle Royal Radial Glow */}
+          <div className="absolute inset-0 bg-royal-pattern opacity-30 pointer-events-none" />
 
-          {/* Coordinate Crosshairs */}
-          <div className="absolute inset-x-0 top-1/2 h-[1px] bg-surface-border pointer-events-none" />
-          <div className="absolute inset-y-0 left-1/2 w-[1px] bg-surface-border pointer-events-none" />
+          {/* Coordinate Crosshairs in Gold Hairlines */}
+          <div className="absolute inset-x-0 top-1/2 h-[1px] bg-gold-DEFAULT/15 pointer-events-none" />
+          <div className="absolute inset-y-0 left-1/2 w-[1px] bg-gold-DEFAULT/15 pointer-events-none" />
 
-          {/* Concentric Walking Isochrone Rings */}
-          <div className="relative w-80 h-80 sm:w-96 sm:h-96 rounded-full border border-surface-border flex items-center justify-center">
+          {/* Concentric Golden Astrolabe Rings */}
+          <div className="relative w-80 h-80 sm:w-96 sm:h-96 rounded-full border border-gold-DEFAULT/25 flex items-center justify-center shadow-royal-glow">
             {/* 1000m Outer Ring */}
-            <span className="absolute top-2 left-1/2 -translate-x-1/2 text-[9px] font-mono text-steel-600 bg-[#090A0D] px-1 border border-surface-border">
-              1000M // 12 MIN WALK
+            <span className="absolute top-2 left-1/2 -translate-x-1/2 text-[9px] font-display text-gold-DEFAULT/60 bg-[#070A10] px-2 border border-gold-DEFAULT/20">
+              1000M · 12 MIN STROLL
             </span>
 
             {/* 500m Mid Ring */}
-            <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-full border border-surface-border/80 flex items-center justify-center relative">
-              <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-mono text-steel-600 bg-[#090A0D] px-1 border border-surface-border">
-                500M // 6 MIN
+            <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-full border border-gold-DEFAULT/30 flex items-center justify-center relative">
+              <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-display text-gold-DEFAULT/70 bg-[#070A10] px-2 border border-gold-DEFAULT/20">
+                500M · 6 MIN
               </span>
 
               {/* 250m Inner Ring */}
-              <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-signal-amber/30 flex items-center justify-center relative">
-                <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-mono text-signal-amber/80 bg-[#090A0D] px-1 border border-surface-border">
-                  250M // 3 MIN
+              <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-gold-DEFAULT/45 flex items-center justify-center relative">
+                <span className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-display text-gold-DEFAULT bg-[#070A10] px-2 border border-gold-DEFAULT/30 font-bold">
+                  250M · 3 MIN
                 </span>
               </div>
             </div>
 
-            {/* Render POI Nodes */}
+            {/* Render POI Nodes as Gilded Crest Badges */}
             {filteredPOIs.map((poi) => {
               const isSelected = poi.id === selectedPOIId;
               const isCampus = poi.category === 'campus';
@@ -252,25 +248,25 @@ export default function CampusSpatialDeck({
                   <div className="relative flex items-center justify-center">
                     {/* Ring highlight when active */}
                     {isSelected && (
-                      <span className="absolute -inset-2 rounded-full border border-signal-amber animate-ping opacity-75" />
+                      <span className="absolute -inset-2.5 rounded-full border border-gold-DEFAULT animate-ping opacity-60" />
                     )}
 
                     <div
-                      className={`w-6 h-6 border flex items-center justify-center text-[10px] font-mono transition-transform ${
+                      className={`w-7 h-7 border rounded-full flex items-center justify-center text-[10px] font-display transition-all ${
                         isCampus
-                          ? 'bg-signal-amber border-signal-amber text-obsidian-950 font-bold'
+                          ? 'btn-gold shadow-royal-gold font-bold scale-110'
                           : isSelected
-                          ? 'bg-white text-obsidian-950 border-white font-bold scale-110'
-                          : 'bg-[#111319] border-surface-border text-steel-300 hover:border-signal-amber hover:text-white'
+                          ? 'bg-gold-DEFAULT text-black border-gold-DEFAULT font-bold scale-125 shadow-royal-gold'
+                          : 'bg-[#0E1523] border-gold-DEFAULT/40 text-gold-200 hover:border-gold-DEFAULT hover:text-white'
                       }`}
                     >
-                      {isCampus ? 'HQ' : poi.walkMinutes}m
+                      {isCampus ? '🏛' : `${poi.walkMinutes}m`}
                     </div>
 
                     {/* Tooltip on hover */}
-                    <div className="absolute bottom-full mb-1.5 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
-                      <span className="bg-[#0C0E14] border border-surface-border px-2 py-1 text-[10px] font-mono text-white whitespace-nowrap shadow-panel">
-                        {poi.name} · {poi.walkMinutes}m walk
+                    <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-30">
+                      <span className="bg-[#0D131F] border border-gold-DEFAULT/40 px-2.5 py-1 text-[11px] font-serif text-white whitespace-nowrap shadow-royal-card">
+                        {poi.name} · {poi.walkMinutes} min stroll
                       </span>
                     </div>
                   </div>
@@ -279,57 +275,60 @@ export default function CampusSpatialDeck({
             })}
           </div>
 
-          {/* Compass Rose / Telemetry legend */}
-          <div className="absolute bottom-3 left-3 text-[10px] font-mono text-steel-500 bg-[#0C0E14]/90 p-2 border border-surface-border space-y-0.5">
-            <div>RADAR: CONCENTRIC ISOCHRONES</div>
-            <div>ORIGIN: IISc CAMPUS CONCOURSE</div>
-            <div className="text-signal-amber">ACTIVE: {selectedPOI.name.slice(0, 24)}...</div>
+          {/* Compass Rose Legend */}
+          <div className="absolute bottom-3 left-3 text-[10px] font-display text-gold-400/80 bg-[#0C121E]/95 p-2.5 border border-gold-DEFAULT/30 space-y-0.5 rounded-sm">
+            <div className="font-bold text-gold-200">ASTROLABE RADAR · BENGALURU</div>
+            <div>ORIGIN: CENTRAL CAMPUS MAIN GATE</div>
+            <div className="text-gold-DEFAULT font-semibold">SELECTED: {selectedPOI.name.slice(0, 24)}...</div>
           </div>
         </div>
 
         {/* Right: Selected Node Inspection Dossier */}
-        <div className="lg:col-span-5 p-6 bg-surface-raised flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-5 p-6 bg-[#0D131F] flex flex-col justify-between space-y-5">
           <div>
-            <div className="flex items-center justify-between font-mono text-[10px] text-steel-400 mb-2 border-b border-surface-border pb-2">
-              <span className="text-signal-amber uppercase tracking-wider">// NODE_INSPECTION_DOSSIER</span>
-              <span className="meta-tag">{selectedPOI.category.toUpperCase()}</span>
+            <div className="flex items-center justify-between font-display text-[10px] text-gold-400 border-b border-gold-DEFAULT/20 pb-2 mb-3">
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-widest text-gold-DEFAULT">
+                <Crown className="w-3.5 h-3.5" />
+                <span>ESTATE ARCHIVE DOSSIER</span>
+              </span>
+              <span className="royal-crest-tag">{selectedPOI.category}</span>
             </div>
 
-            <h3 className="text-base font-semibold text-white tracking-tight leading-snug">
+            <h3 className="text-lg font-serif font-bold text-white tracking-tight leading-snug">
               {selectedPOI.name}
             </h3>
 
-            <div className="mt-2 text-xs text-steel-400 flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-signal-amber shrink-0" />
+            <div className="mt-2 text-xs font-serif-italic text-gold-200 flex items-center gap-2">
+              <MapPin className="w-3.5 h-3.5 text-gold-DEFAULT shrink-0" />
               <span>{selectedPOI.address}</span>
             </div>
 
             {/* Quick Metrics Matrix */}
-            <div className="grid grid-cols-2 gap-2 mt-4 font-mono text-xs">
-              <div className="border border-surface-border bg-[#0C0E14] p-2.5">
-                <div className="text-[10px] text-steel-500 uppercase">PEDESTRIAN_TIME</div>
-                <div className="text-white font-semibold mt-0.5 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-signal-amber" />
-                  <span>{selectedPOI.walkMinutes} MIN WALK</span>
+            <div className="grid grid-cols-2 gap-3 mt-4 font-serif text-xs">
+              <div className="border border-gold-DEFAULT/20 bg-[#080D15] p-3 rounded-sm">
+                <div className="text-[10px] font-display text-gold-400 uppercase tracking-wider">PEDESTRIAN DISTANCE</div>
+                <div className="text-white font-bold mt-0.5 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-gold-DEFAULT" />
+                  <span>{selectedPOI.walkMinutes} MIN STROLL</span>
                 </div>
               </div>
 
-              <div className="border border-surface-border bg-[#0C0E14] p-2.5">
-                <div className="text-[10px] text-steel-500 uppercase">RATE_ESTIMATE</div>
-                <div className="text-signal-emerald font-semibold mt-0.5">
+              <div className="border border-gold-DEFAULT/20 bg-[#080D15] p-3 rounded-sm">
+                <div className="text-[10px] font-display text-gold-400 uppercase tracking-wider">TARIFF SCHEDULE</div>
+                <div className="text-gold-DEFAULT font-bold mt-0.5 font-tabular">
                   {selectedPOI.priceNote}
                 </div>
               </div>
             </div>
 
             {/* Description & Tags */}
-            <p className="mt-4 text-xs text-steel-300 leading-relaxed font-sans">
+            <p className="mt-4 text-xs text-steel-300 leading-relaxed font-serif">
               {selectedPOI.description}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-1.5">
               {selectedPOI.tags.map((tag, i) => (
-                <span key={i} className="meta-tag text-[10px]">
+                <span key={i} className="royal-crest-tag text-[9px]">
                   {tag}
                 </span>
               ))}
@@ -337,21 +336,21 @@ export default function CampusSpatialDeck({
           </div>
 
           {/* Dossier Bottom Actions */}
-          <div className="pt-4 border-t border-surface-border flex items-center justify-between gap-3 font-mono text-xs">
+          <div className="pt-4 border-t border-gold-DEFAULT/20 flex items-center justify-between gap-3 font-display text-xs">
             <button
               type="button"
-              onClick={() => onAskAIBuddy?.(`Tell me about ${selectedPOI.name} and how it compares to other options near campus`)}
-              className="px-3 py-2 border border-surface-border hover:border-signal-cyan text-steel-300 hover:text-white transition-colors"
+              onClick={() => onAskAIBuddy?.(`Inquire regarding ${selectedPOI.name} and provide concierge guidance for Christ/IISc scholars.`)}
+              className="px-3.5 py-2 border border-gold-DEFAULT/30 hover:border-gold-DEFAULT text-gold-200 hover:text-white transition-colors rounded-sm"
             >
-              QUERY_BUDDY
+              QUERY CONCIERGE
             </button>
 
             <button
               type="button"
               onClick={onExploreAccommodations}
-              className="px-4 py-2 bg-signal-amber hover:bg-amber-400 text-obsidian-950 font-bold transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 btn-gold rounded-sm flex items-center gap-1.5"
             >
-              <span>DISPATCH_LISTINGS</span>
+              <span>VIEW RESIDENCES</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

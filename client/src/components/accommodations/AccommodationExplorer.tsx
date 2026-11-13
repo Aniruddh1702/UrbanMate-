@@ -10,14 +10,14 @@ import {
 import { api } from '../../lib/api';
 import AccommodationCard from './AccommodationCard';
 import ComparisonModal from './ComparisonModal';
-import { Search, Scale, RefreshCw, AlertCircle, Building2, MapPin, Sliders, X, Check } from 'lucide-react';
+import { Crown, Search, Scale, RefreshCw, AlertCircle, Building2, MapPin, X, Check, Award } from 'lucide-react';
 
 const SAMPLE_LISTINGS: AccommodationListingDTO[] = [
   {
     id: 'sample-pg-1',
     ownerId: 'owner-1',
-    title: 'Stanza Living - Cambridge House (Opposite Campus Gate 2)',
-    description: 'Premium student living with 300 Mbps fiber internet, chef-prepared north/south Indian meals, biometric security, and dedicated silent study hall.',
+    title: 'Stanza Living - Cambridge House (Opposite Portal Gate 2)',
+    description: 'Premier collegiate residence featuring 300 Mbps dedicated fiber internet, chef-curated north/south Indian dining, biometric security, and private silent oak study hall.',
     type: AccommodationType.PG,
     targetGender: TargetGender.CO_ED,
     cityId: 'city-blr',
@@ -58,8 +58,8 @@ const SAMPLE_LISTINGS: AccommodationListingDTO[] = [
   {
     id: 'sample-pg-2',
     ownerId: 'owner-2',
-    title: 'Zolo Scholar - Boys Residency (5 Min walk to Campus Gate 1)',
-    description: 'Designed exclusively for university scholars. High-speed LAN ports in every room, gaming area, gym access, and 24/7 security warden.',
+    title: 'Zolo Scholar - Gentlemen Residency (5 Min stroll to Campus Portal 1)',
+    description: 'Bespoke estate designed exclusively for university scholars. High-speed LAN ports in every suite, gaming lounge, gymnasium access, and 24/7 security warden.',
     type: AccommodationType.PG,
     targetGender: TargetGender.BOYS,
     cityId: 'city-blr',
@@ -98,8 +98,8 @@ const SAMPLE_LISTINGS: AccommodationListingDTO[] = [
   {
     id: 'sample-pg-3',
     ownerId: 'owner-3',
-    title: 'Oxford Elite Girls Hostel (Dedicated Study Suites & Security)',
-    description: 'Female-only luxury accommodation with fingerprint entry, full power backup, attached bathrooms, and certified nutritionist-curated meals.',
+    title: 'Oxford Elite Ladies Residence (Dedicated Study Chambers & High Security)',
+    description: 'Ladies-only luxury accommodation with biometric fingerprint entry, uninterrupted power generator, attached marble bathrooms, and nutritionist-curated gourmet dining.',
     type: AccommodationType.HOSTEL,
     targetGender: TargetGender.GIRLS,
     cityId: 'city-blr',
@@ -161,7 +161,7 @@ export default function AccommodationExplorer() {
         setListings(res);
       }
     } catch (e) {
-      // Fallback preserved
+      // Preserve sample listings
     } finally {
       setLoading(false);
     }
@@ -178,7 +178,7 @@ export default function AccommodationExplorer() {
         return prev.filter((l) => l.id !== item.id);
       }
       if (prev.length >= 4) {
-        alert('Maximum 4 properties can be compared simultaneously.');
+        alert('A maximum of 4 estates may be compared simultaneously in the salon.');
         return prev;
       }
       return [...prev, item];
@@ -234,70 +234,70 @@ export default function AccommodationExplorer() {
   });
 
   return (
-    <section id="accommodations" className="py-8 bg-[#090A0D] text-steel-100 font-sans">
+    <section id="accommodations" className="py-6 bg-[#060910] text-[#F8F6F2] font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Header Ribbon */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4 border-b border-surface-border pb-4">
+        {/* Regal Header Banner */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 border-b border-gold-DEFAULT/25 pb-5">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] text-signal-amber mb-1 uppercase tracking-wider">
-              <Building2 className="w-3.5 h-3.5" />
-              <span>PROPERTY_DISPATCH_LEDGER // ZERO_BROKERAGE</span>
+            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT mb-1 uppercase tracking-widest">
+              <Crown className="w-4 h-4" />
+              <span>THE GRAND RESIDENCE LEDGER // ZERO BROKERAGE</span>
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-white">
-              Verified Residences & Student PGs
+            <h2 className="text-2xl font-serif font-bold tracking-tight text-white">
+              Sovereign Student Estates & PGs
             </h2>
-            <p className="text-xs text-steel-400 mt-1">
-              Physically verified room allocations with transparent Single/Double/Triple tariff matrices.
+            <p className="font-serif-italic text-xs text-gold-200/90 mt-1">
+              Hand-inspected collegiate residences with verified Single, Double, and Triple tariff schedules.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 font-mono text-xs">
-            <span className="meta-tag text-steel-300">
-              LEDGER_COUNT: <span className="text-white font-bold">{filteredListings.length}</span>
+          <div className="flex items-center gap-3 font-display text-xs">
+            <span className="royal-crest-tag">
+              CURATED ESTATES: <strong className="text-gold-DEFAULT">{filteredListings.length}</strong>
             </span>
             <button
               type="button"
               onClick={fetchBackendListings}
               disabled={loading}
-              className="p-1.5 border border-surface-border bg-surface-raised hover:border-steel-500 text-steel-300 hover:text-white transition-colors"
-              title="Refresh ledger"
+              className="p-2 border border-gold-DEFAULT/30 bg-[#0D131F] hover:border-gold-DEFAULT text-gold-200 hover:text-white transition-colors rounded-sm"
+              title="Refresh ledger archive"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
         </div>
 
-        {/* Technical Filter Ribbon */}
-        <div className="border border-surface-border bg-surface-raised p-4 mb-6 shadow-panel">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center font-mono text-xs">
+        {/* Refined Gilded Filter Ribbon */}
+        <div className="border border-gold-DEFAULT/30 bg-[#0D131F] p-5 mb-8 shadow-royal-card rounded-sm">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center font-display text-xs">
             {/* Search Input */}
             <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-steel-500" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-gold-DEFAULT/60" />
               <input
                 type="text"
-                placeholder="SEARCH_QUERY: NAME / LOCALITY..."
+                placeholder="SEARCH ESTATE, LOCALITY, OR PORTAL..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#08090C] border border-surface-border focus:border-signal-amber text-steel-100 text-xs pl-8 pr-3 py-1.5 rounded-sm outline-none font-mono"
+                className="w-full bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs pl-9 pr-3 py-2 rounded-sm outline-none font-sans"
               />
             </div>
 
             {/* Gender Toggle */}
-            <div className="flex items-center border border-surface-border bg-[#08090C] p-0.5">
+            <div className="flex items-center border border-gold-DEFAULT/25 bg-[#070A10] p-1 rounded-sm">
               {[
-                { id: 'all', label: 'ALL' },
-                { id: TargetGender.BOYS, label: 'BOYS' },
-                { id: TargetGender.GIRLS, label: 'GIRLS' },
-                { id: TargetGender.CO_ED, label: 'CO-ED' },
+                { id: 'all', label: 'ALL RESIDENCES' },
+                { id: TargetGender.BOYS, label: 'GENTLEMEN' },
+                { id: TargetGender.GIRLS, label: 'LADIES' },
+                { id: TargetGender.CO_ED, label: 'CO-LIVING' },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setSelectedGender(tab.id)}
-                  className={`flex-1 py-1 text-[10px] transition-colors ${
+                  className={`flex-1 py-1 text-[10px] transition-all rounded-sm ${
                     selectedGender === tab.id
-                      ? 'bg-signal-amber text-obsidian-950 font-bold'
-                      : 'text-steel-400 hover:text-white'
+                      ? 'btn-gold shadow-sm font-bold'
+                      : 'text-steel-400 hover:text-gold-200'
                   }`}
                 >
                   {tab.label}
@@ -306,10 +306,10 @@ export default function AccommodationExplorer() {
             </div>
 
             {/* Rent Range Slider */}
-            <div className="flex flex-col justify-center px-1">
-              <div className="flex justify-between items-center text-[10px] text-steel-400 mb-1">
-                <span>MAX_RENT:</span>
-                <span className="text-signal-amber font-semibold font-tabular">₹{maxRent.toLocaleString('en-IN')}/mo</span>
+            <div className="flex flex-col justify-center px-2">
+              <div className="flex justify-between items-center text-[11px] font-serif text-gold-200 mb-1">
+                <span>Maximum Tariff:</span>
+                <span className="text-gold-DEFAULT font-bold font-tabular">₹{maxRent.toLocaleString('en-IN')}/mo</span>
               </div>
               <input
                 type="range"
@@ -318,44 +318,44 @@ export default function AccommodationExplorer() {
                 step={1000}
                 value={maxRent}
                 onChange={(e) => setMaxRent(Number(e.target.value))}
-                className="w-full accent-amber-500 cursor-pointer h-1.5 bg-[#08090C]"
+                className="w-full accent-[#D4AF37] cursor-pointer h-1.5 bg-[#070A10]"
               />
             </div>
 
             {/* Amenity Segment Buttons */}
-            <div className="flex items-center gap-1.5 justify-end">
+            <div className="flex items-center gap-2 justify-end text-[10px]">
               <button
                 type="button"
                 onClick={() => setFilterMeals((p) => !p)}
-                className={`px-2 py-1 border text-[10px] transition-colors ${
+                className={`px-3 py-1.5 border transition-all rounded-sm ${
                   filterMeals
-                    ? 'bg-signal-amber text-obsidian-950 border-signal-amber font-bold'
-                    : 'border-surface-border bg-[#08090C] text-steel-400 hover:text-white'
+                    ? 'btn-gold font-bold'
+                    : 'border-gold-DEFAULT/25 bg-[#070A10] text-steel-400 hover:text-gold-200'
                 }`}
               >
-                MEALS_INC
+                GOURMET MEALS
               </button>
               <button
                 type="button"
                 onClick={() => setFilterAC((p) => !p)}
-                className={`px-2 py-1 border text-[10px] transition-colors ${
+                className={`px-3 py-1.5 border transition-all rounded-sm ${
                   filterAC
-                    ? 'bg-signal-cyan text-obsidian-950 border-signal-cyan font-bold'
-                    : 'border-surface-border bg-[#08090C] text-steel-400 hover:text-white'
+                    ? 'btn-gold font-bold'
+                    : 'border-gold-DEFAULT/25 bg-[#070A10] text-steel-400 hover:text-gold-200'
                 }`}
               >
-                AC_ROOMS
+                CLIMATE AC
               </button>
               <button
                 type="button"
                 onClick={() => setFilterPowerBackup((p) => !p)}
-                className={`px-2 py-1 border text-[10px] transition-colors ${
+                className={`px-3 py-1.5 border transition-all rounded-sm ${
                   filterPowerBackup
-                    ? 'bg-signal-emerald text-obsidian-950 border-signal-emerald font-bold'
-                    : 'border-surface-border bg-[#08090C] text-steel-400 hover:text-white'
+                    ? 'btn-gold font-bold'
+                    : 'border-gold-DEFAULT/25 bg-[#070A10] text-steel-400 hover:text-gold-200'
                 }`}
               >
-                DG_BACKUP
+                24/7 POWER
               </button>
             </div>
           </div>
@@ -363,7 +363,7 @@ export default function AccommodationExplorer() {
 
         {/* Listings Grid */}
         {filteredListings.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredListings.map((listing) => (
               <AccommodationCard
                 key={listing.id}
@@ -377,11 +377,11 @@ export default function AccommodationExplorer() {
             ))}
           </div>
         ) : (
-          <div className="border border-surface-border bg-surface-raised p-12 text-center max-w-md mx-auto rounded-sm font-mono text-xs">
-            <AlertCircle className="w-8 h-8 text-signal-amber mx-auto mb-3" />
-            <div className="text-white font-semibold mb-1">NO_PROPERTIES_FOUND</div>
-            <p className="text-steel-400 mb-4 font-sans text-xs">
-              No verified listings matched your filter constraints. Adjust ceiling budget or toggle off filters.
+          <div className="border border-gold-DEFAULT/30 bg-[#0D131F] p-12 text-center max-w-md mx-auto rounded-sm shadow-royal-card font-serif text-sm">
+            <Crown className="w-10 h-10 text-gold-DEFAULT mx-auto mb-3" />
+            <div className="text-white font-bold text-base mb-1 font-display">NO ESTATES LOCATED</div>
+            <p className="text-steel-400 mb-4 text-xs font-serif-italic">
+              No collegiate properties matched your current tariff parameters. Kindly relax the ceiling budget.
             </p>
             <button
               type="button"
@@ -393,20 +393,20 @@ export default function AccommodationExplorer() {
                 setFilterAC(false);
                 setFilterPowerBackup(false);
               }}
-              className="px-3 py-1.5 bg-signal-amber text-obsidian-950 font-bold"
+              className="px-4 py-2 btn-gold text-xs"
             >
-              RESET_FILTERS
+              RESET PARAMETERS
             </button>
           </div>
         )}
 
-        {/* Comparison Dock Bar */}
+        {/* Side-by-Side Comparison Dock */}
         {comparedListings.length > 0 && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0C0E14] text-white px-5 py-3 border border-surface-border shadow-panel flex items-center gap-6 font-mono text-xs">
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0D131F] text-white px-6 py-3.5 border border-gold-DEFAULT/40 shadow-royal-glow flex items-center gap-6 font-display text-xs rounded-sm">
             <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-signal-amber" />
+              <Scale className="w-4 h-4 text-gold-DEFAULT" />
               <span>
-                COMPARE_DOCK: <strong className="text-signal-amber">{comparedListings.length} OF 4</strong>
+                COMPARISON SALON: <strong className="text-gold-DEFAULT">{comparedListings.length} OF 4 SELECTED</strong>
               </span>
             </div>
 
@@ -414,16 +414,16 @@ export default function AccommodationExplorer() {
               <button
                 type="button"
                 onClick={() => setComparedListings([])}
-                className="text-steel-400 hover:text-white px-2 py-1"
+                className="text-steel-400 hover:text-white px-2 py-1 font-serif"
               >
-                [CLEAR]
+                Clear
               </button>
               <button
                 type="button"
                 onClick={() => setIsCompareModalOpen(true)}
-                className="bg-signal-amber text-obsidian-950 font-bold px-3 py-1"
+                className="btn-gold px-4 py-1.5 text-xs rounded-sm"
               >
-                OPEN_COMPARISON_MATRIX &rarr;
+                OPEN COMPARISON SALON &rarr;
               </button>
             </div>
           </div>
@@ -438,103 +438,103 @@ export default function AccommodationExplorer() {
             setComparedListings((prev) => prev.filter((l) => l.id !== id))
           }
           onContactListing={(item) => {
-            alert(`Direct warden contact opened for: ${item.title}`);
+            alert(`Concierge inquiry initiated for: ${item.title}`);
           }}
         />
 
-        {/* Property Inspection Dossier Modal */}
+        {/* Comprehensive Estate Inspection Modal */}
         {selectedListingDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 font-mono text-xs">
-            <div className="bg-surface-raised border border-surface-border max-w-2xl w-full shadow-panel overflow-hidden max-h-[90vh] flex flex-col rounded-sm">
-              <div className="relative h-48 w-full bg-[#08090C] shrink-0 border-b border-surface-border">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 font-sans text-xs">
+            <div className="bg-[#0D131F] border border-gold-DEFAULT/40 max-w-2xl w-full shadow-royal-card overflow-hidden max-h-[90vh] flex flex-col rounded-sm">
+              <div className="relative h-56 w-full bg-[#070A10] shrink-0 border-b border-gold-DEFAULT/30">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={selectedListingDetail.images?.[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5'}
                   alt={selectedListingDetail.title}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#090A0D] via-transparent to-black/60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-transparent to-black/60" />
                 <button
                   type="button"
                   onClick={() => setSelectedListingDetail(null)}
-                  className="absolute top-3 right-3 p-1.5 bg-[#090A0D] border border-surface-border text-steel-300 hover:text-white"
+                  className="absolute top-4 right-4 p-2 bg-[#060910]/80 border border-gold-DEFAULT/40 text-gold-200 hover:text-white rounded-full"
                 >
                   <X className="w-4 h-4" />
                 </button>
-                <div className="absolute bottom-3 left-4 right-4 text-white">
-                  <span className="meta-tag text-[9px] text-signal-amber border-signal-amber/40 mb-1 inline-block">
-                    {selectedListingDetail.targetGender} // ZERO_BROKERAGE
+                <div className="absolute bottom-4 left-5 right-5 text-white">
+                  <span className="royal-crest-tag mb-1.5 inline-block text-[9px]">
+                    {selectedListingDetail.targetGender} // ZERO BROKERAGE
                   </span>
-                  <h3 className="font-semibold text-base font-sans text-white">
+                  <h3 className="font-serif text-xl font-bold text-white">
                     {selectedListingDetail.title}
                   </h3>
-                  <p className="text-[11px] text-steel-400 mt-0.5">
+                  <p className="font-serif-italic text-xs text-gold-200 mt-0.5">
                     {selectedListingDetail.address}
                   </p>
                 </div>
               </div>
 
               {/* Modal Body */}
-              <div className="p-5 overflow-y-auto space-y-4 font-sans text-xs">
+              <div className="p-6 overflow-y-auto space-y-5 text-steel-200 text-xs">
                 <div>
-                  <div className="font-mono text-[10px] text-steel-500 uppercase tracking-wider mb-1">
-                    PROPERTY_SPECIFICATION
+                  <div className="font-display text-[10px] text-gold-400 uppercase tracking-widest mb-1.5">
+                    ESTATE SPECIFICATION & HERITAGE
                   </div>
-                  <p className="text-steel-300 leading-relaxed text-xs">
+                  <p className="font-serif text-sm text-steel-300 leading-relaxed">
                     {selectedListingDetail.description}
                   </p>
                 </div>
 
-                {/* Tariff Ledger */}
-                <div className="border border-surface-border bg-[#0C0E14] p-3 font-mono">
-                  <div className="flex items-center justify-between text-[10px] text-steel-400 mb-2 border-b border-surface-border pb-1">
-                    <span>VERIFIED_MONTHLY_TARIFF</span>
-                    <span>LOCK-IN: {selectedListingDetail.pricing?.noticePeriodDays || 30} DAYS</span>
+                {/* Tariff Matrix */}
+                <div className="border border-gold-DEFAULT/25 bg-[#080D15] p-4 rounded-sm">
+                  <div className="flex items-center justify-between font-display text-[10px] text-gold-400 mb-2 border-b border-gold-DEFAULT/20 pb-1.5">
+                    <span>AUTHENTICATED MONTHLY TARIFF</span>
+                    <span>NOTICE PERIOD: {selectedListingDetail.pricing?.noticePeriodDays || 30} DAYS</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div className="p-2 border border-surface-border bg-surface-raised">
-                      <span className="text-[10px] text-steel-500 block">SINGLE</span>
-                      <span className="text-white font-bold">
+                  <div className="grid grid-cols-3 gap-3 text-center">
+                    <div className="p-3 border border-gold-DEFAULT/20 bg-[#0C121E]">
+                      <span className="text-[10px] font-display text-steel-400 block">SINGLE SUITE</span>
+                      <span className="text-white font-bold font-tabular text-sm">
                         {selectedListingDetail.pricing?.singleOccupancyPrice
                           ? `₹${selectedListingDetail.pricing.singleOccupancyPrice.toLocaleString('en-IN')}`
                           : 'N/A'}
                       </span>
                     </div>
-                    <div className="p-2 border border-signal-amber bg-surface-raised">
-                      <span className="text-[10px] text-signal-amber block">DOUBLE</span>
-                      <span className="text-signal-amber font-bold">
+                    <div className="p-3 border border-gold-DEFAULT bg-[#121A2A] shadow-sm">
+                      <span className="text-[10px] font-display text-gold-DEFAULT block font-bold">PREMIER DOUBLE</span>
+                      <span className="text-gold-DEFAULT font-bold font-tabular text-sm">
                         {selectedListingDetail.pricing?.doubleOccupancyPrice
                           ? `₹${selectedListingDetail.pricing.doubleOccupancyPrice.toLocaleString('en-IN')}`
                           : 'N/A'}
                       </span>
                     </div>
-                    <div className="p-2 border border-surface-border bg-surface-raised">
-                      <span className="text-[10px] text-steel-500 block">TRIPLE</span>
-                      <span className="text-white font-bold">
+                    <div className="p-3 border border-gold-DEFAULT/20 bg-[#0C121E]">
+                      <span className="text-[10px] font-display text-steel-400 block">CLASSIC TRIPLE</span>
+                      <span className="text-white font-bold font-tabular text-sm">
                         {selectedListingDetail.pricing?.tripleOccupancyPrice
                           ? `₹${selectedListingDetail.pricing.tripleOccupancyPrice.toLocaleString('en-IN')}`
                           : 'N/A'}
                       </span>
                     </div>
                   </div>
-                  <div className="mt-2 text-[10px] text-steel-500 flex justify-between">
-                    <span>SECURITY_DEPOSIT: ₹{selectedListingDetail.pricing?.securityDeposit?.toLocaleString('en-IN') || '10,000'}</span>
-                    <span>POWER: {selectedListingDetail.pricing?.electricityChargesExtra ? 'PER_METER' : 'INCLUDED'}</span>
+                  <div className="mt-3 text-[11px] font-serif text-gold-200/80 flex justify-between">
+                    <span>Refundable Deposit: ₹{selectedListingDetail.pricing?.securityDeposit?.toLocaleString('en-IN') || '10,000'}</span>
+                    <span>Electricity Utility: {selectedListingDetail.pricing?.electricityChargesExtra ? 'As per sub-meter' : 'Included in Tariff'}</span>
                   </div>
                 </div>
 
                 {/* Amenities */}
                 <div>
-                  <div className="font-mono text-[10px] text-steel-500 uppercase tracking-wider mb-2">
-                    VERIFIED_AMENITY_CHECK
+                  <div className="font-display text-[10px] text-gold-400 uppercase tracking-widest mb-2">
+                    SOVEREIGN INCLUSIONS CHECK
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[11px]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-serif text-xs">
                     {selectedListingDetail.amenities?.map((am, i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-1.5 p-1.5 border border-surface-border bg-[#0C0E14] text-steel-300"
+                        className="flex items-center gap-2 p-2 border border-gold-DEFAULT/20 bg-[#080D15] text-gold-100 rounded-sm"
                       >
-                        <span className="text-signal-emerald font-bold">✓</span>
+                        <Crown className="w-3 h-3 text-gold-DEFAULT shrink-0" />
                         <span className="truncate">{am.replace(/_/g, ' ')}</span>
                       </div>
                     ))}
@@ -543,37 +543,37 @@ export default function AccommodationExplorer() {
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="p-4 border-t border-surface-border bg-[#0C0E14] flex items-center justify-between gap-3 font-mono text-xs">
+              <div className="p-4 border-t border-gold-DEFAULT/25 bg-[#080D15] flex items-center justify-between gap-3 font-display text-xs">
                 <button
                   type="button"
                   onClick={() => handleToggleSave(selectedListingDetail.id)}
-                  className={`px-3 py-1.5 border ${
+                  className={`px-4 py-2 border rounded-sm transition ${
                     savedIds.has(selectedListingDetail.id)
-                      ? 'bg-signal-rose/20 border-signal-rose text-signal-rose font-bold'
-                      : 'border-surface-border text-steel-300 hover:text-white'
+                      ? 'bg-rose-950 border-rose-400 text-rose-300 font-bold'
+                      : 'border-gold-DEFAULT/30 text-steel-300 hover:text-white'
                   }`}
                 >
-                  {savedIds.has(selectedListingDetail.id) ? '★ IN_SAVED' : '☆ SAVE'}
+                  {savedIds.has(selectedListingDetail.id) ? '♥ IN SHORTLIST' : '♡ SHORTLIST'}
                 </button>
 
                 <div className="flex items-center gap-2">
                   <a
-                    href={`https://wa.me/?text=Hi,%20I%20am%20inquiring%20about%20booking%20a%20visit%20for%20${encodeURIComponent(selectedListingDetail.title)}%20via%20UrbanMate`}
+                    href={`https://wa.me/?text=Salutations,%20I%20am%20inquiring%20regarding%20scheduling%20a%20private%20inspection%20for%20${encodeURIComponent(selectedListingDetail.title)}%20via%20UrbanMate.`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-3 py-1.5 border border-surface-border text-steel-200 hover:text-signal-emerald hover:border-signal-emerald"
+                    className="px-4 py-2 border border-gold-DEFAULT/30 text-gold-200 hover:text-white rounded-sm"
                   >
-                    WHATSAPP_WARDEN
+                    WHATSAPP WARDEN
                   </a>
                   <button
                     type="button"
                     onClick={() => {
-                      alert(`Physical inspection appointment locked for ${selectedListingDetail.title}.`);
+                      alert(`Private collegiate inspection appointment locked for ${selectedListingDetail.title}.`);
                       setSelectedListingDetail(null);
                     }}
-                    className="px-4 py-1.5 bg-signal-amber text-obsidian-950 font-bold"
+                    className="px-5 py-2 btn-gold rounded-sm"
                   >
-                    SCHEDULE_VISIT
+                    SCHEDULE FREE INSPECTION
                   </button>
                 </div>
               </div>

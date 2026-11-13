@@ -4,49 +4,36 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Crown,
   Compass,
   LayoutDashboard,
   Building2,
   UtensilsCrossed,
   TrainFront,
   Bot,
-  Heart,
   User,
   Settings as SettingsIcon,
   LogOut,
-  Bell,
   Search,
   MapPin,
   Clock,
   Sparkles,
   Phone,
   ArrowRight,
-  ExternalLink,
   ChevronRight,
-  Sliders,
-  DollarSign,
-  Send,
   Loader2,
   Bookmark,
-  Share2,
   Scale,
   Menu,
   X,
   ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
   Check,
   PhoneCall,
   Navigation,
-  Terminal,
-  Activity,
-  Layers,
   Radio,
-  Cpu,
-  Key,
+  Award,
   Shield,
   CornerDownLeft,
-  Command,
 } from 'lucide-react';
 import {
   UserDTO,
@@ -76,8 +63,8 @@ const SAMPLE_SAVED_ACCOMMODATIONS: AccommodationListingDTO[] = [
   {
     id: 'sample-pg-1',
     ownerId: 'owner-1',
-    title: 'Stanza Living - Cambridge House (Opposite Campus Gate 2)',
-    description: 'Premium student living with 300 Mbps fiber internet, chef-prepared north/south Indian meals, biometric security, and dedicated silent study hall.',
+    title: 'Stanza Living - Cambridge House (Opposite Portal Gate 2)',
+    description: 'Premier collegiate residence featuring 300 Mbps dedicated fiber internet, chef-curated north/south Indian dining, biometric security, and private silent oak study hall.',
     type: AccommodationType.PG,
     targetGender: TargetGender.CO_ED,
     cityId: 'city-blr',
@@ -118,8 +105,8 @@ const SAMPLE_SAVED_ACCOMMODATIONS: AccommodationListingDTO[] = [
   {
     id: 'sample-pg-2',
     ownerId: 'owner-2',
-    title: 'Zolo Scholar - Boys Residency (5 Min walk to Gate 1)',
-    description: 'Designed exclusively for university scholars. High-speed LAN ports in every room, gaming area, gym access, and 24/7 security warden.',
+    title: 'Zolo Scholar - Gentlemen Residency (5 Min stroll to Gate 1)',
+    description: 'Bespoke estate designed exclusively for university scholars. High-speed LAN ports in every suite, gaming lounge, gymnasium access, and 24/7 security warden.',
     type: AccommodationType.PG,
     targetGender: TargetGender.BOYS,
     cityId: 'city-blr',
@@ -198,13 +185,13 @@ export default function StudentAppDashboard() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileSaveSuccess, setProfileSaveSuccess] = useState(false);
 
-  // Embedded AI Chat State
+  // Embedded Concierge Chat State
   const [chatMessages, setChatMessages] = useState<AIChatMessage[]>([
     {
       id: 'welcome-msg',
       role: AIMessageRole.ASSISTANT,
       content:
-        'URBANMATE DISPATCH CONSOLE ACTIVE.\nSynthesizing verified PGs, transit timetables, and tiffin subscriptions in Bengaluru.\nEnter your prompt or select a quick query.',
+        'Salutations. The Collegiate Concierge is active.\nI synthesize verified sovereign residences, university transit headways, and artisanal tiffin services in Bengaluru.\nKindly submit your inquiry below.',
       timestamp: new Date().toISOString(),
     },
   ]);
@@ -212,7 +199,7 @@ export default function StudentAppDashboard() {
   const [chatLoading, setChatLoading] = useState(false);
   const [conversationId, setConversationId] = useState<string | undefined>();
 
-  // Global Keybindings for Navigation (1..7, Cmd+K)
+  // Global Keybindings for Navigation (Cmd+K)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -367,7 +354,7 @@ export default function StudentAppDashboard() {
         return prev.filter((l) => l.id !== listing.id);
       }
       if (prev.length >= 3) {
-        alert('Maximum 3 properties can be compared simultaneously.');
+        alert('A maximum of 3 estates may be compared simultaneously.');
         return prev;
       }
       const updated = [...prev, listing];
@@ -408,7 +395,7 @@ export default function StudentAppDashboard() {
           id: crypto.randomUUID(),
           role: AIMessageRole.ASSISTANT,
           content:
-            '[LOCAL SYNTHESIS COMPLETE]\n- Top PG Recommendation: Stanza Living Cambridge House (400m from Gate 2, ₹11,000/mo, 3x Meals included).\n- Transit Feeder: BMTC 342F departs every 8 mins to Central Gate (₹15 fare).\n- Nearest Night Medical: CampusCare 24/7 Pharmacy (Dairy Circle).',
+            'Concierge Intelligence Synthesis:\n- Stanza Living Cambridge House (400m from Portal 2, ₹11,000/mo including artisanal dining)\n- Annapurna Royal Mess (₹2,800/mo gourmet tiffins delivered to your room)\n- BMTC Feeder 342F departs every 8 mins to Central Gate (₹15 fare)\nOur 24/7 scholar safety concierge remains at your disposal.',
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -420,11 +407,11 @@ export default function StudentAppDashboard() {
   // Relocation Readiness Checklist
   const readinessChecklist = useMemo(() => {
     return [
-      { id: 'college', label: 'ACADEMIC_CAMPUS_LOCKED', done: !!editCollege },
-      { id: 'budget', label: 'RENTAL_BUDGET_CEILING_SET', done: editMinRent > 0 && editMaxRent > 0 },
-      { id: 'lifestyle', label: 'LIFESTYLE_DNA_MAPPED', done: !!editDiet },
-      { id: 'saved', label: 'VERIFIED_RESIDENCE_SHORTLISTED', done: savedAccommodations.length > 0 },
-      { id: 'transit', label: 'TRANSIT_ISOCHRONE_INITIALIZED', done: true },
+      { id: 'college', label: 'UNIVERSITY CAMPUS RECORDED', done: !!editCollege },
+      { id: 'budget', label: 'TARIFF CEILING SECURED', done: editMinRent > 0 && editMaxRent > 0 },
+      { id: 'lifestyle', label: 'SCHOLAR LIFESTYLE DNA MAPPED', done: !!editDiet },
+      { id: 'saved', label: 'PREMIER RESIDENCES SHORTLISTED', done: savedAccommodations.length > 0 },
+      { id: 'transit', label: 'CAMPUS TRANSIT PASS VERIFIED', done: true },
     ];
   }, [editCollege, editMinRent, editMaxRent, editDiet, savedAccommodations]);
 
@@ -433,64 +420,65 @@ export default function StudentAppDashboard() {
   );
 
   // Navigation Items
-  const navigationItems: { id: AppSection; label: string; keycode: string; icon: any; count?: number }[] = [
-    { id: 'dashboard', label: 'COMMAND_CENTER', keycode: '1', icon: LayoutDashboard },
-    { id: 'accommodations', label: 'RESIDENCES', keycode: '2', icon: Building2 },
-    { id: 'transit', label: 'TRANSIT_MATRIX', keycode: '3', icon: TrainFront },
-    { id: 'services', label: 'DAILY_SERVICES', keycode: '4', icon: UtensilsCrossed },
-    { id: 'ai-buddy', label: 'DISPATCH_TERMINAL', keycode: '5', icon: Terminal },
-    { id: 'saved', label: 'SAVED_DOSSIER', keycode: '6', icon: Bookmark, count: savedAccommodations.length },
-    { id: 'profile', label: 'STUDENT_IDENTITY', keycode: '7', icon: User },
-    { id: 'settings', label: 'SECURITY_CONFIG', keycode: '8', icon: SettingsIcon },
+  const navigationItems: { id: AppSection; label: string; icon: any; count?: number }[] = [
+    { id: 'dashboard', label: 'The Grand Chamber', icon: LayoutDashboard },
+    { id: 'accommodations', label: 'Sovereign Residences', icon: Building2 },
+    { id: 'transit', label: 'Imperial Transit Matrix', icon: TrainFront },
+    { id: 'services', label: 'Collegiate Provisions', icon: UtensilsCrossed },
+    { id: 'ai-buddy', label: 'Scholar Concierge', icon: Crown },
+    { id: 'saved', label: 'Archived Dossiers', icon: Bookmark, count: savedAccommodations.length },
+    { id: 'profile', label: 'Scholar Identity & DNA', icon: User },
+    { id: 'settings', label: 'Security & Protocol', icon: SettingsIcon },
   ];
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#090A0D] flex flex-col items-center justify-center font-mono text-xs text-steel-400 gap-3">
-        <div className="flex items-center gap-2 border border-surface-border bg-surface-raised px-4 py-3">
-          <Loader2 className="w-4 h-4 text-signal-amber animate-spin" />
-          <span>INITIALIZING_STUDENT_WORKBENCH...</span>
+      <div className="min-h-screen bg-[#060910] flex flex-col items-center justify-center font-display text-xs text-gold-300 gap-3">
+        <div className="flex items-center gap-3 border border-gold-DEFAULT/30 bg-[#0C121E] px-6 py-4 rounded-sm shadow-royal-card">
+          <Loader2 className="w-5 h-5 text-gold-DEFAULT animate-spin" />
+          <span className="tracking-widest">ENTERING THE GRAND CHAMBER...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#090A0D] text-steel-100 flex font-sans selection:bg-signal-blue selection:text-white">
-      {/* 1. MACHINED APPLICATION SIDEBAR (Desktop) */}
-      <aside className="w-64 bg-[#0B0D12] border-r border-surface-border flex-col justify-between shrink-0 hidden lg:flex sticky top-0 h-screen z-30 font-mono text-xs">
+    <div className="min-h-screen bg-[#060910] text-[#F8F6F2] flex font-sans selection:bg-gold-DEFAULT selection:text-black">
+      {/* 1. STATELY APPLICATION SIDEBAR (Desktop) */}
+      <aside className="w-72 bg-[#080D15] border-r border-gold-DEFAULT/25 flex-col justify-between shrink-0 hidden lg:flex sticky top-0 h-screen z-30 font-serif text-sm">
         <div>
-          {/* Brand & Telemetry Header */}
-          <div className="p-4 border-b border-surface-border flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-signal-amber flex items-center justify-center text-obsidian-950 font-bold">
-                UM
+          {/* Royal Crest Header */}
+          <div className="p-5 border-b border-gold-DEFAULT/20 flex items-center justify-between bg-gradient-to-r from-[#080D15] via-[#0E1523] to-[#080D15]">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-sm border border-gold-DEFAULT/50 bg-[#0D1424] flex items-center justify-center text-gold-DEFAULT shadow-royal-gold">
+                <Crown className="w-4 h-4" />
               </div>
               <div>
-                <span className="block font-bold tracking-wider text-white text-xs">
+                <span className="block font-display font-bold tracking-widest text-gold-200 text-xs">
                   URBANMATE
                 </span>
-                <span className="block text-[10px] text-steel-500">
-                  RELOCATION_OS // v2.4
+                <span className="block text-[9px] font-serif-italic text-gold-400/80">
+                  Collegiate Relocation Society
                 </span>
               </div>
             </div>
-            <div className="w-2 h-2 rounded-full bg-signal-emerald animate-pulse" />
           </div>
 
-          {/* Active Campus Indicator */}
-          <div className="p-3 mx-3 my-3 border border-surface-border bg-[#0C0E14] text-[11px]">
-            <div className="text-[10px] text-steel-500 uppercase tracking-wider mb-0.5">CURRENT_SECTOR:</div>
-            <div className="font-semibold text-white truncate">
+          {/* Enrolled University Indicator */}
+          <div className="p-3.5 mx-3.5 my-4 border border-gold-DEFAULT/25 bg-[#0D131F] rounded-sm shadow-sm">
+            <div className="text-[9px] font-display text-gold-400 uppercase tracking-widest mb-1">
+              ENROLLED UNIVERSITY
+            </div>
+            <div className="font-serif font-bold text-white text-xs truncate">
               {editCollege.split('/')[0].trim()}
             </div>
-            <div className="text-signal-amber text-[10px] mt-0.5">
-              {selectedCity} · ACTIVE_SESSION
+            <div className="text-gold-200 text-[10px] font-serif-italic mt-0.5">
+              {selectedCity} · Fall Semester
             </div>
           </div>
 
           {/* Navigation Items */}
-          <nav className="px-2 space-y-0.5">
+          <nav className="px-2.5 space-y-1">
             {navigationItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeSection === item.id;
@@ -498,45 +486,44 @@ export default function StudentAppDashboard() {
                 <button
                   key={item.id}
                   onClick={() => setActiveSection(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 transition-colors border ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 transition-all rounded-sm border ${
                     isActive
-                      ? 'bg-surface-raised border-signal-amber text-white font-semibold'
-                      : 'border-transparent text-steel-400 hover:text-white hover:bg-[#0E1017]'
+                      ? 'btn-gold shadow-sm font-bold'
+                      : 'border-transparent text-steel-300 hover:text-gold-100 hover:bg-[#0D1424]'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-signal-amber' : 'text-steel-500'}`} />
-                    <span className="text-[11px]">{item.label}</span>
+                  <div className="flex items-center gap-3">
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#070A10]' : 'text-gold-DEFAULT/70'}`} />
+                    <span className="font-serif text-xs">{item.label}</span>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
-                    {item.count !== undefined && item.count > 0 && (
-                      <span className="meta-tag text-[9px] px-1 py-0">{item.count}</span>
-                    )}
-                    <span className="text-[9px] text-steel-600 font-mono">[{item.keycode}]</span>
-                  </div>
+                  {item.count !== undefined && item.count > 0 && (
+                    <span className="royal-crest-tag text-[9px] px-1.5 py-0">
+                      {item.count}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        {/* User Identity Footer */}
-        <div className="p-3 border-t border-surface-border">
-          <div className="p-2 border border-surface-border bg-[#0C0E14] flex items-center justify-between">
+        {/* Scholar Identity Footer */}
+        <div className="p-4 border-t border-gold-DEFAULT/20 bg-[#070B12]">
+          <div className="p-2.5 border border-gold-DEFAULT/25 bg-[#0C121E] flex items-center justify-between rounded-sm">
             <div className="overflow-hidden">
-              <span className="block font-semibold text-white text-[11px] truncate">
-                {currentUser?.fullName || 'Alex Sharma'}
+              <span className="block font-serif font-bold text-white text-xs truncate">
+                {currentUser?.fullName || 'Alexander Sharma'}
               </span>
-              <span className="block text-[10px] text-steel-500 truncate">
+              <span className="block text-[10px] font-sans text-steel-400 truncate">
                 {currentUser?.email || 'student@urbanmate.app'}
               </span>
             </div>
 
             <button
               onClick={handleLogout}
-              title="Sign Out"
-              className="p-1.5 border border-surface-border hover:border-signal-rose text-steel-500 hover:text-signal-rose transition-colors"
+              title="Sign Out of Society"
+              className="p-1.5 border border-gold-DEFAULT/30 hover:border-rose-400 text-gold-300 hover:text-rose-400 transition-colors rounded-sm"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
@@ -546,43 +533,43 @@ export default function StudentAppDashboard() {
 
       {/* 2. MAIN APPLICATION CONTENT AREA */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* TOP HUD BAR */}
-        <header className="sticky top-0 z-20 bg-[#0B0D12]/95 backdrop-blur border-b border-surface-border px-4 sm:px-6 py-2.5 font-mono text-xs">
+        {/* TOP ROYAL HUD BAR */}
+        <header className="sticky top-0 z-20 bg-[#060910]/95 backdrop-blur border-b border-gold-DEFAULT/25 px-5 sm:px-8 py-3.5">
           <div className="flex items-center justify-between gap-4">
             {/* Mobile Toggle + Section Header */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-1 border border-surface-border lg:hidden text-steel-300 hover:text-white"
+                className="p-1.5 border border-gold-DEFAULT/30 lg:hidden text-gold-200 hover:text-white rounded-sm"
               >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
 
               <div className="flex items-center gap-2">
-                <span className="text-signal-amber uppercase tracking-wider font-semibold">
-                  // {activeSection.toUpperCase()}
+                <span className="font-display text-xs text-gold-DEFAULT tracking-widest uppercase font-bold">
+                  {navigationItems.find((n) => n.id === activeSection)?.label || 'The Grand Chamber'}
                 </span>
-                <span className="text-steel-600 hidden sm:inline">|</span>
-                <span className="text-steel-400 text-[11px] hidden sm:inline">
-                  {selectedCity} METROPOLITAN SECTOR
+                <span className="text-gold-DEFAULT/40 hidden sm:inline">·</span>
+                <span className="text-gold-200/80 font-serif-italic text-xs hidden sm:inline">
+                  Bengaluru Metropolitan Sector
                 </span>
               </div>
             </div>
 
             {/* Quick Actions & Status Indicators */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <button
                 onClick={() => setSearchCommandOpen(true)}
-                className="hidden sm:flex items-center gap-2 px-3 py-1 bg-[#08090C] border border-surface-border hover:border-steel-500 text-steel-400 text-xs transition-colors rounded-sm"
+                className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-[#0C121E] border border-gold-DEFAULT/30 hover:border-gold-DEFAULT text-gold-200 text-xs transition-colors rounded-sm font-serif"
               >
-                <Search className="w-3.5 h-3.5 text-steel-500" />
-                <span>COMMAND_LAUNCHER...</span>
-                <span className="text-[10px] text-steel-600 font-mono">⌘K</span>
+                <Search className="w-3.5 h-3.5 text-gold-DEFAULT" />
+                <span>Search Archives...</span>
+                <span className="text-[10px] font-display text-gold-400">⌘K</span>
               </button>
 
-              <div className="flex items-center gap-1.5 border border-surface-border bg-[#08090C] px-2.5 py-1 text-[11px]">
-                <Radio className="w-3 h-3 text-signal-emerald animate-pulse" />
-                <span className="text-steel-300">LIVE_TELEMETRY</span>
+              <div className="flex items-center gap-2 border border-gold-DEFAULT/30 bg-[#0C121E] px-3 py-1.5 text-xs font-serif text-gold-200 rounded-sm">
+                <Crown className="w-3.5 h-3.5 text-gold-DEFAULT" />
+                <span>Scholar Society</span>
               </div>
             </div>
           </div>
@@ -590,7 +577,7 @@ export default function StudentAppDashboard() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-surface-border bg-[#0C0E14] p-4 font-mono text-xs space-y-1">
+          <div className="lg:hidden border-b border-gold-DEFAULT/30 bg-[#0C121E] p-4 font-serif text-sm space-y-1">
             {navigationItems.map((item) => (
               <button
                 key={item.id}
@@ -598,63 +585,61 @@ export default function StudentAppDashboard() {
                   setActiveSection(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full text-left px-3 py-2 flex items-center justify-between border ${
+                className={`w-full text-left px-3 py-2 flex items-center justify-between border rounded-sm ${
                   activeSection === item.id
-                    ? 'border-signal-amber bg-surface-raised text-white font-bold'
-                    : 'border-transparent text-steel-400 hover:text-white'
+                    ? 'btn-gold font-bold'
+                    : 'border-transparent text-steel-300 hover:text-white'
                 }`}
               >
                 <span>{item.label}</span>
-                <span>[{item.keycode}]</span>
               </button>
             ))}
           </div>
         )}
 
-        {/* MAIN BODY WORKBENCH ROUTED BY activeSection */}
-        <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
-          {/* TAB 1: COMMAND CENTER (OVERVIEW) */}
+        {/* MAIN BODY WORKBENCH */}
+        <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
+          {/* TAB 1: THE GRAND CHAMBER (OVERVIEW) */}
           {activeSection === 'dashboard' && (
-            <div className="max-w-7xl mx-auto space-y-6">
-              {/* Telemetry Status Banner */}
-              <div className="border border-surface-border bg-surface-raised p-5 rounded-sm shadow-panel">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto space-y-8">
+              {/* Grand Welcome Stately Banner */}
+              <div className="border border-gold-DEFAULT/30 bg-gradient-to-r from-[#0C121E] via-[#121A2B] to-[#0C121E] p-7 rounded-sm shadow-royal-card">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-[10px] text-steel-400 uppercase tracking-wider mb-1">
-                      <span className="text-signal-amber font-semibold">// SCHOLAR_DISPATCH_LEDGER</span>
+                    <div className="flex items-center gap-2 font-display text-[10px] text-gold-400 uppercase tracking-widest mb-1.5">
+                      <Crown className="w-3.5 h-3.5 text-gold-DEFAULT" />
+                      <span>SOVEREIGN SCHOLAR DOSSIER</span>
                       <span>·</span>
-                      <span>BENGALURU CENTRAL</span>
-                      <span>·</span>
-                      <span className="text-signal-emerald">STATUS: ACTIVE</span>
+                      <span className="text-emerald-400">STATUS: PRIVILEGED ACCESS</span>
                     </div>
-                    <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">
-                      Welcome, {currentUser?.fullName || 'Scholar'}.
+                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                      Welcome to the Grand Chamber, {currentUser?.fullName || 'Scholar'}.
                     </h1>
-                    <p className="text-xs text-steel-400 mt-1 max-w-2xl leading-relaxed">
-                      Target campus: <strong className="text-white">{editCollege}</strong>. Your relocation readiness is currently indexed at <strong className="text-signal-amber font-mono">{readinessScore}%</strong>.
+                    <p className="font-serif-italic text-sm text-gold-200 mt-1.5 max-w-2xl leading-relaxed">
+                      Assigned target campus: <strong className="text-white font-serif">{editCollege}</strong>. Your relocation readiness is indexed at <strong className="text-gold-DEFAULT font-display">{readinessScore}%</strong>.
                     </p>
                   </div>
 
                   {/* Readiness Progress Gauge */}
-                  <div className="border border-surface-border bg-[#0C0E14] p-3 shrink-0 font-mono text-xs min-w-[220px]">
-                    <div className="flex justify-between items-center text-[10px] text-steel-400 mb-1.5">
-                      <span>RELOCATION_PROGRESS</span>
-                      <span className="text-signal-amber font-bold">{readinessScore}%</span>
+                  <div className="border border-gold-DEFAULT/30 bg-[#080D15] p-4 shrink-0 font-serif text-xs min-w-[240px] rounded-sm">
+                    <div className="flex justify-between items-center text-[11px] text-gold-300 mb-2">
+                      <span className="font-display">RELOCATION PREPAREDNESS</span>
+                      <span className="text-gold-DEFAULT font-bold font-tabular">{readinessScore}%</span>
                     </div>
-                    <div className="w-full h-1.5 bg-[#090A0D] border border-surface-border overflow-hidden">
+                    <div className="w-full h-2 bg-[#060910] border border-gold-DEFAULT/25 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-signal-amber transition-all duration-300"
+                        className="h-full bg-gradient-to-r from-[#DFB76C] to-[#D4AF37] transition-all duration-500"
                         style={{ width: `${readinessScore}%` }}
                       />
                     </div>
-                    <div className="mt-2 text-[10px] text-steel-500">
-                      {readinessChecklist.filter((c) => c.done).length} OF {readinessChecklist.length} MILESTONES SECURED
+                    <div className="mt-2 text-[10px] font-serif-italic text-steel-400">
+                      {readinessChecklist.filter((c) => c.done).length} of {readinessChecklist.length} milestones authenticated
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Spatial Isochrone & Radar Matrix */}
+              {/* Imperial Astrolabe Radar Map */}
               <CampusSpatialDeck
                 collegeName={editCollege}
                 onExploreAccommodations={() => setActiveSection('accommodations')}
@@ -664,22 +649,20 @@ export default function StudentAppDashboard() {
                 }}
               />
 
-              {/* Split Row: Verified Properties (Left 7) & Quick Terminal Dispatch (Right 5) */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Left: Verified Properties Spotlight */}
+              {/* Split Row: Premier Residences (Left 7) & Concierge Terminal (Right 5) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Left: Premier Residences Spotlight */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="flex items-center justify-between border-b border-surface-border pb-2">
-                    <div className="flex items-center gap-2 font-mono text-xs">
-                      <Building2 className="w-4 h-4 text-signal-amber" />
-                      <span className="font-semibold text-white uppercase tracking-wider">
-                        CAMPUS_RESIDENCE_DISPATCH
-                      </span>
+                  <div className="flex items-center justify-between border-b border-gold-DEFAULT/25 pb-3">
+                    <div className="flex items-center gap-2 font-serif text-base font-bold text-white">
+                      <Building2 className="w-4 h-4 text-gold-DEFAULT" />
+                      <span>Curated University Residences</span>
                     </div>
                     <button
                       onClick={() => setActiveSection('accommodations')}
-                      className="text-signal-amber text-xs font-mono hover:underline flex items-center gap-1"
+                      className="text-gold-DEFAULT text-xs font-display hover:underline flex items-center gap-1"
                     >
-                      <span>VIEW_ALL_RESIDENCES</span>
+                      <span>VIEW FULL ARCHIVE</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -698,25 +681,25 @@ export default function StudentAppDashboard() {
                   </div>
                 </div>
 
-                {/* Right: Embedded Dispatch Terminal */}
-                <div className="lg:col-span-5 border border-surface-border bg-surface-raised p-4 flex flex-col justify-between font-mono text-xs shadow-panel">
+                {/* Right: Embedded Scholar Concierge */}
+                <div className="lg:col-span-5 border border-gold-DEFAULT/30 bg-[#0C121E] p-5 flex flex-col justify-between font-sans text-xs shadow-royal-card rounded-sm">
                   <div>
-                    <div className="flex items-center justify-between text-[10px] text-steel-400 border-b border-surface-border pb-2 mb-3">
-                      <span className="flex items-center gap-1.5 text-signal-amber font-semibold uppercase">
-                        <Terminal className="w-3.5 h-3.5" />
-                        <span>INTELLIGENCE_TERMINAL</span>
+                    <div className="flex items-center justify-between text-[10px] text-gold-400 border-b border-gold-DEFAULT/20 pb-3 mb-4">
+                      <span className="flex items-center gap-1.5 font-display font-bold uppercase tracking-wider text-gold-DEFAULT">
+                        <Crown className="w-3.5 h-3.5" />
+                        <span>COLLEGIATE BUTLER CONCIERGE</span>
                       </span>
-                      <span className="meta-tag text-[9px]">GEMINI_ONLINE</span>
+                      <span className="royal-crest-tag text-[9px]">ONLINE</span>
                     </div>
 
-                    <div className="space-y-3 max-h-[220px] overflow-y-auto mb-3 text-steel-300">
+                    <div className="space-y-3 max-h-[220px] overflow-y-auto mb-4 text-steel-200 font-serif">
                       {chatMessages.slice(-2).map((msg) => (
                         <div
                           key={msg.id}
-                          className={`p-2.5 border text-xs leading-relaxed ${
+                          className={`p-3 border rounded-sm text-xs leading-relaxed ${
                             msg.role === AIMessageRole.USER
-                              ? 'border-surface-border bg-surface-overlay text-white font-sans'
-                              : 'border-surface-border bg-[#0C0E14] text-steel-300 border-l-2 border-l-signal-amber whitespace-pre-wrap'
+                              ? 'border-gold-DEFAULT/30 bg-[#152033] text-white font-sans'
+                              : 'border-gold-DEFAULT/25 bg-[#080D15] text-steel-200 border-l-2 border-l-gold-DEFAULT whitespace-pre-wrap'
                           }`}
                         >
                           {msg.content}
@@ -724,20 +707,20 @@ export default function StudentAppDashboard() {
                       ))}
                     </div>
 
-                    {/* Quick Queries */}
-                    <div className="space-y-1 mb-3">
-                      <div className="text-[10px] text-steel-500 uppercase">PRESET_ROUTINES:</div>
-                      <div className="flex flex-wrap gap-1">
+                    {/* Preset Routines */}
+                    <div className="space-y-1.5 mb-3 font-serif">
+                      <div className="text-[10px] font-display text-gold-400 uppercase tracking-wider">Preset Inquiries:</div>
+                      <div className="flex flex-wrap gap-1.5">
                         {[
-                          'PGs near campus under ₹12,000',
-                          'Mess tiffin trial delivery',
-                          'Night transit safety routes',
+                          'Verified residences under ₹12,000',
+                          'Artisanal tiffin delivery trials',
+                          'Late night campus transit safety',
                         ].map((prompt, i) => (
                           <button
                             key={i}
                             type="button"
                             onClick={() => handleSendChat(prompt)}
-                            className="px-2 py-0.5 border border-surface-border bg-[#090A0D] hover:border-signal-amber text-steel-300 hover:text-white text-[10px] transition-colors"
+                            className="px-2.5 py-1 border border-gold-DEFAULT/25 bg-[#080D15] hover:border-gold-DEFAULT text-gold-200 hover:text-white text-[11px] transition-colors rounded-sm"
                           >
                             {prompt}
                           </button>
@@ -746,9 +729,8 @@ export default function StudentAppDashboard() {
                     </div>
                   </div>
 
-                  {/* Input Command Line */}
-                  <div className="pt-2 border-t border-surface-border flex items-center gap-2">
-                    <span className="text-signal-amber font-bold">&gt;</span>
+                  {/* Input Query Bar */}
+                  <div className="pt-3 border-t border-gold-DEFAULT/20 flex items-center gap-2">
                     <input
                       type="text"
                       value={chatInput}
@@ -756,16 +738,16 @@ export default function StudentAppDashboard() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') handleSendChat();
                       }}
-                      placeholder="Enter query..."
-                      className="flex-1 bg-[#090A0D] border border-surface-border focus:border-signal-amber text-white text-xs px-2 py-1.5 outline-none font-mono"
+                      placeholder="Ask your concierge..."
+                      className="flex-1 bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs px-3 py-2 outline-none font-sans rounded-sm"
                     />
                     <button
                       type="button"
                       onClick={() => handleSendChat()}
                       disabled={chatLoading || !chatInput.trim()}
-                      className="px-3 py-1.5 bg-signal-amber text-obsidian-950 font-bold transition-colors disabled:opacity-40"
+                      className="px-3.5 py-2 btn-gold rounded-sm transition-all disabled:opacity-40 text-xs"
                     >
-                      EXEC
+                      INQUIRE
                     </button>
                   </div>
                 </div>
@@ -779,46 +761,49 @@ export default function StudentAppDashboard() {
             </div>
           )}
 
-          {/* TAB 2: ACCOMMODATIONS EXPLORER */}
+          {/* TAB 2: SOVEREIGN RESIDENCES */}
           {activeSection === 'accommodations' && <AccommodationExplorer />}
 
-          {/* TAB 3: TRANSIT & COMMUTE MATRIX */}
+          {/* TAB 3: IMPERIAL TRANSIT MATRIX */}
           {activeSection === 'transit' && <CampusTransitWidget />}
 
-          {/* TAB 4: DAILY SERVICES */}
+          {/* TAB 4: COLLEGIATE PROVISIONS */}
           {activeSection === 'services' && <LocalServicesSection />}
 
-          {/* TAB 5: AI DISPATCH TERMINAL */}
+          {/* TAB 5: SCHOLAR CONCIERGE */}
           {activeSection === 'ai-buddy' && (
-            <div className="max-w-4xl mx-auto border border-surface-border bg-surface-raised font-mono text-xs rounded-sm shadow-panel overflow-hidden">
-              <div className="p-4 border-b border-surface-border bg-[#0C0E14] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-signal-amber" />
-                  <span className="font-semibold text-white tracking-wider uppercase">
-                    AI_URBAN_ASSISTANT // FIELD_DISPATCH_TERMINAL
-                  </span>
+            <div className="max-w-4xl mx-auto border border-gold-DEFAULT/30 bg-[#0C121E] font-sans text-xs rounded-sm shadow-royal-card overflow-hidden">
+              <div className="p-5 border-b border-gold-DEFAULT/20 bg-gradient-to-r from-[#0C121E] via-[#121A2B] to-[#0C121E] flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Crown className="w-5 h-5 text-gold-DEFAULT" />
+                  <div>
+                    <h2 className="font-serif font-bold text-base text-white">
+                      The Collegiate Butler Concierge
+                    </h2>
+                    <span className="font-serif-italic text-xs text-gold-300">
+                      Grounded guidance for university relocation into Bengaluru
+                    </span>
+                  </div>
                 </div>
-                <span className="meta-tag text-signal-emerald border-signal-emerald/40">
-                  SYNTHESIZER: READY
-                </span>
+                <span className="royal-crest-tag">AT YOUR SERVICE</span>
               </div>
 
-              <div className="p-6 h-[480px] overflow-y-auto space-y-4 bg-[#090A0D]">
+              <div className="p-6 h-[480px] overflow-y-auto space-y-4 bg-[#070A10]">
                 {chatMessages.map((msg) => (
                   <div
                     key={msg.id}
                     className={`flex flex-col ${msg.role === AIMessageRole.USER ? 'items-end' : 'items-start'}`}
                   >
-                    <div className="flex items-center gap-2 mb-1 text-[10px] text-steel-500">
-                      <span>{msg.role === AIMessageRole.USER ? 'STUDENT_DISPATCH' : 'URBANMATE_SYNTHESIZER'}</span>
+                    <div className="flex items-center gap-2 mb-1 text-[10px] font-serif text-gold-400">
+                      <span>{msg.role === AIMessageRole.USER ? 'Scholar Inquiry' : 'Collegiate Butler'}</span>
                       <span>·</span>
                       <span>{new Date(msg.timestamp).toLocaleTimeString()}</span>
                     </div>
                     <div
-                      className={`p-3.5 max-w-[85%] leading-relaxed whitespace-pre-wrap ${
+                      className={`p-4 max-w-[85%] leading-relaxed whitespace-pre-wrap rounded-sm ${
                         msg.role === AIMessageRole.USER
-                          ? 'border border-surface-border bg-surface-overlay text-white font-sans text-xs'
-                          : 'border border-surface-border bg-[#0C0E14] text-steel-200 border-l-2 border-l-signal-amber font-mono text-xs'
+                          ? 'border border-gold-DEFAULT/30 bg-[#152033] text-white font-sans text-xs'
+                          : 'border border-gold-DEFAULT/25 bg-[#080D15] text-steel-200 border-l-2 border-l-gold-DEFAULT font-serif text-sm'
                       }`}
                     >
                       {msg.content}
@@ -826,16 +811,15 @@ export default function StudentAppDashboard() {
                   </div>
                 ))}
                 {chatLoading && (
-                  <div className="flex items-center gap-2 text-signal-amber text-xs font-mono">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>SYNTHESIZING_CAMPUS_FEEDBACK...</span>
+                  <div className="flex items-center gap-2 text-gold-DEFAULT text-xs font-serif">
+                    <Loader2 className="w-4 h-4 animate-spin text-gold-DEFAULT" />
+                    <span>Synthesizing verified university intelligence...</span>
                   </div>
                 )}
               </div>
 
               {/* Chat Input Bar */}
-              <div className="p-4 border-t border-surface-border bg-[#0C0E14] flex items-center gap-2">
-                <span className="text-signal-amber font-bold text-sm">&gt;</span>
+              <div className="p-4 border-t border-gold-DEFAULT/20 bg-[#080D15] flex items-center gap-2">
                 <input
                   type="text"
                   value={chatInput}
@@ -843,45 +827,45 @@ export default function StudentAppDashboard() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleSendChat();
                   }}
-                  placeholder="Ask for PGs near gate, tiffin subscriptions, late night BMTC bus numbers..."
-                  className="flex-1 bg-[#090A0D] border border-surface-border focus:border-signal-amber text-white text-xs px-3 py-2 outline-none font-mono"
+                  placeholder="Inquire regarding verified suites, dining, late night transit..."
+                  className="flex-1 bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs px-4 py-2.5 outline-none font-sans rounded-sm"
                 />
                 <button
                   type="button"
                   onClick={() => handleSendChat()}
                   disabled={chatLoading || !chatInput.trim()}
-                  className="px-4 py-2 bg-signal-amber text-obsidian-950 font-bold transition-colors disabled:opacity-40"
+                  className="px-5 py-2.5 btn-gold rounded-sm transition-all disabled:opacity-40 text-xs"
                 >
-                  TRANSMIT
+                  DISPATCH
                 </button>
               </div>
             </div>
           )}
 
-          {/* TAB 6: SAVED DOSSIER */}
+          {/* TAB 6: ARCHIVED DOSSIERS */}
           {activeSection === 'saved' && (
             <div className="max-w-7xl mx-auto space-y-6">
-              <div className="border-b border-surface-border pb-4 flex items-center justify-between">
+              <div className="border-b border-gold-DEFAULT/25 pb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-semibold text-white tracking-tight font-sans">
-                    Saved Residence Dossier
+                  <h2 className="text-2xl font-serif font-bold text-white tracking-tight">
+                    Archived Residence Dossiers
                   </h2>
-                  <p className="text-xs text-steel-400 mt-0.5 font-mono">
-                    {savedAccommodations.length} SHORTLISTED PROPERTIES READY FOR COMPARISON
+                  <p className="font-serif-italic text-xs text-gold-200 mt-1">
+                    {savedAccommodations.length} Shortlisted collegiate estates ready for private visit scheduling.
                   </p>
                 </div>
 
                 {comparedListings.length > 0 && (
                   <button
                     onClick={() => setIsCompareModalOpen(true)}
-                    className="px-3.5 py-1.5 bg-signal-amber text-obsidian-950 font-bold font-mono text-xs"
+                    className="btn-gold px-4 py-2 rounded-sm text-xs"
                   >
-                    OPEN_COMPARISON_MATRIX ({comparedListings.length})
+                    OPEN COMPARISON SALON ({comparedListings.length})
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {savedAccommodations.map((item) => (
                   <AccommodationCard
                     key={item.id}
@@ -896,61 +880,64 @@ export default function StudentAppDashboard() {
             </div>
           )}
 
-          {/* TAB 7: STUDENT IDENTITY & ROOMMATE DNA */}
+          {/* TAB 7: SCHOLAR IDENTITY & ROOMMATE DNA */}
           {activeSection === 'profile' && (
-            <div className="max-w-4xl mx-auto space-y-6 font-mono text-xs">
-              <div className="border border-surface-border bg-surface-raised p-5 shadow-panel">
-                <div className="flex items-center justify-between border-b border-surface-border pb-3 mb-4">
-                  <div className="flex items-center gap-2">
-                    <User className="w-4 h-4 text-signal-amber" />
-                    <span className="text-sm font-semibold text-white uppercase tracking-wider">
-                      STUDENT_IDENTITY_DOSSIER
-                    </span>
+            <div className="max-w-4xl mx-auto space-y-6 font-serif text-xs">
+              <div className="border border-gold-DEFAULT/30 bg-[#0C121E] p-6 shadow-royal-card rounded-sm">
+                <div className="flex items-center justify-between border-b border-gold-DEFAULT/20 pb-4 mb-6">
+                  <div className="flex items-center gap-3">
+                    <User className="w-5 h-5 text-gold-DEFAULT" />
+                    <div>
+                      <h2 className="font-serif text-lg font-bold text-white tracking-wide">
+                        Scholar Identity & Compatibility DNA
+                      </h2>
+                      <span className="font-serif-italic text-xs text-gold-300">
+                        Authenticated credentials and private roommate matching parameters
+                      </span>
+                    </div>
                   </div>
-                  <span className="meta-tag text-signal-emerald border-signal-emerald/40">
-                    VERIFIED_SCHOLAR
-                  </span>
+                  <span className="royal-crest-tag">AUTHENTICATED</span>
                 </div>
 
                 <form onSubmit={handleSaveProfile} className="space-y-6">
                   {/* Academic Profile */}
                   <div className="space-y-3">
-                    <div className="text-[10px] text-signal-amber uppercase tracking-wider">
-                      01. ACADEMIC CREDENTIALS
+                    <div className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest">
+                      01. ACADEMIC ENROLLMENT
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-steel-400 block mb-1 text-[10px]">ENROLLED_CAMPUS</label>
+                        <label className="text-steel-400 block mb-1 text-xs">University / College Campus</label>
                         <input
                           type="text"
                           value={editCollege}
                           onChange={(e) => setEditCollege(e.target.value)}
-                          className="w-full bg-[#08090C] border border-surface-border focus:border-signal-amber text-white p-2 outline-none"
+                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white p-2.5 outline-none font-sans text-xs rounded-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-steel-400 block mb-1 text-[10px]">PROGRAM_MAJOR</label>
+                        <label className="text-steel-400 block mb-1 text-xs">Degree Major / Academic Program</label>
                         <input
                           type="text"
                           value={editCourse}
                           onChange={(e) => setEditCourse(e.target.value)}
-                          className="w-full bg-[#08090C] border border-surface-border focus:border-signal-amber text-white p-2 outline-none"
+                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white p-2.5 outline-none font-sans text-xs rounded-sm"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Budget Slider */}
-                  <div className="space-y-3 pt-3 border-t border-surface-border">
-                    <div className="flex justify-between items-center text-[10px]">
-                      <span className="text-signal-amber uppercase tracking-wider">02. MONTHLY RENT CEILING</span>
-                      <span className="text-white font-tabular font-bold">
+                  <div className="space-y-3 pt-4 border-t border-gold-DEFAULT/20">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest">02. MONTHLY TARIFF CEILING</span>
+                      <span className="text-gold-200 font-tabular font-bold text-sm">
                         ₹{editMinRent.toLocaleString('en-IN')} — ₹{editMaxRent.toLocaleString('en-IN')}/mo
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-6">
                       <div>
-                        <label className="text-[10px] text-steel-500 mb-1 block">MIN_BUDGET</label>
+                        <label className="text-steel-400 mb-1 block">Minimum Tariff</label>
                         <input
                           type="range"
                           min={5000}
@@ -958,11 +945,11 @@ export default function StudentAppDashboard() {
                           step={500}
                           value={editMinRent}
                           onChange={(e) => setEditMinRent(Number(e.target.value))}
-                          className="w-full accent-amber-500"
+                          className="w-full accent-[#D4AF37]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-steel-500 mb-1 block">MAX_BUDGET</label>
+                        <label className="text-steel-400 mb-1 block">Maximum Tariff</label>
                         <input
                           type="range"
                           min={10000}
@@ -970,24 +957,24 @@ export default function StudentAppDashboard() {
                           step={1000}
                           value={editMaxRent}
                           onChange={(e) => setEditMaxRent(Number(e.target.value))}
-                          className="w-full accent-amber-500"
+                          className="w-full accent-[#D4AF37]"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Roommate DNA Preferences */}
-                  <div className="space-y-3 pt-3 border-t border-surface-border">
-                    <div className="text-[10px] text-signal-amber uppercase tracking-wider">
+                  <div className="space-y-3 pt-4 border-t border-gold-DEFAULT/20">
+                    <div className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest">
                       03. ROOMMATE COMPATIBILITY DNA
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="text-steel-400 block mb-1 text-[10px]">DIETARY_HABIT</label>
+                        <label className="text-steel-400 block mb-1 text-xs">Dietary Practice</label>
                         <select
                           value={editDiet}
                           onChange={(e) => setEditDiet(e.target.value as any)}
-                          className="w-full bg-[#08090C] border border-surface-border text-white p-2 outline-none focus:border-signal-amber"
+                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 text-white p-2.5 outline-none focus:border-gold-DEFAULT font-sans text-xs rounded-sm"
                         >
                           <option value={DietaryPreference.VEGETARIAN}>Pure Vegetarian</option>
                           <option value={DietaryPreference.NON_VEGETARIAN}>Non-Vegetarian</option>
@@ -997,11 +984,11 @@ export default function StudentAppDashboard() {
                       </div>
 
                       <div>
-                        <label className="text-steel-400 block mb-1 text-[10px]">SLEEP_CADENCE</label>
+                        <label className="text-steel-400 block mb-1 text-xs">Sleep Cadence</label>
                         <select
                           value={editSleep}
                           onChange={(e) => setEditSleep(e.target.value as any)}
-                          className="w-full bg-[#08090C] border border-surface-border text-white p-2 outline-none focus:border-signal-amber"
+                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 text-white p-2.5 outline-none focus:border-gold-DEFAULT font-sans text-xs rounded-sm"
                         >
                           <option value={SleepSchedule.EARLY_BIRD}>Early Bird (10 PM - 6 AM)</option>
                           <option value={SleepSchedule.NIGHT_OWL}>Night Owl (2 AM - 9 AM)</option>
@@ -1010,11 +997,11 @@ export default function StudentAppDashboard() {
                       </div>
 
                       <div>
-                        <label className="text-steel-400 block mb-1 text-[10px]">CLEANLINESS_INDEX</label>
+                        <label className="text-steel-400 block mb-1 text-xs">Cleanliness Standard</label>
                         <select
                           value={editCleanliness}
                           onChange={(e) => setEditCleanliness(e.target.value as any)}
-                          className="w-full bg-[#08090C] border border-surface-border text-white p-2 outline-none focus:border-signal-amber"
+                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 text-white p-2.5 outline-none focus:border-gold-DEFAULT font-sans text-xs rounded-sm"
                         >
                           <option value={CleanlinessStandard.STRICT}>Strict / Pristine</option>
                           <option value={CleanlinessStandard.MODERATE}>Moderate Routine</option>
@@ -1025,22 +1012,22 @@ export default function StudentAppDashboard() {
                   </div>
 
                   {/* Submit Button */}
-                  <div className="pt-4 border-t border-surface-border flex items-center justify-between">
+                  <div className="pt-4 border-t border-gold-DEFAULT/20 flex items-center justify-between">
                     {profileSaveSuccess ? (
-                      <span className="text-signal-emerald flex items-center gap-1.5 font-bold">
+                      <span className="text-emerald-400 flex items-center gap-1.5 font-bold font-serif">
                         <Check className="w-4 h-4" />
-                        <span>DOSSIER_SYNCHRONIZED_SUCCESSFULLY</span>
+                        <span>Scholar Dossier Synchronized Successfully</span>
                       </span>
                     ) : (
-                      <span className="text-steel-500 text-[10px]">DATA_ENCRYPTION: AES-256</span>
+                      <span className="text-steel-500 font-serif-italic">Encrypted with 256-bit cryptographic protection</span>
                     )}
 
                     <button
                       type="submit"
                       disabled={profileSaving}
-                      className="px-5 py-2 bg-signal-amber hover:bg-amber-400 text-obsidian-950 font-bold transition-colors"
+                      className="px-6 py-2.5 btn-gold rounded-sm text-xs"
                     >
-                      {profileSaving ? 'UPDATING...' : 'SAVE_DOSSIER'}
+                      {profileSaving ? 'UPDATING...' : 'SAVE SCHOLAR DOSSIER'}
                     </button>
                   </div>
                 </form>
@@ -1048,35 +1035,49 @@ export default function StudentAppDashboard() {
             </div>
           )}
 
-          {/* TAB 8: SECURITY & SETTINGS */}
+          {/* TAB 8: SECURITY & PROTOCOL */}
           {activeSection === 'settings' && (
-            <div className="max-w-4xl mx-auto space-y-4 font-mono text-xs">
-              <div className="border border-surface-border bg-surface-raised p-5 shadow-panel">
-                <div className="flex items-center gap-2 border-b border-surface-border pb-3 mb-4">
-                  <Shield className="w-4 h-4 text-signal-amber" />
-                  <span className="font-semibold text-white uppercase tracking-wider">
-                    SECURITY_SPECIFICATION // ARGON2ID & TLS_1.3
-                  </span>
+            <div className="max-w-4xl mx-auto space-y-4 font-serif text-xs">
+              <div className="border border-gold-DEFAULT/30 bg-[#0C121E] p-6 shadow-royal-card rounded-sm">
+                <div className="flex items-center gap-3 border-b border-gold-DEFAULT/20 pb-4 mb-4">
+                  <Shield className="w-5 h-5 text-gold-DEFAULT" />
+                  <div>
+                    <h2 className="font-serif text-base font-bold text-white">
+                      Cryptographic Protocol & Security Specification
+                    </h2>
+                    <span className="font-serif-italic text-xs text-gold-300">
+                      Argon2id Memory-Hard Cryptographic Architecture
+                    </span>
+                  </div>
                 </div>
 
-                <div className="space-y-3 text-steel-300 font-sans text-xs">
-                  <div className="p-3 border border-surface-border bg-[#0C0E14] font-mono text-[11px] space-y-1">
-                    <div className="text-signal-emerald">● PASSWORD_HASHING: ARGON2ID WITH MEMORY HARD ITERATIONS</div>
-                    <div className="text-signal-cyan">● AUTH_HEADER: BEARER JWT (RFC 7519)</div>
-                    <div className="text-steel-400">● MONGODB_ATLAS: TLS/SSL ENCRYPTED CHANNEL</div>
+                <div className="space-y-4 text-steel-200">
+                  <div className="p-4 border border-gold-DEFAULT/20 bg-[#080D15] space-y-1.5 font-serif rounded-sm">
+                    <div className="text-emerald-400 flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Password Hashing: Argon2id Memory-Hard Algorithm with Unique Salt</span>
+                    </div>
+                    <div className="text-gold-200 flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Authentication: Bearer JSON Web Tokens (RFC 7519)</span>
+                    </div>
+                    <div className="text-steel-400 flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Database Channel: TLS 1.3 Encrypted Socket Transmission</span>
+                    </div>
                   </div>
 
-                  <div className="pt-3 border-t border-surface-border flex items-center justify-between">
+                  <div className="pt-4 border-t border-gold-DEFAULT/20 flex items-center justify-between">
                     <div>
-                      <div className="font-semibold text-white">Active Session Token</div>
-                      <div className="text-steel-500 font-mono text-[10px]">Revoking invalidates current login cookies.</div>
+                      <div className="font-bold text-white text-sm font-serif">Active Session Token</div>
+                      <div className="text-steel-400 font-serif-italic text-xs">Revoking your session clears stored scholar credentials on this browser.</div>
                     </div>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="px-3 py-1.5 border border-signal-rose/40 bg-signal-rose/10 hover:bg-signal-rose/20 text-signal-rose font-mono text-xs transition-colors"
+                      className="px-4 py-2 border border-rose-500/40 bg-rose-950/40 hover:bg-rose-900/40 text-rose-300 font-display text-xs transition-colors rounded-sm"
                     >
-                      TERMINATE_SESSION
+                      TERMINATE SESSION
                     </button>
                   </div>
                 </div>
@@ -1095,41 +1096,41 @@ export default function StudentAppDashboard() {
           setComparedListings((prev) => prev.filter((l) => l.id !== id))
         }
         onContactListing={(item) => {
-          alert(`Direct warden contact initialized for: ${item.title}`);
+          alert(`Concierge inquiry dispatched for: ${item.title}`);
         }}
       />
 
       {/* Command Launcher Modal (⌘K) */}
       {searchCommandOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-start justify-center pt-20 px-4 font-mono text-xs">
-          <div className="bg-[#0C0E14] border border-surface-border max-w-lg w-full shadow-panel overflow-hidden rounded-sm">
-            <div className="p-3 border-b border-surface-border flex items-center gap-2">
-              <Search className="w-4 h-4 text-signal-amber" />
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-start justify-center pt-24 px-4 font-sans text-xs">
+          <div className="bg-[#0C121E] border border-gold-DEFAULT/40 max-w-lg w-full shadow-royal-card overflow-hidden rounded-sm">
+            <div className="p-4 border-b border-gold-DEFAULT/20 flex items-center gap-3">
+              <Search className="w-4 h-4 text-gold-DEFAULT" />
               <input
                 type="text"
                 autoFocus
-                placeholder="TYPE A COMMAND OR SECTION..."
+                placeholder="Search collegiate sections or execute a query..."
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setSearchCommandOpen(false);
                 }}
-                className="w-full bg-transparent text-white outline-none font-mono text-xs"
+                className="w-full bg-transparent text-white outline-none font-serif text-sm"
               />
               <button
                 type="button"
                 onClick={() => setSearchCommandOpen(false)}
-                className="text-steel-500 hover:text-white"
+                className="text-steel-400 hover:text-white font-display text-xs"
               >
                 ESC
               </button>
             </div>
-            <div className="p-2 space-y-1">
+            <div className="p-3 space-y-1 font-serif text-sm">
               {[
-                { label: 'JUMP TO RESIDENCES EXPLORER', section: 'accommodations' },
-                { label: 'OPEN TRANSIT MATRIX & TIMETABLES', section: 'transit' },
-                { label: 'VIEW ESSENTIAL DAILY SERVICES', section: 'services' },
-                { label: 'EXECUTE AI INTELLIGENCE QUERY', section: 'ai-buddy' },
-                { label: 'INSPECT SAVED PROPERTIES', section: 'saved' },
-                { label: 'UPDATE STUDENT IDENTITY DOSSIER', section: 'profile' },
+                { label: 'Explore Sovereign Residences', section: 'accommodations' },
+                { label: 'Imperial Campus Transit Matrix', section: 'transit' },
+                { label: 'View Collegiate Provisions & Dining', section: 'services' },
+                { label: 'Inquire with Scholar Concierge', section: 'ai-buddy' },
+                { label: 'View Archived Residence Dossiers', section: 'saved' },
+                { label: 'Update Scholar Identity & Roommate DNA', section: 'profile' },
               ].map((cmd, i) => (
                 <button
                   key={i}
@@ -1138,10 +1139,10 @@ export default function StudentAppDashboard() {
                     setActiveSection(cmd.section as any);
                     setSearchCommandOpen(false);
                   }}
-                  className="w-full text-left p-2 hover:bg-surface-raised hover:text-white text-steel-400 flex items-center justify-between transition-colors"
+                  className="w-full text-left p-2.5 hover:bg-[#121A2A] hover:text-gold-200 text-steel-300 flex items-center justify-between transition-colors rounded-sm"
                 >
                   <span>{cmd.label}</span>
-                  <span className="text-[10px] text-steel-600">ENTER &crarr;</span>
+                  <span className="text-[10px] font-display text-gold-DEFAULT">&rarr;</span>
                 </button>
               ))}
             </div>

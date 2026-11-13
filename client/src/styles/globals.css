@@ -1,91 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-primary: #090A0D;
-  --bg-surface: #111319;
-  --bg-card: #151821;
-  --text-main: #F1F5F9;
-  --text-muted: #8E99AB;
-  --border-subtle: #212633;
-  --border-active: #384257;
-  --signal-amber: #F59E0B;
-  --signal-blue: #3B82F6;
-  --signal-emerald: #10B981;
+  --bg-primary: #060910;
+  --bg-surface: #0D131F;
+  --bg-card: #121A2A;
+  --text-main: #F8F6F2;
+  --text-muted: #A3AEC2;
+  --gold-primary: #D4AF37;
+  --gold-champagne: #DFB76C;
+  --border-gold: rgba(212, 175, 55, 0.22);
 }
 
 body {
   background-color: var(--bg-primary);
   color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Precision Grid Background Pattern */
-.bg-grid-pattern {
-  background-size: 32px 32px;
+/* Regal Subtle Geometric Watermark Grid */
+.bg-royal-pattern {
+  background-size: 40px 40px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 175, 55, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
 }
 
-.bg-dot-pattern {
-  background-size: 24px 24px;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+.bg-royal-radial {
+  background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12) 0%, rgba(6, 9, 16, 0.98) 75%);
 }
 
-/* Precision Scrollbars */
+/* Gold Leaf Accent Borders */
+.gold-border {
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 0 15px -3px rgba(212, 175, 55, 0.08);
+}
+
+.gold-border:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 0 0 20px -2px rgba(212, 175, 55, 0.16);
+}
+
+/* Regal Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090A0D;
+  background: #060910;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232938;
+  background: #2E2514;
+  border: 1px solid rgba(212, 175, 55, 0.3);
   border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B82F6;
+  background: #D4AF37;
 }
 
-/* Code & Telemetry Typography */
+/* Typography Enhancements */
 .font-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Sharp Terminal Panel */
-.terminal-card {
-  background: #111319;
-  border: 1px solid #232938;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+.font-serif-italic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
 }
 
-.terminal-card:hover {
-  border-color: #363F54;
-}
-
-.terminal-header {
-  background: #0C0E13;
-  border-bottom: 1px solid #232938;
-}
-
-/* Monospace Chip */
-.meta-tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
+/* Regal Chip Badge */
+.royal-crest-tag {
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.1em;
+  font-size: 10px;
   text-transform: uppercase;
-  padding: 2px 6px;
-  border-radius: 2px;
-  border: 1px solid #232938;
-  background: #151821;
-  color: #94A3B8;
+  padding: 3px 8px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(13, 19, 31, 0.85);
+  color: #DFB76C;
+}
+
+/* Gilded Gradient Button */
+.btn-gold {
+  background: linear-gradient(135deg, #EAD39E 0%, #D4AF37 50%, #B38F44 100%);
+  color: #070A10;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 16px -2px rgba(212, 175, 55, 0.3);
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, #F3E2B8 0%, #DFB76C 50%, #C49F50 100%);
+  box-shadow: 0 6px 22px -1px rgba(212, 175, 55, 0.45);
 }

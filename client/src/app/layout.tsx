@@ -3,16 +3,16 @@ import type { Metadata } from 'next';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'UrbanMate // Student Relocation & City Operations OS',
+  title: 'UrbanMate // Sovereign Student Relocation & University Society',
   description:
-    'High-performance student relocation and city operations platform. Zero brokerage, campus-proximity residences, transit matrix, and verified local utility infrastructure.',
+    'The premier collegiate relocation society. Sovereign verified estates, student concierge, curated campus dining, and private transit guidance.',
   keywords: [
-    'student accommodation',
-    'PG near college',
-    'hostel finder',
-    'student relocation India',
-    'college transit guide',
-    'student mess tiffin',
+    'luxury student accommodation',
+    'verified college residence',
+    'student PG Bengaluru',
+    'collegiate relocation society',
+    'university transit guide',
+    'student butler concierge',
   ],
 };
 
@@ -23,7 +23,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark scroll-smooth">
-      <body className="min-h-screen bg-[#090A0D] text-[#F1F5F9] antialiased selection:bg-[#3B82F6] selection:text-white">
+      <body className="min-h-screen bg-[#060910] text-[#F8F6F2] antialiased selection:bg-[#D4AF37] selection:text-[#070A10]">
         {children}
       </body>
     </html>

@@ -4,26 +4,23 @@ import React, { useState, useEffect } from 'react';
 import { ServiceListingDTO, ServiceCategory } from '@urbanmate/shared';
 import { api } from '../../lib/api';
 import {
-  UtensilsCrossed,
-  Shirt,
-  Droplet,
-  HeartPulse,
-  Printer,
+  Crown,
   Phone,
   Clock,
   MapPin,
   ShieldCheck,
   Star,
-  Zap,
+  Sparkles,
+  Award,
 } from 'lucide-react';
 
 const SAMPLE_SERVICES: ServiceListingDTO[] = [
   {
     id: 'srv-1',
     providerId: 'provider-annapurna',
-    name: 'Annapurna Ghar Ka Khana (Student Dabba)',
+    name: 'Annapurna Royal Dining (Artisanal Student Dabba)',
     category: ServiceCategory.TIFFIN_MEALS,
-    description: 'Freshly prepared home-style 4-compartment lunch and dinner thalis (4 rotis, seasonal sabzi, dal, rice, salad). Monthly subscriptions & single trial meals available.',
+    description: 'Freshly prepared home-style 4-compartment lunch and dinner thalis (4 ghee rotis, seasonal sabzi, dal tadka, jeera rice, salad). Monthly subscriptions & single trial meals available.',
     cityId: 'city-blr',
     address: 'Shop 4, Near Jyoti Nivas College Road, Koramangala, Bengaluru',
     location: { type: 'Point', coordinates: [77.6245, 12.9352] },
@@ -38,7 +35,7 @@ const SAMPLE_SERVICES: ServiceListingDTO[] = [
   {
     id: 'srv-2',
     providerId: 'provider-washkart',
-    name: 'CampusWash Student Express Laundry',
+    name: 'CampusWash Valet Student Laundry',
     category: ServiceCategory.LAUNDRY,
     description: 'Weight-based student laundry (₹59/kg wash + steam iron). Free hostel doorstep pick-up & next-day delivery. Special delicate fabric care.',
     cityId: 'city-blr',
@@ -55,7 +52,7 @@ const SAMPLE_SERVICES: ServiceListingDTO[] = [
   {
     id: 'srv-3',
     providerId: 'provider-jal',
-    name: 'Bisleri & AquaPure 20L Water Can Express',
+    name: 'AquaPure Sealed 20L Water Can Delivery',
     category: ServiceCategory.WATER_CAN,
     description: 'Hygienic sealed 20-litre RO purified drinking water cans delivered right inside your PG/flat up to 4th floor without lift charges.',
     cityId: 'city-blr',
@@ -72,9 +69,9 @@ const SAMPLE_SERVICES: ServiceListingDTO[] = [
   {
     id: 'srv-4',
     providerId: 'provider-meds',
-    name: 'CampusCare 24/7 Night Pharmacy & First Aid',
+    name: 'CampusCare 24/7 Night Apothecary & Pharmacy',
     category: ServiceCategory.PHARMACY,
-    description: 'Night pharmacy delivering ORS, fever relief, band-aids, prescribed medicines, and personal hygiene essentials directly to hostel gates after hours.',
+    description: 'Night apothecary delivering emergency relief, first-aid, prescribed medications, and personal care essentials directly to campus gates after hours.',
     cityId: 'city-blr',
     address: 'Opposite Pillar 45, Hosur Main Rd, Bengaluru',
     location: { type: 'Point', coordinates: [77.6085, 12.9341] },
@@ -89,11 +86,11 @@ const SAMPLE_SERVICES: ServiceListingDTO[] = [
   {
     id: 'srv-5',
     providerId: 'provider-print',
-    name: 'SuperFast Xerox, Spiral Binding & Lab Records',
+    name: 'Imperial Academic Printing & Binding Press',
     category: ServiceCategory.STATIONERY_PRINTING,
     description: 'High-speed B&W / Color thesis printing, project spiral binding, and last-minute lab manual copying. WhatsApp your PDF for pickup in 5 minutes.',
     cityId: 'city-blr',
-    address: 'Gate 2 Commercial Lane, Dairy Circle, Bengaluru',
+    address: 'Portal 2 Commercial Lane, Dairy Circle, Bengaluru',
     location: { type: 'Point', coordinates: [77.6012, 12.9367] },
     contactNumber: '+91 98454 23456',
     startingPrice: 2,
@@ -124,12 +121,12 @@ export default function LocalServicesSection() {
   }, []);
 
   const categories = [
-    { id: 'all', label: 'ALL_FACILITIES' },
-    { id: ServiceCategory.TIFFIN_MEALS, label: 'TIFFIN_DABBA' },
-    { id: ServiceCategory.LAUNDRY, label: 'EXPRESS_LAUNDRY' },
-    { id: ServiceCategory.WATER_CAN, label: '20L_WATER' },
-    { id: ServiceCategory.PHARMACY, label: 'NIGHT_PHARMACY' },
-    { id: ServiceCategory.STATIONERY_PRINTING, label: 'PRINTING_XEROX' },
+    { id: 'all', label: 'ALL PROVISIONS' },
+    { id: ServiceCategory.TIFFIN_MEALS, label: 'ARTISANAL TIFFIN' },
+    { id: ServiceCategory.LAUNDRY, label: 'VALET LAUNDRY' },
+    { id: ServiceCategory.WATER_CAN, label: 'PURIFIED WATER' },
+    { id: ServiceCategory.PHARMACY, label: 'NIGHT APOTHECARY' },
+    { id: ServiceCategory.STATIONERY_PRINTING, label: 'PRINTING PRESS' },
   ];
 
   const filteredServices = services.filter((item) => {
@@ -138,35 +135,35 @@ export default function LocalServicesSection() {
   });
 
   return (
-    <section id="services" className="py-8 bg-[#090A0D] text-steel-100 font-sans border-t border-surface-border">
+    <section id="services" className="py-8 bg-[#060910] text-[#F8F6F2] font-sans border-t border-gold-DEFAULT/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4 border-b border-surface-border pb-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 border-b border-gold-DEFAULT/25 pb-5">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] text-signal-amber mb-1 uppercase tracking-wider">
-              <Zap className="w-3.5 h-3.5" />
-              <span>LOCAL_SUPPORT_INFRASTRUCTURE // BENGALURU</span>
+            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT mb-1 uppercase tracking-widest">
+              <Sparkles className="w-4 h-4" />
+              <span>COLLEGIATE PROVISIONS // VERIFIED INFRASTRUCTURE</span>
             </div>
-            <h2 className="text-xl font-semibold tracking-tight text-white">
-              Verified Daily Student Services
+            <h2 className="text-2xl font-serif font-bold tracking-tight text-white">
+              Bespoke Daily Student Services
             </h2>
-            <p className="text-xs text-steel-400 mt-1">
-              Direct contacts for home-style tiffins, hostel laundry, 20L water cans, and night pharmacy.
+            <p className="font-serif-italic text-xs text-gold-200/90 mt-1">
+              Curated home-style dining, valet laundry pickups, pure mineral water, and round-the-clock medical care.
             </p>
           </div>
 
           {/* Categories Tab Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto font-mono text-xs">
+          <div className="flex items-center gap-2 overflow-x-auto font-display text-xs">
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat.id;
               return (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-2.5 py-1.5 border transition-colors shrink-0 text-[11px] ${
+                  className={`px-3 py-1.5 border transition-all shrink-0 rounded-sm text-[10px] ${
                     isSelected
-                      ? 'bg-signal-amber text-obsidian-950 font-bold border-signal-amber'
-                      : 'bg-[#0C0E14] border-surface-border text-steel-400 hover:text-white hover:border-steel-600'
+                      ? 'btn-gold shadow-sm font-bold'
+                      : 'bg-[#0C121E] border-gold-DEFAULT/25 text-steel-400 hover:text-gold-200 hover:border-gold-DEFAULT/50'
                   }`}
                 >
                   {cat.label}
@@ -177,56 +174,56 @@ export default function LocalServicesSection() {
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredServices.map((service) => (
             <div
               key={service.id}
-              className="terminal-card border border-surface-border bg-surface-raised p-4 rounded-sm flex flex-col justify-between space-y-3"
+              className="border border-gold-DEFAULT/25 bg-[#0C121E] p-5 rounded-sm shadow-royal-card flex flex-col justify-between space-y-4 hover:border-gold-DEFAULT/50 transition-all"
             >
               <div>
-                <div className="flex items-center justify-between mb-2 font-mono text-[10px]">
-                  <span className="flex items-center gap-1 text-signal-emerald">
-                    <ShieldCheck className="w-3 h-3" />
-                    <span>AUDITED_VENDOR</span>
+                <div className="flex items-center justify-between mb-2 text-[10px] font-display">
+                  <span className="flex items-center gap-1 text-gold-DEFAULT">
+                    <Crown className="w-3.5 h-3.5" />
+                    <span>SOVEREIGN VETTED</span>
                   </span>
-                  <span className="text-white font-tabular font-semibold">
+                  <span className="text-white font-tabular font-bold">
                     STARTS ₹{service.startingPrice}
                   </span>
                 </div>
 
-                <h3 className="font-semibold text-sm text-white font-sans leading-snug">
+                <h3 className="font-serif font-bold text-base text-white leading-snug">
                   {service.name}
                 </h3>
-                <p className="text-xs text-steel-400 mt-1 line-clamp-2 leading-relaxed">
+                <p className="font-serif-italic text-xs text-steel-400 mt-1 line-clamp-2 leading-relaxed">
                   {service.description}
                 </p>
 
-                <div className="mt-3 p-2 border border-surface-border bg-[#0C0E14] text-[11px] font-mono text-steel-400 space-y-1">
+                <div className="mt-4 p-2.5 border border-gold-DEFAULT/20 bg-[#080D15] text-xs font-serif text-gold-200 space-y-1 rounded-sm">
                   <div className="flex items-center gap-1.5 truncate">
-                    <MapPin className="w-3 h-3 text-signal-amber shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-gold-DEFAULT shrink-0" />
                     <span className="truncate">{service.address}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-steel-500">
-                    <Clock className="w-3 h-3 text-signal-cyan shrink-0" />
-                    <span>DELIVERY: {service.deliveryAvailable ? 'DOORSTEP_READY' : 'STORE_PICKUP_ONLY'}</span>
+                  <div className="flex items-center gap-1.5 text-steel-400">
+                    <Clock className="w-3.5 h-3.5 text-gold-DEFAULT shrink-0" />
+                    <span>Doorstep Dispatch: {service.deliveryAvailable ? 'Available to Campus Room' : 'Portal Counter Pickup'}</span>
                   </div>
                 </div>
               </div>
 
               {/* Action Controls */}
-              <div className="pt-2 border-t border-surface-border flex items-center gap-2 font-mono text-xs">
+              <div className="pt-3 border-t border-gold-DEFAULT/20 flex items-center gap-2 font-serif text-xs">
                 <a
                   href={`tel:${service.contactNumber}`}
-                  className="flex-1 py-1.5 px-3 bg-surface-overlay hover:bg-surface-subtle border border-surface-border hover:border-steel-500 text-steel-200 text-center transition-colors flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-3 border border-gold-DEFAULT/30 hover:border-gold-DEFAULT text-gold-200 hover:text-white text-center transition-colors flex items-center justify-center gap-1.5 rounded-sm"
                 >
-                  <Phone className="w-3.5 h-3.5 text-signal-emerald" />
-                  <span>CALL</span>
+                  <Phone className="w-3.5 h-3.5 text-gold-DEFAULT" />
+                  <span>Call Provider</span>
                 </a>
                 <a
-                  href={`https://wa.me/${service.contactNumber.replace(/[^0-9]/g, '')}?text=Hi,%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(service.name)}%20via%20UrbanMate`}
+                  href={`https://wa.me/${service.contactNumber.replace(/[^0-9]/g, '')}?text=Salutations,%20I%20am%20inquiring%20about%20${encodeURIComponent(service.name)}%20via%20UrbanMate.`}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3 py-1.5 bg-signal-emerald/20 hover:bg-signal-emerald/30 border border-signal-emerald/40 text-signal-emerald font-semibold transition-colors flex items-center gap-1"
+                  className="px-4 py-2 btn-gold rounded-sm flex items-center gap-1 text-xs"
                 >
                   <span>WHATSAPP</span>
                 </a>

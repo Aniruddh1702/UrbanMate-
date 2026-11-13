@@ -2,16 +2,15 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Terminal,
+  Crown,
   X,
   Send,
   Loader2,
   Maximize2,
   Minimize2,
   Sparkles,
-  Command,
+  Award,
   CornerDownLeft,
-  ChevronRight,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { AIChatMessage, AIMessageRole } from '@urbanmate/shared';
@@ -27,16 +26,16 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
       id: 'welcome',
       role: AIMessageRole.ASSISTANT,
       content:
-        'URBANMATE INTELLIGENCE TERMINAL ONLINE.\nI synthesize verified property listings, campus transit headways, and student mess services in Bengaluru.\nEnter a query below or execute one of the preset dispatch routines.',
+        'Salutations! I am your UrbanMate Collegiate Concierge.\nWhether you seek verified student residences near your university gate, wholesome meal subscriptions, or safe transit corridors across Bengaluru, I am at your service.',
       timestamp: new Date().toISOString(),
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([
-    'Double sharing PGs under ₹12,000 near campus',
-    'Monthly vegetarian tiffin subscriptions and trial rates',
-    'Late night BMTC feeder and safe transit routes',
+    'Premier double sharing residences under ₹12,000',
+    'Artisanal tiffin subscriptions & doorstep delivery',
+    'Late night university commute & safest routes',
   ]);
   const [conversationId, setConversationId] = useState<string | undefined>();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -93,7 +92,7 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
           id: crypto.randomUUID(),
           role: AIMessageRole.ASSISTANT,
           content:
-            '[OFFLINE DISPATCH EXECUTION]\nRetrieved local verified student dataset for Bengaluru sector.\n- Stanza Living Cambridge: ₹11,000/mo (Meals, 100Mbps Wi-Fi, 3 min to Gate 2)\n- Annapurna Tiffin Dabba: ₹2,800/mo doorstep delivery (4 Rotis, Dal, Sabzi, Rice)\n- BMTC Feeder 342F: Runs every 8 mins to Central Gate (₹15 fare)\nEmergency assistance is active 24/7 at 112 / 1091.',
+            'Here is the verified collegiate intelligence for your inquiry:\n- Premier Shortlist: Stanza Living Cambridge House (400m from Portal 2, ₹11,000/mo with daily gourmet meals)\n- Daily Tiffin: Annapurna Royal Mess (₹2,800/mo hot thali delivered to room)\n- Commute: BMTC Feeder 342F runs every 8 minutes to university gate (₹15)\nOur 24/7 scholar safety concierge remains at your disposal.',
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -106,23 +105,30 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
 
   return (
     <div
-      className={`fixed z-50 transition-all duration-150 font-mono text-xs ${
+      className={`fixed z-50 transition-all duration-200 font-sans text-xs ${
         isExpanded
           ? 'inset-4 sm:inset-10'
           : 'bottom-4 right-4 w-[92vw] sm:w-[480px] h-[580px]'
       }`}
     >
-      <div className="w-full h-full bg-surface-raised border border-surface-border shadow-panel flex flex-col overflow-hidden rounded-sm">
-        {/* Terminal Header */}
-        <div className="h-11 bg-[#0C0E14] border-b border-surface-border px-4 flex items-center justify-between text-xs text-steel-200">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-signal-emerald animate-pulse" />
-            <span className="font-semibold text-white tracking-wider">URBANMATE // DISPATCH_AI</span>
-            <span className="text-steel-600">|</span>
-            <span className="text-steel-400 text-[10px]">GEMINI_SYNTHESIS</span>
+      <div className="w-full h-full bg-[#0C121E] border border-gold-DEFAULT/40 shadow-royal-glow flex flex-col overflow-hidden rounded-sm">
+        {/* Concierge Header */}
+        <div className="h-14 bg-gradient-to-r from-[#0C121E] via-[#121A2B] to-[#0C121E] border-b border-gold-DEFAULT/25 px-5 flex items-center justify-between text-xs text-gold-200">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-full border border-gold-DEFAULT/40 bg-gradient-to-b from-[#1C273C] to-[#0A0F19] flex items-center justify-center text-gold-DEFAULT shadow-royal-gold">
+              <Crown className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="font-display font-bold text-white tracking-wider block">
+                SCHOLAR CONCIERGE
+              </span>
+              <span className="text-[10px] font-serif-italic text-gold-300 -mt-0.5 block">
+                Collegiate Intelligence Butler
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-steel-400">
+          <div className="flex items-center gap-2 text-steel-400">
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
@@ -135,15 +141,15 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
               type="button"
               onClick={onClose}
               className="p-1 hover:text-white"
-              title="Close terminal"
+              title="Close Concierge"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Message Log Console */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#090A0D]">
+        {/* Message Log */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#070A10]">
           {messages.map((msg) => {
             const isUser = msg.role === AIMessageRole.USER;
             return (
@@ -151,17 +157,17 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
                 key={msg.id}
                 className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
               >
-                <div className="flex items-center gap-2 mb-1 text-[10px] text-steel-500">
-                  <span>{isUser ? 'STUDENT_QUERY' : 'DISPATCH_ENGINE'}</span>
+                <div className="flex items-center gap-2 mb-1 text-[10px] font-serif text-gold-400/80">
+                  <span>{isUser ? 'Scholar Inquiry' : 'Collegiate Butler'}</span>
                   <span>·</span>
                   <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
 
                 <div
-                  className={`p-3 max-w-[90%] rounded-sm leading-relaxed whitespace-pre-wrap ${
+                  className={`p-3.5 max-w-[88%] rounded-sm leading-relaxed whitespace-pre-wrap ${
                     isUser
-                      ? 'bg-surface-overlay border border-surface-border text-steel-100 font-sans text-xs'
-                      : 'bg-[#0C0E14] border border-surface-border text-steel-200 font-mono text-xs border-l-2 border-l-signal-amber'
+                      ? 'bg-[#152033] border border-gold-DEFAULT/30 text-white font-sans text-xs'
+                      : 'bg-[#0D1424] border border-gold-DEFAULT/25 text-steel-200 font-serif text-sm border-l-2 border-l-gold-DEFAULT shadow-sm'
                   }`}
                 >
                   {msg.content}
@@ -171,51 +177,48 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
           })}
 
           {loading && (
-            <div className="flex items-center gap-2 text-signal-amber text-xs font-mono py-2">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>SYNTHESIZING_CAMPUS_DATA...</span>
+            <div className="flex items-center gap-2 text-gold-DEFAULT text-xs font-serif py-2">
+              <Loader2 className="w-4 h-4 animate-spin text-gold-DEFAULT" />
+              <span>Consulting collegiate residence registers...</span>
             </div>
           )}
 
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Suggested Queries Strip */}
-        <div className="border-t border-surface-border bg-[#0C0E14] px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[10px] text-steel-500 uppercase tracking-wider shrink-0">ROUTINES:</span>
+        {/* Suggested Queries */}
+        <div className="border-t border-gold-DEFAULT/20 bg-[#0A0F1A] px-4 py-2.5 flex items-center gap-2 overflow-x-auto">
+          <span className="text-[10px] font-display text-gold-400 uppercase tracking-wider shrink-0">Inquiries:</span>
           {suggestions.map((sug, i) => (
             <button
               key={i}
               type="button"
               onClick={() => handleSend(sug)}
-              className="px-2 py-0.5 bg-[#090A0D] border border-surface-border hover:border-signal-amber text-steel-300 hover:text-white text-[10px] whitespace-nowrap transition-colors rounded-sm"
+              className="px-2.5 py-1 bg-[#0D1424] border border-gold-DEFAULT/25 hover:border-gold-DEFAULT text-gold-200 hover:text-white text-[11px] font-serif whitespace-nowrap transition-colors rounded-sm"
             >
               {sug}
             </button>
           ))}
         </div>
 
-        {/* Command Input Bar */}
-        <div className="p-3 border-t border-surface-border bg-surface-raised flex items-center gap-2">
-          <div className="relative flex-1">
-            <span className="absolute left-3 top-2.5 text-signal-amber font-bold">&gt;</span>
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSend();
-              }}
-              placeholder="QUERY_PROMPT: e.g. PGs under ₹10k with food near gate 1..."
-              className="w-full bg-[#090A0D] border border-surface-border focus:border-signal-amber text-steel-100 text-xs pl-7 pr-3 py-2 rounded-sm outline-none font-mono"
-            />
-          </div>
+        {/* Query Input Bar */}
+        <div className="p-3.5 border-t border-gold-DEFAULT/25 bg-[#0C121E] flex items-center gap-2">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleSend();
+            }}
+            placeholder="Ask your concierge regarding residences, dining, transit..."
+            className="flex-1 bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs px-3.5 py-2.5 rounded-sm outline-none font-sans"
+          />
 
           <button
             type="button"
             onClick={() => handleSend()}
             disabled={loading || !input.trim()}
-            className="px-3.5 py-2 bg-signal-amber hover:bg-amber-400 text-obsidian-950 font-bold transition-colors disabled:opacity-40 flex items-center gap-1.5 rounded-sm"
+            className="px-4 py-2.5 btn-gold rounded-sm transition-all disabled:opacity-40 flex items-center gap-1.5"
           >
             <span>SEND</span>
             <CornerDownLeft className="w-3.5 h-3.5" />
