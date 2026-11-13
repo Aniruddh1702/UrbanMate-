@@ -13,8 +13,8 @@ import {
   Clock,
   MapPin,
   ShieldCheck,
-  Tag,
   Star,
+  Zap,
 } from 'lucide-react';
 
 const SAMPLE_SERVICES: ServiceListingDTO[] = [
@@ -78,8 +78,8 @@ const SAMPLE_SERVICES: ServiceListingDTO[] = [
     cityId: 'city-blr',
     address: 'Opposite Pillar 45, Hosur Main Rd, Bengaluru',
     location: { type: 'Point', coordinates: [77.6085, 12.9341] },
-    contactNumber: '+91 98453 67890',
-    startingPrice: 25,
+    contactNumber: '+91 98453 78901',
+    startingPrice: 30,
     deliveryAvailable: true,
     isVerified: true,
     isActive: true,
@@ -88,15 +88,15 @@ const SAMPLE_SERVICES: ServiceListingDTO[] = [
   },
   {
     id: 'srv-5',
-    providerId: 'provider-prints',
-    name: 'Scholar Xerox, Spiral Binding & Plotter Prints',
+    providerId: 'provider-print',
+    name: 'SuperFast Xerox, Spiral Binding & Lab Records',
     category: ServiceCategory.STATIONERY_PRINTING,
-    description: 'High-speed B/W print (₹1/page), color project reports, thesis hard-binding, and engineering blueprint plotting. Send PDFs via WhatsApp for queue-less pickup.',
+    description: 'High-speed B&W / Color thesis printing, project spiral binding, and last-minute lab manual copying. WhatsApp your PDF for pickup in 5 minutes.',
     cityId: 'city-blr',
-    address: '3, College Cross, Near Forum Mall, Koramangala 8th Block, Bengaluru',
-    location: { type: 'Point', coordinates: [77.6245, 12.9352] },
-    contactNumber: '+91 98454 11223',
-    startingPrice: 1,
+    address: 'Gate 2 Commercial Lane, Dairy Circle, Bengaluru',
+    location: { type: 'Point', coordinates: [77.6012, 12.9367] },
+    contactNumber: '+91 98454 23456',
+    startingPrice: 2,
     deliveryAvailable: false,
     isVerified: true,
     isActive: true,
@@ -112,24 +112,24 @@ export default function LocalServicesSection() {
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const data = await api.services.search();
-        if (data && data.length > 0) {
-          setServices(data);
+        const res = await api.services.search();
+        if (res && res.length > 0) {
+          setServices(res);
         }
-      } catch {
-        // Fallback to SAMPLE_SERVICES
+      } catch (e) {
+        // Fallback
       }
     };
     fetchServices();
   }, []);
 
   const categories = [
-    { id: 'all', label: 'All Services', icon: Star },
-    { id: ServiceCategory.TIFFIN_MEALS, label: 'Dabba / Tiffin', icon: UtensilsCrossed },
-    { id: ServiceCategory.LAUNDRY, label: 'Laundry', icon: Shirt },
-    { id: ServiceCategory.WATER_CAN, label: '20L Water Cans', icon: Droplet },
-    { id: ServiceCategory.PHARMACY, label: '24/7 Pharmacy', icon: HeartPulse },
-    { id: ServiceCategory.STATIONERY_PRINTING, label: 'Printing & Xerox', icon: Printer },
+    { id: 'all', label: 'ALL_FACILITIES' },
+    { id: ServiceCategory.TIFFIN_MEALS, label: 'TIFFIN_DABBA' },
+    { id: ServiceCategory.LAUNDRY, label: 'EXPRESS_LAUNDRY' },
+    { id: ServiceCategory.WATER_CAN, label: '20L_WATER' },
+    { id: ServiceCategory.PHARMACY, label: 'NIGHT_PHARMACY' },
+    { id: ServiceCategory.STATIONERY_PRINTING, label: 'PRINTING_XEROX' },
   ];
 
   const filteredServices = services.filter((item) => {
@@ -138,104 +138,97 @@ export default function LocalServicesSection() {
   });
 
   return (
-    <section id="services" className="py-14 bg-white border-t border-[#E9E3D5] scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="services" className="py-8 bg-[#090A0D] text-steel-100 font-sans border-t border-surface-border">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E06D3B]/10 text-[#E06D3B] text-xs font-semibold mb-2">
-            <Tag className="w-3.5 h-3.5" />
-            Vetted Local Student Support
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4 border-b border-surface-border pb-4">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-[11px] text-signal-amber mb-1 uppercase tracking-wider">
+              <Zap className="w-3.5 h-3.5" />
+              <span>LOCAL_SUPPORT_INFRASTRUCTURE // BENGALURU</span>
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight text-white">
+              Verified Daily Student Services
+            </h2>
+            <p className="text-xs text-steel-400 mt-1">
+              Direct contacts for home-style tiffins, hostel laundry, 20L water cans, and night pharmacy.
+            </p>
           </div>
-          <h2 className="text-3xl font-extrabold text-[#1A1A1A] tracking-tight">
-            Essential Student Services At Your Doorstep
-          </h2>
-          <p className="text-stone-600 text-sm mt-2">
-            No more hunting for clean dabbas, 20L water cans, or midnight printers. Verified providers with fair student rates.
-          </p>
-        </div>
 
-        {/* Category Tabs */}
-        <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-4 mb-8">
-          {categories.map((cat) => {
-            const Icon = cat.icon;
-            const isSelected = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
-                  isSelected
-                    ? 'bg-[#0D4744] text-white border-[#0D4744] shadow-sm'
-                    : 'bg-[#FBF9F5] text-stone-700 border-[#E9E3D5] hover:border-stone-400'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#0D4744]'}`} />
-                {cat.label}
-              </button>
-            );
-          })}
+          {/* Categories Tab Strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto font-mono text-xs">
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`px-2.5 py-1.5 border transition-colors shrink-0 text-[11px] ${
+                    isSelected
+                      ? 'bg-signal-amber text-obsidian-950 font-bold border-signal-amber'
+                      : 'bg-[#0C0E14] border-surface-border text-steel-400 hover:text-white hover:border-steel-600'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredServices.map((service) => (
             <div
               key={service.id}
-              className="bg-[#FBF9F5] border border-[#E9E3D5] rounded-2xl p-5 flex flex-col justify-between hover:border-[#0D4744] hover:shadow-md transition-all duration-200"
+              className="terminal-card border border-surface-border bg-surface-raised p-4 rounded-sm flex flex-col justify-between space-y-3"
             >
               <div>
-                {/* Top Badge & Price */}
-                <div className="flex items-center justify-between mb-3">
-                  <span className="flex items-center gap-1 text-[11px] font-semibold text-[#0D4744] bg-[#0D4744]/10 px-2.5 py-1 rounded-full">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    Verified Provider
+                <div className="flex items-center justify-between mb-2 font-mono text-[10px]">
+                  <span className="flex items-center gap-1 text-signal-emerald">
+                    <ShieldCheck className="w-3 h-3" />
+                    <span>AUDITED_VENDOR</span>
                   </span>
-                  <div className="text-right">
-                    <span className="text-[10px] text-stone-500 uppercase block">Starts at</span>
-                    <span className="text-base font-extrabold text-[#1A1A1A]">
-                      ₹{service.startingPrice}
-                    </span>
-                  </div>
+                  <span className="text-white font-tabular font-semibold">
+                    STARTS ₹{service.startingPrice}
+                  </span>
                 </div>
 
-                {/* Title & Desc */}
-                <h3 className="font-bold text-base text-[#1A1A1A] mb-1.5 leading-snug">
+                <h3 className="font-semibold text-sm text-white font-sans leading-snug">
                   {service.name}
                 </h3>
-                <p className="text-xs text-stone-600 line-clamp-3 mb-4 leading-relaxed">
+                <p className="text-xs text-steel-400 mt-1 line-clamp-2 leading-relaxed">
                   {service.description}
                 </p>
 
-                {/* Meta details */}
-                <div className="space-y-1.5 text-xs text-stone-500 mb-4 bg-white/70 p-2.5 rounded-xl border border-[#E9E3D5]">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#E06D3B]" />
+                <div className="mt-3 p-2 border border-surface-border bg-[#0C0E14] text-[11px] font-mono text-steel-400 space-y-1">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <MapPin className="w-3 h-3 text-signal-amber shrink-0" />
                     <span className="truncate">{service.address}</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#0D4744]" />
-                    <span>Doorstep Delivery Available: {service.deliveryAvailable ? 'Yes' : 'Pickup Only'}</span>
+                  <div className="flex items-center gap-1.5 text-steel-500">
+                    <Clock className="w-3 h-3 text-signal-cyan shrink-0" />
+                    <span>DELIVERY: {service.deliveryAvailable ? 'DOORSTEP_READY' : 'STORE_PICKUP_ONLY'}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Call / WhatsApp Action */}
-              <div className="pt-2 flex items-center gap-2">
+              {/* Action Controls */}
+              <div className="pt-2 border-t border-surface-border flex items-center gap-2 font-mono text-xs">
                 <a
                   href={`tel:${service.contactNumber}`}
-                  className="flex-1 py-2.5 px-3 bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  className="flex-1 py-1.5 px-3 bg-surface-overlay hover:bg-surface-subtle border border-surface-border hover:border-steel-500 text-steel-200 text-center transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Call Provider</span>
+                  <Phone className="w-3.5 h-3.5 text-signal-emerald" />
+                  <span>CALL</span>
                 </a>
                 <a
                   href={`https://wa.me/${service.contactNumber.replace(/[^0-9]/g, '')}?text=Hi,%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(service.name)}%20via%20UrbanMate`}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors"
-                  title="WhatsApp Provider"
+                  className="px-3 py-1.5 bg-signal-emerald/20 hover:bg-signal-emerald/30 border border-signal-emerald/40 text-signal-emerald font-semibold transition-colors flex items-center gap-1"
                 >
-                  <span>WhatsApp</span>
+                  <span>WHATSAPP</span>
                 </a>
               </div>
             </div>

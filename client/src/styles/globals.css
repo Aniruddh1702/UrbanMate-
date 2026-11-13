@@ -3,72 +3,89 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #FBF9F5;
-  --bg-surface: #F6F3ED;
-  --text-main: #1A1A1A;
-  --text-muted: #636363;
-  --teal-deep: #0D4744;
-  --accent-orange: #E06D3B;
-  --border-subtle: #E8E4DC;
+  --bg-primary: #090A0D;
+  --bg-surface: #111319;
+  --bg-card: #151821;
+  --text-main: #F1F5F9;
+  --text-muted: #8E99AB;
+  --border-subtle: #212633;
+  --border-active: #384257;
+  --signal-amber: #F59E0B;
+  --signal-blue: #3B82F6;
+  --signal-emerald: #10B981;
 }
 
 body {
   background-color: var(--bg-primary);
   color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Spatial 3D Utility Classes */
-.perspective-1000 {
-  perspective: 1000px;
+/* Precision Grid Background Pattern */
+.bg-grid-pattern {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
-.perspective-1500 {
-  perspective: 1500px;
+.bg-dot-pattern {
+  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
 }
 
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-
-.backface-hidden {
-  backface-visibility: hidden;
-}
-
-/* Custom Scrollbar */
+/* Precision Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F6F3ED;
+  background: #090A0D;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D1CCC0;
-  border-radius: 9999px;
+  background: #232938;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0D4744;
+  background: #3B82F6;
 }
 
-/* Spatial Glass & Shadow Effects without purple tint */
-.spatial-panel {
-  background: rgba(251, 249, 245, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(232, 228, 220, 0.9);
+/* Code & Telemetry Typography */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-.spatial-glow-teal {
-  box-shadow: 0 0 25px -5px rgba(13, 71, 68, 0.18);
+/* Sharp Terminal Panel */
+.terminal-card {
+  background: #111319;
+  border: 1px solid #232938;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.spatial-glow-orange {
-  box-shadow: 0 0 25px -5px rgba(224, 109, 59, 0.22);
+.terminal-card:hover {
+  border-color: #363F54;
 }
 
+.terminal-header {
+  background: #0C0E13;
+  border-bottom: 1px solid #232938;
+}
+
+/* Monospace Chip */
+.meta-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid #232938;
+  background: #151821;
+  color: #94A3B8;
+}

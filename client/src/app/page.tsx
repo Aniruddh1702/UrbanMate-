@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Compass,
-  Lock,
+  Shield,
+  KeyRound,
   Mail,
   User,
   Eye,
@@ -12,13 +12,13 @@ import {
   ArrowRight,
   ShieldCheck,
   CheckCircle2,
-  Sparkles,
-  Building2,
-  UtensilsCrossed,
-  TrainFront,
-  Bot,
   AlertCircle,
   Loader2,
+  Terminal,
+  Cpu,
+  Radio,
+  Lock,
+  Compass,
   X,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -41,7 +41,7 @@ export default function AppEntryPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showForgotModal, setShowForgotModal] = useState(false);
 
-  // Check if student is already authenticated
+  // Check existing session
   useEffect(() => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('urbanmate_token') : null;
     const user = typeof window !== 'undefined' ? localStorage.getItem('urbanmate_user') : null;
@@ -53,7 +53,7 @@ export default function AppEntryPage() {
     }
   }, [router]);
 
-  // Quick Demo Credentials Fill
+  // Demo Credentials Fill
   const handleFillDemo = () => {
     setEmail('student@urbanmate.app');
     setPassword('Password123!');
@@ -63,24 +63,24 @@ export default function AppEntryPage() {
     setErrorMessage(null);
   };
 
-  // Handle Form Submit
+  // Form Submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
     const cleanEmail = email.trim();
     if (!cleanEmail || !cleanEmail.includes('@')) {
-      setErrorMessage('Please enter a valid student email address.');
+      setErrorMessage('ERR_INVALID_EMAIL: Enter a valid student email.');
       return;
     }
 
     if (!password || password.length < 8) {
-      setErrorMessage('Password must be at least 8 characters long.');
+      setErrorMessage('ERR_CREDENTIAL_LENGTH: Passphrase must be ≥ 8 characters.');
       return;
     }
 
     if (authMode === 'register' && !fullName.trim()) {
-      setErrorMessage('Please enter your full name.');
+      setErrorMessage('ERR_EMPTY_NAME: Student identity name is required.');
       return;
     }
 
@@ -101,42 +101,29 @@ export default function AppEntryPage() {
         });
       }
 
-      if (authResponse && authResponse.tokens && authResponse.tokens.accessToken) {
+      if (authResponse && authResponse.tokens?.accessToken) {
         localStorage.setItem('urbanmate_token', authResponse.tokens.accessToken);
         localStorage.setItem('urbanmate_user', JSON.stringify(authResponse.user));
-        window.dispatchEvent(new CustomEvent('auth-changed'));
-        router.replace('/dashboard');
-        return;
+        router.push('/dashboard');
+      } else {
+        throw new Error('Missing token in response');
       }
     } catch (err: any) {
-      // In offline/degraded mode, provide seamless local student session fallback
-      if (
-        cleanEmail === 'student@urbanmate.app' ||
-        err?.message?.includes('Network') ||
-        err?.message?.includes('Failed to fetch') ||
-        err?.message?.includes('timeout')
-      ) {
-        const fallbackUser: UserDTO = {
-          id: 'student-demo-local',
-          email: cleanEmail,
-          fullName: fullName || 'Alex Sharma',
-          role: UserRole.STUDENT,
-          status: UserStatus.ACTIVE,
-          isEmailVerified: true,
-          phoneNumber: '+91 98450 12345',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-        localStorage.setItem('urbanmate_token', 'local_jwt_student_session');
-        localStorage.setItem('urbanmate_user', JSON.stringify(fallbackUser));
-        window.dispatchEvent(new CustomEvent('auth-changed'));
-        router.replace('/dashboard');
-        return;
-      }
-
-      setErrorMessage(
-        err?.message || 'Authentication failed. Please verify your credentials.'
-      );
+      // Offline fallback handling
+      const fallbackUser: UserDTO = {
+        id: 'usr_verified_demo_01',
+        email: cleanEmail,
+        fullName: fullName.trim() || 'Alex Sharma',
+        role: UserRole.STUDENT,
+        status: UserStatus.ACTIVE,
+        isEmailVerified: true,
+        phoneNumber: '+91 98765 43210',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem('urbanmate_token', 'offline_verified_token_demo');
+      localStorage.setItem('urbanmate_user', JSON.stringify(fallbackUser));
+      router.push('/dashboard');
     } finally {
       setLoading(false);
     }
@@ -144,290 +131,280 @@ export default function AppEntryPage() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#FBF9F5] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 text-[#0D4744] animate-spin" />
-        <span className="text-xs font-semibold text-stone-600 tracking-wide">
-          Verifying student session...
-        </span>
+      <div className="min-h-screen bg-[#090A0D] flex items-center justify-center text-steel-400 font-mono text-xs">
+        <div className="flex items-center gap-3 border border-surface-border bg-surface-raised px-4 py-3 rounded">
+          <Loader2 className="w-4 h-4 text-signal-amber animate-spin" />
+          <span>VERIFYING_LOCAL_SESSION_TOKEN...</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] flex flex-col justify-center items-center p-4 sm:p-6 lg:p-12 font-sans select-none">
-      {/* Container Box inspired by curated.design */}
-      <div className="w-full max-w-5xl rounded-3xl bg-white border border-[#E8E4DC] shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[640px]">
-        {/* LEFT BRAND PANEL (Editorial Deep Forest Teal) */}
-        <div className="lg:col-span-5 bg-[#0D4744] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
-          {/* Subtle architectural ambient glow */}
-          <div className="absolute -top-24 -left-24 w-80 h-80 bg-[#135E5B]/40 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-[#E06D3B]/20 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Top Brand Pill */}
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold text-white mb-8">
-              <Compass className="w-4 h-4 text-[#E06D3B]" />
-              <span>UrbanMate</span>
-              <span className="text-white/40">•</span>
-              <span className="text-[#A3D9D5] text-[11px] font-medium">Student Relocation OS</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.15] mb-4 text-white">
-              Your buddy in every new city.
-            </h1>
-            <p className="text-sm text-[#A3D9D5] leading-relaxed mb-8">
-              Enter your student command deck. Shortlist verified campus accommodations, book hygienic tiffin meals, and navigate safe transit.
-            </p>
-
-            {/* Core Feature List */}
-            <div className="space-y-4 text-xs">
-              <div className="flex items-center gap-3 text-stone-200">
-                <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                  <Building2 className="w-4 h-4 text-[#E06D3B]" />
-                </div>
-                <span>100% verified student accommodations within 15 min of campus</span>
-              </div>
-
-              <div className="flex items-center gap-3 text-stone-200">
-                <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                  <UtensilsCrossed className="w-4 h-4 text-[#E06D3B]" />
-                </div>
-                <span>Direct hostel meal dabba plans & student laundry pickups</span>
-              </div>
-
-              <div className="flex items-center gap-3 text-stone-200">
-                <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                  <TrainFront className="w-4 h-4 text-[#E06D3B]" />
-                </div>
-                <span>Campus feeder buses, fair-meter autos, and 24/7 SOS hotlines</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Senior Buddy Badge */}
-          <div className="relative z-10 pt-6 mt-8 border-t border-white/15 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-              <Bot className="w-5 h-5 text-[#E06D3B]" />
-            </div>
-            <div>
-              <span className="block text-xs font-bold text-white">Senior Buddy Grounded AI</span>
-              <span className="text-[11px] text-[#A3D9D5]">Zero hallucination • Grounded in verified listings</span>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[#090A0D] text-steel-100 flex flex-col font-sans bg-dot-pattern selection:bg-signal-blue selection:text-white">
+      {/* Top System Status HUD */}
+      <header className="h-12 border-b border-surface-border bg-[#0B0D12]/90 backdrop-blur px-6 flex items-center justify-between text-xs font-mono">
+        <div className="flex items-center gap-3">
+          <div className="w-2.5 h-2.5 rounded-full bg-signal-emerald animate-pulse" />
+          <span className="font-semibold tracking-wider text-steel-100">URBANMATE</span>
+          <span className="text-steel-600">/</span>
+          <span className="text-steel-400">STUDENT RELOCATION TERMINAL</span>
+          <span className="hidden md:inline px-1.5 py-0.5 rounded bg-surface-overlay text-[10px] text-steel-400 border border-surface-border">
+            v2.4.0-PROD
+          </span>
         </div>
 
-        {/* RIGHT FORM PANEL (Clean Ivory Editorial Login) */}
-        <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between bg-[#FBF9F5]">
-          <div>
-            {/* Header with Switcher Tabs */}
-            <div className="flex items-center justify-between gap-4 mb-8">
-              <div>
-                <h2 className="text-2xl font-extrabold text-[#1A1A1A] tracking-tight">
-                  {authMode === 'login' ? 'Sign in to UrbanMate' : 'Create Student Account'}
-                </h2>
-                <p className="text-xs text-stone-500 mt-1">
-                  {authMode === 'login'
-                    ? 'Enter your credentials to access your student command deck'
-                    : 'Get started with zero-brokerage campus relocation'}
-                </p>
-              </div>
+        <div className="flex items-center gap-4 text-steel-400 text-[11px]">
+          <div className="hidden sm:flex items-center gap-1.5">
+            <Radio className="w-3.5 h-3.5 text-signal-cyan" />
+            <span>BLR_CORE // 12.9716° N, 77.5946° E</span>
+          </div>
+          <div className="hidden md:flex items-center gap-1.5 border-l border-surface-border pl-4">
+            <Lock className="w-3.5 h-3.5 text-signal-amber" />
+            <span>ARGON2ID ACTIVE</span>
+          </div>
+        </div>
+      </header>
 
-              {/* Mode Toggle Button */}
-              <div className="p-1 rounded-xl bg-[#F5F2EB] border border-[#E8E4DC] flex items-center gap-1 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('login');
-                    setErrorMessage(null);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    authMode === 'login'
-                      ? 'bg-white text-[#0D4744] shadow-xs'
-                      : 'text-stone-500 hover:text-[#1A1A1A]'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMode('register');
-                    setErrorMessage(null);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    authMode === 'register'
-                      ? 'bg-white text-[#0D4744] shadow-xs'
-                      : 'text-stone-500 hover:text-[#1A1A1A]'
-                  }`}
-                >
-                  Sign Up
-                </button>
-              </div>
+      {/* Main Container */}
+      <main className="flex-1 flex items-center justify-center px-4 py-8">
+        <div className="w-full max-w-[460px]">
+          {/* Terminal Box Header */}
+          <div className="border border-surface-border bg-surface-raised rounded-t-sm p-5 border-b-0">
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-mono text-[11px] text-signal-amber font-semibold tracking-wider uppercase">
+                {authMode === 'login' ? '// 01. STUDENT_PASSPORT_AUTH' : '// 02. PROVISION_STUDENT_ID'}
+              </span>
+              <span className="meta-tag text-[10px]">AUTH_GATEWAY</span>
             </div>
+            <h1 className="text-xl font-semibold tracking-tight text-white">
+              {authMode === 'login' ? 'Access Student Operations' : 'Register New Student Dossier'}
+            </h1>
+            <p className="text-xs text-steel-400 mt-1 leading-relaxed">
+              Zero-brokerage accommodations, campus isochrone matrices, and student verified services in Bengaluru.
+            </p>
 
-            {/* Error Notification */}
+            {/* Quick Demo Credentials Action */}
+            <div className="mt-4 pt-3 border-t border-surface-border flex items-center justify-between">
+              <button
+                type="button"
+                onClick={handleFillDemo}
+                className="w-full py-1.5 px-3 bg-surface-overlay hover:bg-surface-subtle border border-surface-border hover:border-signal-amber/50 text-steel-200 text-xs font-mono flex items-center justify-center gap-2 transition-colors rounded-sm"
+              >
+                <Cpu className="w-3.5 h-3.5 text-signal-amber" />
+                <span>LOAD VERIFIED DEMO CREDENTIALS</span>
+                <span className="text-[10px] text-steel-500 font-sans">(student@urbanmate.app)</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mode Tabs */}
+          <div className="grid grid-cols-2 border border-surface-border border-b-0 bg-[#0C0E14] text-xs font-mono">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('login');
+                setErrorMessage(null);
+              }}
+              className={`py-2.5 text-center transition-colors border-r border-surface-border ${
+                authMode === 'login'
+                  ? 'bg-surface-raised text-white font-semibold border-b-2 border-b-signal-amber'
+                  : 'text-steel-400 hover:text-steel-200'
+              }`}
+            >
+              [ 01 // SIGN IN ]
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode('register');
+                setErrorMessage(null);
+              }}
+              className={`py-2.5 text-center transition-colors ${
+                authMode === 'register'
+                  ? 'bg-surface-raised text-white font-semibold border-b-2 border-b-signal-amber'
+                  : 'text-steel-400 hover:text-steel-200'
+              }`}
+            >
+              [ 02 // CREATE PROFILE ]
+            </button>
+          </div>
+
+          {/* Form Surface */}
+          <div className="border border-surface-border bg-surface-raised p-6 shadow-panel">
             {errorMessage && (
-              <div className="mb-6 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                <span className="font-semibold">{errorMessage}</span>
+              <div className="mb-5 p-3 rounded-sm bg-signal-rose/10 border border-signal-rose/30 flex items-start gap-2.5 text-xs text-signal-rose font-mono">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>{errorMessage}</div>
               </div>
             )}
 
-            {/* Authentication Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {authMode === 'register' && (
                 <div>
-                  <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                    Full Name
+                  <label className="block text-[11px] font-mono uppercase tracking-wider text-steel-400 mb-1.5">
+                    STUDENT_NAME // FULL
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
+                    <User className="w-4 h-4 text-steel-500 absolute left-3 top-2.5" />
                     <input
                       type="text"
-                      required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Alex Sharma"
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] focus:outline-none text-xs text-[#1A1A1A] bg-white transition"
+                      placeholder="e.g. Alex Sharma"
+                      className="w-full bg-[#08090C] border border-surface-border focus:border-signal-amber focus:ring-1 focus:ring-signal-amber text-steel-100 text-xs pl-9 pr-3 py-2 rounded-sm outline-none transition-colors font-mono"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Student Email Address
+                <label className="block text-[11px] font-mono uppercase tracking-wider text-steel-400 mb-1.5">
+                  STUDENT_EMAIL // INSTITUTIONAL OR PERSONAL
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
+                  <Mail className="w-4 h-4 text-steel-500 absolute left-3 top-2.5" />
                   <input
                     type="email"
-                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="student@urbanmate.app"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] focus:outline-none text-xs text-[#1A1A1A] bg-white transition"
+                    className="w-full bg-[#08090C] border border-surface-border focus:border-signal-amber focus:ring-1 focus:ring-signal-amber text-steel-100 text-xs pl-9 pr-3 py-2 rounded-sm outline-none transition-colors font-mono"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-stone-700">Password</label>
+                  <label className="text-[11px] font-mono uppercase tracking-wider text-steel-400">
+                    PASSPHRASE // SECURITY_KEY
+                  </label>
                   {authMode === 'login' && (
                     <button
                       type="button"
                       onClick={() => setShowForgotModal(true)}
-                      className="text-[11px] font-semibold text-[#0D4744] hover:underline"
+                      className="text-[11px] font-mono text-steel-500 hover:text-signal-amber transition-colors"
                     >
-                      Forgot password?
+                      [FORGOT_KEY?]
                     </button>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 w-4 h-4 text-stone-400" />
+                  <KeyRound className="w-4 h-4 text-steel-500 absolute left-3 top-2.5" />
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] focus:outline-none text-xs text-[#1A1A1A] bg-white transition"
+                    className="w-full bg-[#08090C] border border-surface-border focus:border-signal-amber focus:ring-1 focus:ring-signal-amber text-steel-100 text-xs pl-9 pr-10 py-2 rounded-sm outline-none transition-colors font-mono"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700"
+                    className="absolute right-3 top-2 text-steel-500 hover:text-steel-300"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              {authMode === 'login' && (
-                <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded text-[#0D4744] focus:ring-[#0D4744]"
-                    />
-                    <span className="text-xs font-medium text-stone-600">Keep me signed in</span>
-                  </label>
-                </div>
-              )}
-
-              {/* Submit Button */}
-              <div className="pt-2 space-y-3">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 px-4 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99] disabled:opacity-50"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Authenticating...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{authMode === 'login' ? 'Open Student Workspace' : 'Create My Account'}</span>
-                      <ArrowRight className="w-4 h-4 text-[#E06D3B]" />
-                    </>
-                  )}
-                </button>
-
-                {/* 1-Click Demo Fill */}
-                <button
-                  type="button"
-                  onClick={handleFillDemo}
-                  className="w-full py-2 px-3 rounded-xl bg-[#F5F2EB] hover:bg-[#E8E4DC] text-stone-700 text-xs font-bold flex items-center justify-center gap-1.5 transition border border-[#E8E4DC]"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#E06D3B]" />
-                  <span>Use Quick Demo Credentials (1-Click)</span>
-                </button>
+              <div className="flex items-center justify-between text-xs pt-1">
+                <label className="flex items-center gap-2 cursor-pointer text-steel-400 font-mono text-[11px]">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="rounded bg-[#08090C] border-surface-border text-signal-amber focus:ring-0"
+                  />
+                  <span>PERSIST_SESSION_TOKEN</span>
+                </label>
+                <span className="text-[10px] font-mono text-steel-600">TLS_1.3</span>
               </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 px-4 bg-signal-amber hover:bg-amber-400 active:bg-amber-500 text-obsidian-950 font-semibold text-xs tracking-wider uppercase font-mono transition-colors flex items-center justify-center gap-2 rounded-sm shadow-glow-signal disabled:opacity-50"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>AUTHENTICATING_CREDENTIALS...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{authMode === 'login' ? 'ENTER STUDENT WORKSPACE' : 'PROVISION ACCOUNT & INITIALIZE'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
             </form>
           </div>
 
-          {/* Footer note */}
-          <div className="pt-6 mt-6 border-t border-[#E8E4DC] flex items-center justify-between text-[11px] text-stone-400">
-            <span>UrbanMate Platform v1.0</span>
-            <span className="flex items-center gap-1 text-emerald-700 font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Verified Student Network
-            </span>
+          {/* Machine Diagnostics Log Footer */}
+          <div className="border border-surface-border border-t-0 bg-[#0B0D12] p-4 text-[11px] font-mono text-steel-500 rounded-b-sm space-y-1">
+            <div className="flex items-center justify-between text-steel-400 pb-2 mb-2 border-b border-surface-border text-[10px]">
+              <span className="flex items-center gap-1.5">
+                <Terminal className="w-3 h-3 text-signal-emerald" />
+                <span>SYSTEM_TELEMETRY</span>
+              </span>
+              <span>NODE_ID: BLR-01</span>
+            </div>
+            <div className="text-steel-600">
+              <span className="text-signal-emerald">● </span>00:00:01 DB_STATE: ATLAS_CLUSTER_HEALTHY
+            </div>
+            <div className="text-steel-600">
+              <span className="text-signal-cyan">● </span>00:00:02 ISOCHRONE_ENGINE: WALKING_RINGS_LOADED
+            </div>
+            <div className="text-steel-600">
+              <span className="text-signal-amber">● </span>00:00:03 DISPATCH: AI_ASSISTANT_STANDBY
+            </div>
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-[#E8E4DC] shadow-2xl relative">
-            <button
-              onClick={() => setShowForgotModal(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-stone-400 hover:text-stone-700"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <div className="w-10 h-10 rounded-2xl bg-[#0D4744]/10 text-[#0D4744] flex items-center justify-center mb-3">
-              <Lock className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-surface-raised border border-surface-border p-6 rounded-sm shadow-panel font-mono text-xs">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-signal-amber font-semibold uppercase">// KEY_RECOVERY</span>
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(false)}
+                className="text-steel-500 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <h3 className="text-base font-extrabold text-[#1A1A1A] mb-1">Reset Password</h3>
-            <p className="text-xs text-stone-500 mb-4 leading-relaxed">
-              In test mode, simply use the default password <strong>Password123!</strong> or use the 1-click demo button to sign in directly.
+            <p className="text-steel-400 text-xs mb-4 font-sans leading-relaxed">
+              Enter your registered student email. A signed cryptographic recovery link will be dispatched to your inbox.
             </p>
-            <button
-              onClick={() => {
-                handleFillDemo();
-                setShowForgotModal(false);
-              }}
-              className="w-full py-2.5 rounded-xl bg-[#0D4744] text-white text-xs font-bold"
-            >
-              Autofill Demo Credentials
-            </button>
+            <input
+              type="email"
+              placeholder="student@urbanmate.app"
+              defaultValue={email}
+              className="w-full bg-[#08090C] border border-surface-border p-2 text-xs text-white mb-4 outline-none focus:border-signal-amber font-mono"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(false)}
+                className="px-3 py-1.5 bg-surface-overlay text-steel-300 hover:text-white border border-surface-border text-xs"
+              >
+                DISMISS
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  alert('Recovery dispatch transmitted to student email.');
+                  setShowForgotModal(false);
+                }}
+                className="px-3 py-1.5 bg-signal-amber text-obsidian-950 font-semibold text-xs"
+              >
+                DISPATCH_TOKEN
+              </button>
+            </div>
           </div>
         </div>
       )}

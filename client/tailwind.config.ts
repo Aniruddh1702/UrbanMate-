@@ -9,6 +9,42 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        obsidian: {
+          950: '#07080A',
+          900: '#0B0D11',
+          850: '#101218',
+          800: '#161922',
+          750: '#1D212D',
+          700: '#252B3A',
+        },
+        surface: {
+          base: '#090A0D',
+          raised: '#111319',
+          overlay: '#171B24',
+          subtle: '#1E232F',
+          border: '#232938',
+          'border-bright': '#363F54',
+        },
+        steel: {
+          50: '#F8FAFC',
+          100: '#F1F5F9',
+          200: '#E2E8F0',
+          300: '#CBD5E1',
+          400: '#94A3B8',
+          500: '#64748B',
+          600: '#475569',
+          700: '#334155',
+          800: '#1E293B',
+          900: '#0F172A',
+        },
+        signal: {
+          amber: '#F59E0B',
+          emerald: '#10B981',
+          cyan: '#06B6D4',
+          blue: '#3B82F6',
+          orange: '#F97316',
+          rose: '#F43F5E',
+        },
         ivory: {
           50: '#FDFBF7',
           100: '#FBF9F5',
@@ -26,42 +62,31 @@ const config: Config = {
           600: '#141414',
           700: '#0F0F0F',
         },
-        teal: {
-          deep: '#0D4744',
-          subtle: '#135E5B',
-          glow: '#1D7A76',
-          light: '#E2F0EF',
-        },
-        accent: {
-          orange: '#E06D3B',
-          warm: '#D35400',
-          glow: '#FCEFE9',
-        },
-        sand: {
-          light: '#F4F1EA',
-          DEFAULT: '#E8E4DC',
-          dark: '#D1CCC0',
-        },
+      },
+      fontFamily: {
+        sans: [
+          'Inter',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'Roboto',
+          'sans-serif',
+        ],
+        mono: [
+          'JetBrains Mono',
+          'ui-monospace',
+          'SFMono-Regular',
+          'Menlo',
+          'Monaco',
+          'Consolas',
+          'monospace',
+        ],
       },
       boxShadow: {
-        'spatial-sm': '0 2px 8px -2px rgba(26, 26, 26, 0.08), 0 1px 4px -1px rgba(26, 26, 26, 0.04)',
-        'spatial': '0 12px 30px -10px rgba(26, 26, 26, 0.12), 0 4px 12px -2px rgba(26, 26, 26, 0.06)',
-        'spatial-lg': '0 25px 50px -12px rgba(13, 71, 68, 0.25), 0 8px 24px -4px rgba(26, 26, 26, 0.08)',
-        'spatial-elevated': '0 20px 40px -15px rgba(224, 109, 59, 0.2), 0 0 20px rgba(13, 71, 68, 0.05)',
-      },
-      animation: {
-        'float-slow': 'float 6s ease-in-out infinite',
-        'pulse-subtle': 'pulseSubtle 3s ease-in-out infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-8px)' },
-        },
-        pulseSubtle: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.85' },
-        },
+        'panel': '0 0 0 1px rgba(255, 255, 255, 0.05), 0 4px 16px -2px rgba(0, 0, 0, 0.6)',
+        'panel-hover': '0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px -4px rgba(0, 0, 0, 0.8)',
+        'glow-signal': '0 0 20px -5px rgba(245, 158, 11, 0.25)',
+        'glow-blue': '0 0 20px -5px rgba(59, 130, 246, 0.25)',
       },
     },
   },
