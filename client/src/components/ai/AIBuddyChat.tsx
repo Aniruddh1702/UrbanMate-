@@ -42,6 +42,17 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const handleCustomPrompt = (e: Event) => {
+      const customEvent = e as CustomEvent<{ prompt?: string }>;
+      if (customEvent.detail?.prompt) {
+        handleSend(customEvent.detail.prompt);
+      }
+    };
+    window.addEventListener('open-ai-buddy', handleCustomPrompt);
+    return () => window.removeEventListener('open-ai-buddy', handleCustomPrompt);
+  }, [conversationId]);
+
+  useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 

@@ -36,6 +36,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
         if (response.tokens?.accessToken) {
           localStorage.setItem('urbanmate_token', response.tokens.accessToken);
           localStorage.setItem('urbanmate_user', JSON.stringify(response.user));
+          window.dispatchEvent(new Event('auth-changed'));
           onSuccess();
           onClose();
         }
@@ -47,6 +48,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps
         if (response.tokens?.accessToken) {
           localStorage.setItem('urbanmate_token', response.tokens.accessToken);
           localStorage.setItem('urbanmate_user', JSON.stringify(response.user));
+          window.dispatchEvent(new Event('auth-changed'));
           onSuccess();
           onClose();
         }

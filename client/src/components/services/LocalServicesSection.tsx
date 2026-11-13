@@ -221,13 +221,22 @@ export default function LocalServicesSection() {
               </div>
 
               {/* Call / WhatsApp Action */}
-              <div className="pt-2">
+              <div className="pt-2 flex items-center gap-2">
                 <a
                   href={`tel:${service.contactNumber}`}
-                  className="w-full py-2.5 px-3 bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  className="flex-1 py-2.5 px-3 bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5" />
-                  Call {service.contactNumber}
+                  <span>Call Provider</span>
+                </a>
+                <a
+                  href={`https://wa.me/${service.contactNumber.replace(/[^0-9]/g, '')}?text=Hi,%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(service.name)}%20via%20UrbanMate`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                  title="WhatsApp Provider"
+                >
+                  <span>WhatsApp</span>
                 </a>
               </div>
             </SpatialCard>

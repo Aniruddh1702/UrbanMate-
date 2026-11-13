@@ -491,46 +491,164 @@ export default function AccommodationExplorer() {
           }}
         />
 
-        {/* Quick Details Modal if clicked */}
+        {/* Comprehensive Listing Details Inspection Modal */}
         {selectedListingDetail && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white rounded-2xl border border-[#E9E3D5] p-6 max-w-lg w-full shadow-2xl relative">
-              <h3 className="font-extrabold text-xl text-[#1A1A1A] mb-2">
-                {selectedListingDetail.title}
-              </h3>
-              <p className="text-xs text-stone-500 mb-4 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#E06D3B]" />
-                {selectedListingDetail.address}
-              </p>
-              <p className="text-sm text-stone-700 mb-6 leading-relaxed">
-                {selectedListingDetail.description}
-              </p>
-              <div className="bg-[#FBF9F5] p-3 rounded-xl border border-[#E9E3D5] mb-6">
-                <span className="block text-xs font-semibold text-stone-500 uppercase mb-1">
-                  Pricing Schedule
-                </span>
-                <div className="flex justify-between text-xs">
-                  <span>Single: <strong>₹{selectedListingDetail.pricing?.singleOccupancyPrice || 'N/A'}</strong></span>
-                  <span>Double: <strong>₹{selectedListingDetail.pricing?.doubleOccupancyPrice || 'N/A'}</strong></span>
-                  <span>Triple: <strong>₹{selectedListingDetail.pricing?.tripleOccupancyPrice || 'N/A'}</strong></span>
-                </div>
-              </div>
-              <div className="flex gap-3">
+            <div className="bg-white rounded-3xl border border-[#E8E4DC] max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+              {/* Modal Header */}
+              <div className="relative h-56 w-full bg-stone-200 shrink-0">
+                <img
+                  src={selectedListingDetail.images?.[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5'}
+                  alt={selectedListingDetail.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <button
                   onClick={() => setSelectedListingDetail(null)}
-                  className="flex-1 py-2 text-xs font-bold text-stone-700 border border-stone-300 rounded-lg hover:bg-stone-50"
+                  className="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:bg-black/75 transition backdrop-blur-md"
                 >
-                  Close
+                  ✕
                 </button>
+                <div className="absolute bottom-4 left-4 right-4 text-white">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0D4744] text-white">
+                      {selectedListingDetail.targetGender === TargetGender.BOYS
+                        ? 'Boys Only'
+                        : selectedListingDetail.targetGender === TargetGender.GIRLS
+                        ? 'Girls Only'
+                        : 'Co-Living'}
+                    </span>
+                    <span className="text-xs font-bold text-amber-300">
+                      ★ {selectedListingDetail.averageRating.toFixed(1)} ({selectedListingDetail.reviewCount} reviews)
+                    </span>
+                    <span className="text-xs font-semibold text-emerald-300">
+                      100% Zero Brokerage
+                    </span>
+                  </div>
+                  <h3 className="font-extrabold text-lg text-white">
+                    {selectedListingDetail.title}
+                  </h3>
+                  <p className="text-xs text-stone-300 flex items-center gap-1 mt-0.5">
+                    <MapPin className="w-3 h-3 text-[#E06D3B]" />
+                    {selectedListingDetail.address}
+                  </p>
+                </div>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 overflow-y-auto space-y-5">
+                {/* Description */}
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#636363] mb-1.5">
+                    Property Description & Campus Proximity
+                  </h4>
+                  <p className="text-xs text-[#2E2E2E] leading-relaxed">
+                    {selectedListingDetail.description}
+                  </p>
+                </div>
+
+                {/* Transparent Pricing Matrix */}
+                <div className="bg-[#FAF8F3] border border-[#E8E4DC] rounded-2xl p-4">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0D4744] mb-3 flex items-center justify-between">
+                    <span>Verified Pricing Schedule</span>
+                    <span className="text-[10px] font-semibold text-stone-500">Notice: {selectedListingDetail.pricing?.noticePeriodDays || 30} Days</span>
+                  </h4>
+                  <div className="grid grid-cols-3 gap-3 text-center mb-3">
+                    <div className="bg-white p-2.5 rounded-xl border border-[#E8E4DC]">
+                      <span className="text-[10px] text-[#636363] block font-semibold">Single Room</span>
+                      <span className="text-sm font-black text-[#1A1A1A]">
+                        {selectedListingDetail.pricing?.singleOccupancyPrice
+                          ? `₹${selectedListingDetail.pricing.singleOccupancyPrice.toLocaleString()}`
+                          : 'N/A'}
+                      </span>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-[#0D4744] ring-1 ring-[#0D4744]/20">
+                      <span className="text-[10px] text-[#0D4744] block font-extrabold">Double Sharing</span>
+                      <span className="text-sm font-black text-[#0D4744]">
+                        {selectedListingDetail.pricing?.doubleOccupancyPrice
+                          ? `₹${selectedListingDetail.pricing.doubleOccupancyPrice.toLocaleString()}`
+                          : 'N/A'}
+                      </span>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-[#E8E4DC]">
+                      <span className="text-[10px] text-[#636363] block font-semibold">Triple Sharing</span>
+                      <span className="text-sm font-black text-[#1A1A1A]">
+                        {selectedListingDetail.pricing?.tripleOccupancyPrice
+                          ? `₹${selectedListingDetail.pricing.tripleOccupancyPrice.toLocaleString()}`
+                          : 'N/A'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-[#636363] pt-2 border-t border-[#E8E4DC]">
+                    <span>Refundable Deposit: <strong>₹{selectedListingDetail.pricing?.securityDeposit?.toLocaleString() || '10,000'}</strong></span>
+                    <span>Electricity: <strong>{selectedListingDetail.pricing?.electricityChargesExtra ? 'As per meter' : 'Included in rent'}</strong></span>
+                  </div>
+                </div>
+
+                {/* Verified Amenities Grid */}
+                <div>
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#636363] mb-2">
+                    Verified Inclusions & Amenities
+                  </h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {selectedListingDetail.amenities?.map((am, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-[#E8E4DC] text-xs font-semibold text-[#1A1A1A]"
+                      >
+                        <span className="text-emerald-600 font-bold">✓</span>
+                        <span className="truncate">{am.replace(/_/g, ' ')}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Physical Inspection Assurance */}
+                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs">
+                  <span className="text-lg">🛡️</span>
+                  <div>
+                    <h5 className="font-extrabold mb-0.5">Physical Campus Verification Passed</h5>
+                    <p className="text-emerald-800 leading-relaxed text-[11px]">
+                      Inspected by UrbanMate senior student ambassadors. Fire safety protocols, working CCTV cameras, and purified water testing verified.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer Actions */}
+              <div className="p-4 bg-[#FAF8F3] border-t border-[#E8E4DC] flex items-center justify-between gap-3">
                 <button
                   onClick={() => {
-                    alert('Visit request scheduled! The landlord will contact you shortly.');
-                    setSelectedListingDetail(null);
+                    handleToggleSave(selectedListingDetail.id);
                   }}
-                  className="flex-1 py-2 text-xs font-bold text-white bg-[#0D4744] hover:bg-[#093533] rounded-lg shadow-sm"
+                  className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition ${
+                    savedIds.has(selectedListingDetail.id)
+                      ? 'bg-rose-50 text-rose-600 border-rose-300'
+                      : 'bg-white text-[#1A1A1A] border-[#E8E4DC] hover:bg-stone-50'
+                  }`}
                 >
-                  Schedule Free Visit
+                  {savedIds.has(selectedListingDetail.id) ? 'Saved in Hub ♥' : 'Save to Hub'}
                 </button>
+
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`https://wa.me/?text=Hi,%20I%20am%20inquiring%20about%20booking%20a%20visit%20for%20${encodeURIComponent(selectedListingDetail.title)}%20via%20UrbanMate`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition"
+                  >
+                    WhatsApp Warden
+                  </a>
+                  <button
+                    onClick={() => {
+                      alert(`Free visit scheduled for ${selectedListingDetail.title}! A senior student buddy will meet you at the gate.`);
+                      setSelectedListingDetail(null);
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow-md transition"
+                  >
+                    Schedule Free Visit
+                  </button>
+                </div>
               </div>
             </div>
           </div>

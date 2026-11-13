@@ -182,7 +182,7 @@ export default function CampusTransitWidget() {
                 </div>
 
                 {/* Step-by-Step Directions */}
-                <div className="space-y-2">
+                <div className="space-y-2 mb-4">
                   <span className="text-[11px] font-bold text-stone-700 uppercase tracking-wider block">
                     Transit Steps:
                   </span>
@@ -193,6 +193,25 @@ export default function CampusTransitWidget() {
                       </li>
                     ))}
                   </ol>
+                </div>
+
+                {/* Footer with distinction & Action */}
+                <div className="pt-3 border-t border-[#E8E4DC] flex items-center justify-between text-[11px]">
+                  <span className="text-stone-400 font-medium">
+                    ⓘ Timetable Estimates • Verified by Students
+                  </span>
+                  <button
+                    onClick={() => {
+                      window.dispatchEvent(
+                        new CustomEvent('open-ai-buddy', {
+                          detail: { prompt: `How do I travel via ${route.title} to ${route.campusName} late at night?` },
+                        })
+                      );
+                    }}
+                    className="font-bold text-[#0D4744] hover:underline"
+                  >
+                    Ask Buddy for Night Safety Tips &rarr;
+                  </button>
                 </div>
               </SpatialCard>
             );

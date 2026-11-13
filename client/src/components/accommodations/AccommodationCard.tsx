@@ -2,7 +2,20 @@
 
 import React from 'react';
 import { AccommodationListingDTO, TargetGender, Amenity } from '@urbanmate/shared';
-import { ShieldCheck, MapPin, Wifi, Zap, Utensils, Wind, Heart, Scale } from 'lucide-react';
+import {
+  ShieldCheck,
+  MapPin,
+  Wifi,
+  Zap,
+  Utensils,
+  Wind,
+  Heart,
+  Scale,
+  Star,
+  Eye,
+  CheckCircle2,
+  Phone,
+} from 'lucide-react';
 import SpatialCard from '../3d/SpatialCard';
 
 interface AccommodationCardProps {
@@ -22,18 +35,18 @@ export default function AccommodationCard({
   onToggleSave,
   onViewDetails,
 }: AccommodationCardProps) {
-  // Determine starting price
+  // Determine lowest starting price
   const startingPrice =
-    listing.pricing?.singleOccupancyPrice ||
-    listing.pricing?.doubleOccupancyPrice ||
     listing.pricing?.tripleOccupancyPrice ||
-    7500;
+    listing.pricing?.doubleOccupancyPrice ||
+    listing.pricing?.singleOccupancyPrice ||
+    8000;
 
   // Format gender label
   const genderBadge = {
     [TargetGender.BOYS]: { label: 'Boys Only', bg: 'bg-[#0D4744]/10 text-[#0D4744] border-[#0D4744]/20' },
     [TargetGender.GIRLS]: { label: 'Girls Only', bg: 'bg-[#E06D3B]/10 text-[#E06D3B] border-[#E06D3B]/20' },
-    [TargetGender.CO_ED]: { label: 'Co-Living', bg: 'bg-amber-100 text-amber-800 border-amber-200' },
+    [TargetGender.CO_ED]: { label: 'Co-Living', bg: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
   }[listing.targetGender] || { label: 'Co-Living', bg: 'bg-stone-100 text-stone-700 border-stone-200' };
 
   // Photo fallback
@@ -48,137 +61,146 @@ export default function AccommodationCard({
   const hasBackup = listing.amenities?.includes(Amenity.POWER_BACKUP);
 
   return (
-    <SpatialCard className="flex flex-col h-full bg-[#FFFFFF] border border-[#E9E3D5] rounded-2xl overflow-hidden hover:border-[#0D4744] transition-colors shadow-sm">
+    <SpatialCard className="flex flex-col h-full bg-white border border-[#E8E4DC] rounded-3xl overflow-hidden hover:border-[#0D4744] transition-all duration-300 shadow-sm hover:shadow-xl group">
       {/* Visual Header / Image Container */}
-      <div className="relative h-48 w-full bg-stone-200 overflow-hidden group">
+      <div className="relative h-52 w-full bg-stone-200 overflow-hidden">
         <img
           src={heroImage}
           alt={listing.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-        {/* Top Floating Badges */}
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border backdrop-blur-md ${genderBadge.bg}`}>
+        {/* Top Badges */}
+        <div className="absolute top-3.5 left-3.5 flex items-center gap-2 z-10">
+          <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border shadow-sm backdrop-blur-md bg-white/95 ${genderBadge.bg}`}>
             {genderBadge.label}
           </span>
           {listing.isVerified && (
-            <span className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#0D4744] text-white shadow-sm">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Verified Safe
+            <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#0D4744] text-white shadow-sm">
+              <ShieldCheck className="w-3 h-3 text-[#E06D3B]" />
+              <span>Verified PG</span>
             </span>
           )}
         </div>
 
-        {/* Save Bookmark Action */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleSave?.(listing.id);
-          }}
-          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all shadow-md ${
-            isSaved ? 'bg-[#E06D3B] text-white' : 'bg-white/80 text-stone-700 hover:bg-white'
-          }`}
-          title={isSaved ? 'Remove from saved' : 'Save accommodation'}
-        >
-          <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-        </button>
+        {/* Action Pills Top Right */}
+        <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5 z-10">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSave?.(listing.id);
+            }}
+            className={`p-2 rounded-full backdrop-blur-md shadow-md transition-all ${
+              isSaved
+                ? 'bg-rose-50 text-rose-600 scale-110'
+                : 'bg-white/90 text-stone-600 hover:text-rose-600 hover:bg-white'
+            }`}
+            title={isSaved ? 'Remove from Saved' : 'Save to Dashboard'}
+          >
+            <Heart className={`w-4 h-4 ${isSaved ? 'fill-rose-600' : ''}`} />
+          </button>
+        </div>
 
-        {/* Distance & Campus Overlay */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs">
-          <span className="flex items-center gap-1 font-medium bg-black/40 backdrop-blur-sm px-2 py-1 rounded-md">
-            <MapPin className="w-3.5 h-3.5 text-[#E06D3B]" />
-            {listing.locality || 'Campus Vicinity'}
-          </span>
-          <span className="font-semibold bg-[#E06D3B] px-2 py-0.5 rounded text-white shadow">
-            ₹{startingPrice.toLocaleString('en-IN')}<span className="text-[10px] font-normal">/mo</span>
-          </span>
+        {/* Price & Rating Overlay in Image Bottom */}
+        <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between text-white z-10">
+          <div>
+            <span className="text-[11px] font-medium text-stone-200 block">Starting from</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl font-black text-white">₹{startingPrice.toLocaleString()}</span>
+              <span className="text-xs text-stone-300 font-medium">/ mo</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-black/40 backdrop-blur-md border border-white/20 text-xs font-bold text-amber-300">
+            <Star className="w-3.5 h-3.5 fill-amber-300" />
+            <span>{listing.averageRating.toFixed(1)}</span>
+            <span className="text-[10px] text-stone-300">({listing.reviewCount})</span>
+          </div>
         </div>
       </div>
 
-      {/* Details Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      {/* Content Body */}
+      <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
-          <h3 className="font-bold text-[#1A1A1A] text-lg leading-snug line-clamp-1 mb-1">
-            {listing.title}
-          </h3>
-          <p className="text-xs text-stone-500 line-clamp-2 mb-3">
-            {listing.description || 'Verified student residence equipped with study desks, high-speed WiFi, security, and meal options.'}
-          </p>
-
-          {/* Room Pricing Matrix */}
-          <div className="grid grid-cols-3 gap-1.5 p-2 bg-[#FBF9F5] border border-[#E9E3D5] rounded-xl mb-3 text-center">
-            <div className="p-1">
-              <span className="block text-[10px] font-medium text-stone-500 uppercase">Single</span>
-              <span className="text-xs font-bold text-[#1A1A1A]">
-                {listing.pricing?.singleOccupancyPrice ? `₹${listing.pricing.singleOccupancyPrice.toLocaleString('en-IN')}` : 'N/A'}
-              </span>
-            </div>
-            <div className="p-1 border-x border-[#E9E3D5]">
-              <span className="block text-[10px] font-medium text-stone-500 uppercase">Double</span>
-              <span className="text-xs font-bold text-[#1A1A1A]">
-                {listing.pricing?.doubleOccupancyPrice ? `₹${listing.pricing.doubleOccupancyPrice.toLocaleString('en-IN')}` : 'N/A'}
-              </span>
-            </div>
-            <div className="p-1">
-              <span className="block text-[10px] font-medium text-stone-500 uppercase">Triple</span>
-              <span className="text-xs font-bold text-[#1A1A1A]">
-                {listing.pricing?.tripleOccupancyPrice ? `₹${listing.pricing.tripleOccupancyPrice.toLocaleString('en-IN')}` : 'N/A'}
-              </span>
-            </div>
+          {/* Locality */}
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#636363] mb-1.5">
+            <MapPin className="w-3.5 h-3.5 text-[#E06D3B] shrink-0" />
+            <span className="truncate">{listing.locality || listing.address}</span>
           </div>
 
-          {/* Quick Amenities Chips */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {hasWifi && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded">
-                <Wifi className="w-3 h-3 text-[#0D4744]" /> WiFi
-              </span>
-            )}
-            {hasBackup && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded">
-                <Zap className="w-3 h-3 text-amber-600" /> Power Backup
-              </span>
-            )}
+          {/* Title */}
+          <h3 className="text-base font-extrabold text-[#1A1A1A] line-clamp-1 mb-2 group-hover:text-[#0D4744] transition-colors">
+            {listing.title}
+          </h3>
+
+          {/* Short Description */}
+          <p className="text-xs text-[#636363] line-clamp-2 leading-relaxed mb-4">
+            {listing.description}
+          </p>
+
+          {/* Amenities Grid Chips */}
+          <div className="grid grid-cols-2 gap-2 mb-4">
             {hasMeals && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded">
-                <Utensils className="w-3 h-3 text-[#E06D3B]" /> Meals
-              </span>
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#2E2E2E] bg-[#FAF8F3] p-1.5 rounded-lg border border-[#E8E4DC]">
+                <Utensils className="w-3.5 h-3.5 text-[#E06D3B]" />
+                <span className="truncate">Food Included</span>
+              </div>
+            )}
+            {hasWifi && (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#2E2E2E] bg-[#FAF8F3] p-1.5 rounded-lg border border-[#E8E4DC]">
+                <Wifi className="w-3.5 h-3.5 text-[#0D4744]" />
+                <span className="truncate">High-Speed WiFi</span>
+              </div>
             )}
             {hasAc && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded">
-                <Wind className="w-3 h-3 text-sky-600" /> AC
-              </span>
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#2E2E2E] bg-[#FAF8F3] p-1.5 rounded-lg border border-[#E8E4DC]">
+                <Wind className="w-3.5 h-3.5 text-[#0D4744]" />
+                <span className="truncate">Air Conditioned</span>
+              </div>
+            )}
+            {hasBackup && (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#2E2E2E] bg-[#FAF8F3] p-1.5 rounded-lg border border-[#E8E4DC]">
+                <Zap className="w-3.5 h-3.5 text-amber-600" />
+                <span className="truncate">Power Backup</span>
+              </div>
             )}
           </div>
         </div>
 
-        {/* Action Row */}
-        <div className="pt-3 border-t border-[#E9E3D5] flex items-center justify-between gap-2">
-          {/* Compare Checkbox Toggle */}
+        {/* Card Footer Actions */}
+        <div className="pt-4 border-t border-[#E8E4DC] flex items-center justify-between gap-2">
           <button
-            type="button"
-            onClick={() => onToggleCompare?.(listing)}
-            className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border transition-all ${
-              isCompared
-                ? 'bg-[#0D4744] text-white border-[#0D4744]'
-                : 'bg-white text-stone-700 border-stone-300 hover:border-[#0D4744]'
-            }`}
+            onClick={() => onViewDetails?.(listing)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow-sm transition active:scale-98"
           >
-            <Scale className="w-3.5 h-3.5" />
-            {isCompared ? 'Compared' : 'Compare'}
+            <Eye className="w-3.5 h-3.5" />
+            <span>View Details</span>
           </button>
 
-          {/* View Details Modal / Page */}
           <button
-            type="button"
-            onClick={() => onViewDetails?.(listing)}
-            className="flex-1 text-xs font-bold text-center py-2 px-3 rounded-lg bg-[#0D4744] text-white hover:bg-[#093533] transition-colors shadow-sm"
+            onClick={() => onToggleCompare?.(listing)}
+            className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+              isCompared
+                ? 'bg-[#E06D3B] text-white border-[#E06D3B]'
+                : 'bg-white text-[#1A1A1A] border-[#E8E4DC] hover:border-[#0D4744] hover:bg-[#FAF8F3]'
+            }`}
+            title="Compare side-by-side"
           >
-            View Details
+            <Scale className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{isCompared ? 'Comparing' : 'Compare'}</span>
           </button>
+
+          <a
+            href={`https://wa.me/?text=Hi,%20I%20am%20interested%20in%20visiting%20${encodeURIComponent(listing.title)}%20via%20UrbanMate`}
+            target="_blank"
+            rel="noreferrer"
+            className="p-2.5 rounded-xl border border-[#E8E4DC] bg-white text-emerald-700 hover:bg-emerald-50 transition"
+            title="WhatsApp Warden / Manager"
+          >
+            <Phone className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
     </SpatialCard>
