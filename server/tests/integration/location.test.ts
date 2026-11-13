@@ -140,3 +140,4 @@ describe('Location Endpoints (/api/v1/cities & /api/v1/colleges)', () => {
     });
   });
 });
+

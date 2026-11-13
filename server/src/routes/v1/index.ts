@@ -5,6 +5,7 @@ import { authRoutes } from './authRoutes.js';
 import { studentProfileRoutes } from './studentProfileRoutes.js';
 import { cityRoutes } from './cityRoutes.js';
 import { collegeRoutes } from './collegeRoutes.js';
+import { accommodationRoutes } from './accommodationRoutes.js';
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use('/auth', authRoutes);
 router.use('/profile', studentProfileRoutes);
 router.use('/cities', cityRoutes);
 router.use('/colleges', collegeRoutes);
+router.use('/accommodations', accommodationRoutes);
 
 export const v1Router = router;

@@ -63,3 +63,12 @@ export const accommodationFilterQuerySchema = paginationQuerySchema.extend({
 
 export type AccommodationFilterQuery = z.infer<typeof accommodationFilterQuerySchema>;
 
+export const compareAccommodationsSchema = z.object({
+  listingIds: z
+    .array(mongoIdSchema)
+    .min(2, 'Must provide at least 2 accommodations to compare')
+    .max(4, 'Can compare at most 4 accommodations simultaneously'),
+});
+
+export type CompareAccommodationsInput = z.infer<typeof compareAccommodationsSchema>;
+

@@ -65,3 +65,4 @@ export class CollegeRepository {
 }
 
 export const collegeRepository = new CollegeRepository();
+

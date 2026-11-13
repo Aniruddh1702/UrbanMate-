@@ -19,3 +19,4 @@ router.post(
 );
 
 export const cityRoutes = router;
+
