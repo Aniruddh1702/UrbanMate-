@@ -1,0 +1,65 @@
+# ==============================================================================
+# UrbanMate Docker Compose Configuration
+# Note: MongoDB Atlas is used directly. No local database container is launched.
+# ==============================================================================
+
+services:
+  backend:
+    container_name: urbanmate-backend
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HOST_BACKEND_PORT:-5001}:5000"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - PORT=5000
+      - API_PREFIX=/api/v1
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:3000}
+      - MONGODB_URI=${MONGODB_URI:-mongodb+srv://placeholder:secret@atlas.cluster.mongodb.net/urbanmate}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - JWT_SECRET=${JWT_SECRET:-urbanmate_dev_jwt_secret_key_minimum_32_chars_long}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-15m}
+      - REFRESH_TOKEN_SECRET=${REFRESH_TOKEN_SECRET:-urbanmate_dev_refresh_token_secret_min_32_chars_long}
+      - REFRESH_TOKEN_EXPIRES_IN=${REFRESH_TOKEN_EXPIRES_IN:-7d}
+      - RATE_LIMIT_WINDOW_MS=${RATE_LIMIT_WINDOW_MS:-900000}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-200}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/v1/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - urbanmate-net
+
+  frontend:
+    container_name: urbanmate-frontend
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HOST_FRONTEND_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:5001/api/v1}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - urbanmate-net
+
+networks:
+  urbanmate-net:
+    driver: bridge
