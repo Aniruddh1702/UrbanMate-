@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'UrbanMate // Sovereign Student Relocation & University Society',
+  title: 'UrbanMate // Sovereign Collegiate Relocation Society',
   description:
     'The premier collegiate relocation society. Sovereign verified estates, student concierge, curated campus dining, and private transit guidance.',
   keywords: [
@@ -22,8 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="min-h-screen bg-[#060910] text-[#F8F6F2] antialiased selection:bg-[#D4AF37] selection:text-[#070A10]">
+    <html lang="en" className="scroll-smooth">
+      <body className="min-h-screen bg-[#FAF8F5] text-[#0C1E36] antialiased selection:bg-[#C5A059] selection:text-white">
         {children}
       </body>
     </html>

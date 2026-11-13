@@ -5,14 +5,14 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #060910;
-  --bg-surface: #0D131F;
-  --bg-card: #121A2A;
-  --text-main: #F8F6F2;
-  --text-muted: #A3AEC2;
-  --gold-primary: #D4AF37;
-  --gold-champagne: #DFB76C;
-  --border-gold: rgba(212, 175, 55, 0.22);
+  --bg-primary: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --text-main: #0C1E36;
+  --text-muted: #53647B;
+  --gold-primary: #C5A059;
+  --gold-accent: #B38A38;
+  --border-gold: rgba(197, 160, 89, 0.25);
 }
 
 body {
@@ -24,47 +24,47 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Regal Subtle Geometric Watermark Grid */
-.bg-royal-pattern {
-  background-size: 40px 40px;
+/* Subtle Royal Parchment Grid Watermark */
+.bg-light-royal {
+  background-color: #FAF8F5;
   background-image: 
-    linear-gradient(to right, rgba(212, 175, 55, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+    radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.08) 0%, transparent 60%),
+    linear-gradient(to right, rgba(197, 160, 89, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(197, 160, 89, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
 }
 
-.bg-royal-radial {
-  background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12) 0%, rgba(6, 9, 16, 0.98) 75%);
+/* Elegant Gilded Card */
+.royal-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  box-shadow: 0 4px 20px -3px rgba(12, 30, 54, 0.05), 0 1px 3px rgba(197, 160, 89, 0.08);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Gold Leaf Accent Borders */
-.gold-border {
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  box-shadow: 0 0 15px -3px rgba(212, 175, 55, 0.08);
+.royal-card:hover {
+  border-color: rgba(197, 160, 89, 0.6);
+  box-shadow: 0 12px 32px -6px rgba(12, 30, 54, 0.1), 0 2px 6px rgba(197, 160, 89, 0.18);
 }
 
-.gold-border:hover {
-  border-color: rgba(212, 175, 55, 0.55);
-  box-shadow: 0 0 20px -2px rgba(212, 175, 55, 0.16);
-}
-
-/* Regal Custom Scrollbar */
+/* Custom Gilded Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #060910;
+  background: #F4EFE7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2E2514;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: 2px;
+  background: #DEC788;
+  border-radius: 3px;
+  border: 1px solid #FAF8F5;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4AF37;
+  background: #C5A059;
 }
 
 /* Typography Enhancements */
@@ -77,30 +77,47 @@ body {
   font-style: italic;
 }
 
-/* Regal Chip Badge */
+/* Royal Crest Tag Badge */
 .royal-crest-tag {
   font-family: 'Cinzel', serif;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   font-size: 10px;
   text-transform: uppercase;
   padding: 3px 8px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: rgba(13, 19, 31, 0.85);
-  color: #DFB76C;
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  background: #FAF6ED;
+  color: #8C661E;
+  border-radius: 2px;
 }
 
-/* Gilded Gradient Button */
+/* Gilded Primary Button */
 .btn-gold {
-  background: linear-gradient(135deg, #EAD39E 0%, #D4AF37 50%, #B38F44 100%);
-  color: #070A10;
+  background: linear-gradient(135deg, #DEC788 0%, #C5A059 50%, #A67D28 100%);
+  color: #FFFFFF;
   font-family: 'Cinzel', serif;
   font-weight: 700;
   letter-spacing: 0.08em;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 16px -2px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 4px 14px -1px rgba(197, 160, 89, 0.4);
 }
 
 .btn-gold:hover {
-  background: linear-gradient(135deg, #F3E2B8 0%, #DFB76C 50%, #C49F50 100%);
-  box-shadow: 0 6px 22px -1px rgba(212, 175, 55, 0.45);
+  background: linear-gradient(135deg, #E6D59E 0%, #D1AF5E 50%, #B88E35 100%);
+  box-shadow: 0 6px 20px -2px rgba(197, 160, 89, 0.55);
+}
+
+.btn-oxford {
+  background: #0C1E36;
+  color: #FAF8F5;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px -1px rgba(12, 30, 54, 0.25);
+}
+
+.btn-oxford:hover {
+  background: #153158;
+  color: #FFFFFF;
+  box-shadow: 0 6px 20px -2px rgba(12, 30, 54, 0.35);
 }

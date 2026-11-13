@@ -10,7 +10,6 @@ import {
   Building2,
   UtensilsCrossed,
   TrainFront,
-  Bot,
   User,
   Settings as SettingsIcon,
   LogOut,
@@ -19,21 +18,20 @@ import {
   Clock,
   Sparkles,
   Phone,
-  ArrowRight,
   ChevronRight,
   Loader2,
   Bookmark,
   Scale,
   Menu,
   X,
-  ShieldCheck,
   Check,
-  PhoneCall,
   Navigation,
-  Radio,
-  Award,
+  Calculator,
   Shield,
-  CornerDownLeft,
+  HeartHandshake,
+  DollarSign,
+  SlidersHorizontal,
+  ArrowRight,
 } from 'lucide-react';
 import {
   UserDTO,
@@ -147,6 +145,7 @@ const SAMPLE_SAVED_ACCOMMODATIONS: AccommodationListingDTO[] = [
 type AppSection =
   | 'dashboard'
   | 'accommodations'
+  | 'calculator'
   | 'services'
   | 'transit'
   | 'ai-buddy'
@@ -184,6 +183,12 @@ export default function StudentAppDashboard() {
   const [editCleanliness, setEditCleanliness] = useState<CleanlinessStandard>(CleanlinessStandard.MODERATE);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileSaveSuccess, setProfileSaveSuccess] = useState(false);
+
+  // Interactive Live Budget Calculator State
+  const [calcRent, setCalcRent] = useState(11000);
+  const [calcFoodTier, setCalcFoodTier] = useState<'self' | 'mess' | 'tiffin'>('tiffin');
+  const [calcTransitTier, setCalcTransitTier] = useState<'pass' | 'metro' | 'auto'>('metro');
+  const [calcStudySupplies, setCalcStudySupplies] = useState(1500);
 
   // Embedded Concierge Chat State
   const [chatMessages, setChatMessages] = useState<AIChatMessage[]>([
@@ -419,10 +424,18 @@ export default function StudentAppDashboard() {
     (readinessChecklist.filter((c) => c.done).length / readinessChecklist.length) * 100
   );
 
+  // Interactive Live Budget Total Calculation
+  const totalMonthlyCost = useMemo(() => {
+    const foodCost = calcFoodTier === 'self' ? 2500 : calcFoodTier === 'mess' ? 3500 : 4500;
+    const transitCost = calcTransitTier === 'pass' ? 300 : calcTransitTier === 'metro' ? 1200 : 2800;
+    return calcRent + foodCost + transitCost + calcStudySupplies;
+  }, [calcRent, calcFoodTier, calcTransitTier, calcStudySupplies]);
+
   // Navigation Items
   const navigationItems: { id: AppSection; label: string; icon: any; count?: number }[] = [
     { id: 'dashboard', label: 'The Grand Chamber', icon: LayoutDashboard },
     { id: 'accommodations', label: 'Sovereign Residences', icon: Building2 },
+    { id: 'calculator', label: 'Budget & Expenditure', icon: Calculator },
     { id: 'transit', label: 'Imperial Transit Matrix', icon: TrainFront },
     { id: 'services', label: 'Collegiate Provisions', icon: UtensilsCrossed },
     { id: 'ai-buddy', label: 'Scholar Concierge', icon: Crown },
@@ -433,31 +446,31 @@ export default function StudentAppDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#060910] flex flex-col items-center justify-center font-display text-xs text-gold-300 gap-3">
-        <div className="flex items-center gap-3 border border-gold-DEFAULT/30 bg-[#0C121E] px-6 py-4 rounded-sm shadow-royal-card">
+      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center font-display text-xs text-oxford-DEFAULT gap-3">
+        <div className="flex items-center gap-3 border border-gold-DEFAULT/40 bg-white px-6 py-4 rounded-sm shadow-royal-light">
           <Loader2 className="w-5 h-5 text-gold-DEFAULT animate-spin" />
-          <span className="tracking-widest">ENTERING THE GRAND CHAMBER...</span>
+          <span className="tracking-widest font-semibold">ENTERING THE GRAND CHAMBER...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#060910] text-[#F8F6F2] flex font-sans selection:bg-gold-DEFAULT selection:text-black">
-      {/* 1. STATELY APPLICATION SIDEBAR (Desktop) */}
-      <aside className="w-72 bg-[#080D15] border-r border-gold-DEFAULT/25 flex-col justify-between shrink-0 hidden lg:flex sticky top-0 h-screen z-30 font-serif text-sm">
+    <div className="min-h-screen bg-[#FAF8F5] text-oxford-DEFAULT flex font-sans selection:bg-gold-DEFAULT selection:text-white">
+      {/* 1. LIGHT ROYAL SIDEBAR (Desktop) */}
+      <aside className="w-72 bg-white border-r border-gold-DEFAULT/25 flex-col justify-between shrink-0 hidden lg:flex sticky top-0 h-screen z-30 font-serif text-sm shadow-xs">
         <div>
           {/* Royal Crest Header */}
-          <div className="p-5 border-b border-gold-DEFAULT/20 flex items-center justify-between bg-gradient-to-r from-[#080D15] via-[#0E1523] to-[#080D15]">
+          <div className="p-5 border-b border-gold-DEFAULT/20 flex items-center justify-between bg-gradient-to-r from-parchment-100 via-white to-parchment-100">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-sm border border-gold-DEFAULT/50 bg-[#0D1424] flex items-center justify-center text-gold-DEFAULT shadow-royal-gold">
+              <div className="w-8 h-8 rounded-sm border border-gold-DEFAULT/40 bg-gold-50 flex items-center justify-center text-gold-DEFAULT shadow-xs">
                 <Crown className="w-4 h-4" />
               </div>
               <div>
-                <span className="block font-display font-bold tracking-widest text-gold-200 text-xs">
+                <span className="block font-display font-bold tracking-widest text-oxford-DEFAULT text-xs">
                   URBANMATE
                 </span>
-                <span className="block text-[9px] font-serif-italic text-gold-400/80">
+                <span className="block text-[10px] font-serif-italic text-stone-500">
                   Collegiate Relocation Society
                 </span>
               </div>
@@ -465,15 +478,15 @@ export default function StudentAppDashboard() {
           </div>
 
           {/* Enrolled University Indicator */}
-          <div className="p-3.5 mx-3.5 my-4 border border-gold-DEFAULT/25 bg-[#0D131F] rounded-sm shadow-sm">
-            <div className="text-[9px] font-display text-gold-400 uppercase tracking-widest mb-1">
+          <div className="p-3.5 mx-3.5 my-4 border border-gold-DEFAULT/25 bg-parchment-50 rounded-sm">
+            <div className="text-[9px] font-display text-gold-DEFAULT font-bold uppercase tracking-widest mb-1">
               ENROLLED UNIVERSITY
             </div>
-            <div className="font-serif font-bold text-white text-xs truncate">
+            <div className="font-serif font-bold text-oxford-DEFAULT text-xs truncate">
               {editCollege.split('/')[0].trim()}
             </div>
-            <div className="text-gold-200 text-[10px] font-serif-italic mt-0.5">
-              {selectedCity} · Fall Semester
+            <div className="text-stone-500 text-[10px] font-serif-italic mt-0.5">
+              {selectedCity} · Active Scholar
             </div>
           </div>
 
@@ -488,17 +501,17 @@ export default function StudentAppDashboard() {
                   onClick={() => setActiveSection(item.id)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 transition-all rounded-sm border ${
                     isActive
-                      ? 'btn-gold shadow-sm font-bold'
-                      : 'border-transparent text-steel-300 hover:text-gold-100 hover:bg-[#0D1424]'
+                      ? 'btn-oxford shadow-xs font-bold'
+                      : 'border-transparent text-stone-600 hover:text-oxford-DEFAULT hover:bg-parchment-100'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#070A10]' : 'text-gold-DEFAULT/70'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-gold-DEFAULT' : 'text-stone-400'}`} />
                     <span className="font-serif text-xs">{item.label}</span>
                   </div>
 
                   {item.count !== undefined && item.count > 0 && (
-                    <span className="royal-crest-tag text-[9px] px-1.5 py-0">
+                    <span className="royal-crest-tag text-[9px] px-1.5 py-0 bg-white">
                       {item.count}
                     </span>
                   )}
@@ -509,13 +522,13 @@ export default function StudentAppDashboard() {
         </div>
 
         {/* Scholar Identity Footer */}
-        <div className="p-4 border-t border-gold-DEFAULT/20 bg-[#070B12]">
-          <div className="p-2.5 border border-gold-DEFAULT/25 bg-[#0C121E] flex items-center justify-between rounded-sm">
+        <div className="p-4 border-t border-gold-DEFAULT/20 bg-parchment-50">
+          <div className="p-2.5 border border-gold-DEFAULT/25 bg-white flex items-center justify-between rounded-sm shadow-xs">
             <div className="overflow-hidden">
-              <span className="block font-serif font-bold text-white text-xs truncate">
+              <span className="block font-serif font-bold text-oxford-DEFAULT text-xs truncate">
                 {currentUser?.fullName || 'Alexander Sharma'}
               </span>
-              <span className="block text-[10px] font-sans text-steel-400 truncate">
+              <span className="block text-[10px] font-sans text-stone-500 truncate">
                 {currentUser?.email || 'student@urbanmate.app'}
               </span>
             </div>
@@ -523,7 +536,7 @@ export default function StudentAppDashboard() {
             <button
               onClick={handleLogout}
               title="Sign Out of Society"
-              className="p-1.5 border border-gold-DEFAULT/30 hover:border-rose-400 text-gold-300 hover:text-rose-400 transition-colors rounded-sm"
+              className="p-1.5 border border-gold-DEFAULT/30 hover:border-rose-400 text-stone-400 hover:text-rose-600 transition-colors rounded-sm bg-white"
             >
               <LogOut className="w-3.5 h-3.5" />
             </button>
@@ -533,14 +546,14 @@ export default function StudentAppDashboard() {
 
       {/* 2. MAIN APPLICATION CONTENT AREA */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* TOP ROYAL HUD BAR */}
-        <header className="sticky top-0 z-20 bg-[#060910]/95 backdrop-blur border-b border-gold-DEFAULT/25 px-5 sm:px-8 py-3.5">
+        {/* TOP LIGHT ROYAL HUD BAR */}
+        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-gold-DEFAULT/25 px-5 sm:px-8 py-3.5 shadow-xs">
           <div className="flex items-center justify-between gap-4">
             {/* Mobile Toggle + Section Header */}
             <div className="flex items-center gap-3.5">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-1.5 border border-gold-DEFAULT/30 lg:hidden text-gold-200 hover:text-white rounded-sm"
+                className="p-1.5 border border-gold-DEFAULT/30 lg:hidden text-oxford-DEFAULT hover:bg-parchment-100 rounded-sm"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -549,9 +562,9 @@ export default function StudentAppDashboard() {
                 <span className="font-display text-xs text-gold-DEFAULT tracking-widest uppercase font-bold">
                   {navigationItems.find((n) => n.id === activeSection)?.label || 'The Grand Chamber'}
                 </span>
-                <span className="text-gold-DEFAULT/40 hidden sm:inline">·</span>
-                <span className="text-gold-200/80 font-serif-italic text-xs hidden sm:inline">
-                  Bengaluru Metropolitan Sector
+                <span className="text-stone-300 hidden sm:inline">·</span>
+                <span className="text-stone-600 font-serif-italic text-xs hidden sm:inline">
+                  Bengaluru Collegiate Sector
                 </span>
               </div>
             </div>
@@ -560,16 +573,16 @@ export default function StudentAppDashboard() {
             <div className="flex items-center gap-3.5">
               <button
                 onClick={() => setSearchCommandOpen(true)}
-                className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-[#0C121E] border border-gold-DEFAULT/30 hover:border-gold-DEFAULT text-gold-200 text-xs transition-colors rounded-sm font-serif"
+                className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-parchment-50 border border-gold-DEFAULT/30 hover:border-gold-DEFAULT text-oxford-DEFAULT text-xs transition-colors rounded-sm font-serif"
               >
                 <Search className="w-3.5 h-3.5 text-gold-DEFAULT" />
                 <span>Search Archives...</span>
-                <span className="text-[10px] font-display text-gold-400">⌘K</span>
+                <span className="text-[10px] font-display text-stone-500">⌘K</span>
               </button>
 
-              <div className="flex items-center gap-2 border border-gold-DEFAULT/30 bg-[#0C121E] px-3 py-1.5 text-xs font-serif text-gold-200 rounded-sm">
+              <div className="flex items-center gap-2 border border-gold-DEFAULT/30 bg-white px-3 py-1.5 text-xs font-serif text-oxford-DEFAULT rounded-sm shadow-xs">
                 <Crown className="w-3.5 h-3.5 text-gold-DEFAULT" />
-                <span>Scholar Society</span>
+                <span className="font-semibold">Collegiate Society</span>
               </div>
             </div>
           </div>
@@ -577,7 +590,7 @@ export default function StudentAppDashboard() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-gold-DEFAULT/30 bg-[#0C121E] p-4 font-serif text-sm space-y-1">
+          <div className="lg:hidden border-b border-gold-DEFAULT/30 bg-white p-4 font-serif text-sm space-y-1 shadow-md">
             {navigationItems.map((item) => (
               <button
                 key={item.id}
@@ -587,8 +600,8 @@ export default function StudentAppDashboard() {
                 }}
                 className={`w-full text-left px-3 py-2 flex items-center justify-between border rounded-sm ${
                   activeSection === item.id
-                    ? 'btn-gold font-bold'
-                    : 'border-transparent text-steel-300 hover:text-white'
+                    ? 'btn-oxford font-bold'
+                    : 'border-transparent text-stone-700 hover:text-black hover:bg-parchment-100'
                 }`}
               >
                 <span>{item.label}</span>
@@ -603,37 +616,138 @@ export default function StudentAppDashboard() {
           {activeSection === 'dashboard' && (
             <div className="max-w-7xl mx-auto space-y-8">
               {/* Grand Welcome Stately Banner */}
-              <div className="border border-gold-DEFAULT/30 bg-gradient-to-r from-[#0C121E] via-[#121A2B] to-[#0C121E] p-7 rounded-sm shadow-royal-card">
+              <div className="royal-card p-7 rounded-sm bg-white">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div>
-                    <div className="flex items-center gap-2 font-display text-[10px] text-gold-400 uppercase tracking-widest mb-1.5">
+                    <div className="flex items-center gap-2 font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest mb-1.5">
                       <Crown className="w-3.5 h-3.5 text-gold-DEFAULT" />
                       <span>SOVEREIGN SCHOLAR DOSSIER</span>
                       <span>·</span>
-                      <span className="text-emerald-400">STATUS: PRIVILEGED ACCESS</span>
+                      <span className="text-emerald-700 font-bold">PRIVILEGED ACCESS</span>
                     </div>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    <h1 className="font-serif text-3xl font-bold text-oxford-DEFAULT tracking-tight">
                       Welcome to the Grand Chamber, {currentUser?.fullName || 'Scholar'}.
                     </h1>
-                    <p className="font-serif-italic text-sm text-gold-200 mt-1.5 max-w-2xl leading-relaxed">
-                      Assigned target campus: <strong className="text-white font-serif">{editCollege}</strong>. Your relocation readiness is indexed at <strong className="text-gold-DEFAULT font-display">{readinessScore}%</strong>.
+                    <p className="font-serif-italic text-sm text-stone-600 mt-1.5 max-w-2xl leading-relaxed">
+                      Assigned target campus: <strong className="text-oxford-DEFAULT font-serif">{editCollege}</strong>. Your relocation readiness is indexed at <strong className="text-gold-DEFAULT font-display">{readinessScore}%</strong>.
                     </p>
                   </div>
 
                   {/* Readiness Progress Gauge */}
-                  <div className="border border-gold-DEFAULT/30 bg-[#080D15] p-4 shrink-0 font-serif text-xs min-w-[240px] rounded-sm">
-                    <div className="flex justify-between items-center text-[11px] text-gold-300 mb-2">
-                      <span className="font-display">RELOCATION PREPAREDNESS</span>
-                      <span className="text-gold-DEFAULT font-bold font-tabular">{readinessScore}%</span>
+                  <div className="border border-gold-DEFAULT/25 bg-parchment-50 p-4 shrink-0 font-serif text-xs min-w-[240px] rounded-sm">
+                    <div className="flex justify-between items-center text-[11px] text-stone-700 mb-2">
+                      <span className="font-display font-semibold">RELOCATION PREPAREDNESS</span>
+                      <span className="text-oxford-DEFAULT font-bold font-tabular">{readinessScore}%</span>
                     </div>
-                    <div className="w-full h-2 bg-[#060910] border border-gold-DEFAULT/25 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#DFB76C] to-[#D4AF37] transition-all duration-500"
+                        className="h-full bg-gradient-to-r from-gold-400 to-gold-DEFAULT transition-all duration-500"
                         style={{ width: `${readinessScore}%` }}
                       />
                     </div>
-                    <div className="mt-2 text-[10px] font-serif-italic text-steel-400">
+                    <div className="mt-2 text-[10px] font-serif-italic text-stone-500">
                       {readinessChecklist.filter((c) => c.done).length} of {readinessChecklist.length} milestones authenticated
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Live Student Monthly Expenditure Calculator Banner */}
+              <div className="royal-card p-6 bg-gradient-to-r from-parchment-100 via-white to-parchment-100 rounded-sm">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-gold-DEFAULT/20 pb-5 mb-5">
+                  <div>
+                    <div className="flex items-center gap-2 text-gold-DEFAULT font-display text-[11px] font-bold uppercase tracking-widest mb-1">
+                      <Calculator className="w-4 h-4" />
+                      <span>INTERACTIVE EXPENDITURE CALCULATOR</span>
+                    </div>
+                    <h3 className="font-serif text-xl font-bold text-oxford-DEFAULT">
+                      Interactive Monthly Student Living Budget
+                    </h3>
+                    <p className="font-serif-italic text-xs text-stone-600">
+                      Adjust your estimated rent, meal plan tier, and transit to calculate live monthly expenditure.
+                    </p>
+                  </div>
+
+                  <div className="text-right bg-white p-3 border border-gold-DEFAULT/30 rounded-sm shadow-xs shrink-0">
+                    <div className="text-[10px] font-display text-stone-500 uppercase">ESTIMATED MONTHLY TOTAL</div>
+                    <div className="font-display font-bold text-2xl text-oxford-DEFAULT font-tabular">
+                      ₹{totalMonthlyCost.toLocaleString('en-IN')}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 font-serif text-xs">
+                  {/* Rent Slider */}
+                  <div className="bg-white p-4 border border-gold-DEFAULT/20 rounded-sm">
+                    <div className="flex justify-between items-center mb-1 text-stone-700">
+                      <span className="font-display text-[10px] font-bold uppercase">Estimated Rent:</span>
+                      <span className="font-bold font-tabular text-oxford-DEFAULT">₹{calcRent.toLocaleString('en-IN')}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={6000}
+                      max={25000}
+                      step={500}
+                      value={calcRent}
+                      onChange={(e) => setCalcRent(Number(e.target.value))}
+                      className="w-full accent-[#0C1E36] cursor-pointer"
+                    />
+                    <div className="text-[10px] font-serif-italic text-stone-500 mt-1">Single, Double, or Triple Room</div>
+                  </div>
+
+                  {/* Meal Plan Tier */}
+                  <div className="bg-white p-4 border border-gold-DEFAULT/20 rounded-sm">
+                    <div className="font-display text-[10px] font-bold uppercase text-stone-700 mb-2">Dining Plan Tier:</div>
+                    <div className="grid grid-cols-3 gap-1.5 font-display text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setCalcFoodTier('self')}
+                        className={`p-1.5 border rounded-sm transition ${calcFoodTier === 'self' ? 'btn-oxford font-bold' : 'border-stone-200 text-stone-600'}`}
+                      >
+                        Self (₹2.5k)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcFoodTier('mess')}
+                        className={`p-1.5 border rounded-sm transition ${calcFoodTier === 'mess' ? 'btn-oxford font-bold' : 'border-stone-200 text-stone-600'}`}
+                      >
+                        Mess (₹3.5k)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcFoodTier('tiffin')}
+                        className={`p-1.5 border rounded-sm transition ${calcFoodTier === 'tiffin' ? 'btn-oxford font-bold' : 'border-stone-200 text-stone-600'}`}
+                      >
+                        Tiffin (₹4.5k)
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Commute Pass Tier */}
+                  <div className="bg-white p-4 border border-gold-DEFAULT/20 rounded-sm">
+                    <div className="font-display text-[10px] font-bold uppercase text-stone-700 mb-2">Campus Commute:</div>
+                    <div className="grid grid-cols-3 gap-1.5 font-display text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() => setCalcTransitTier('pass')}
+                        className={`p-1.5 border rounded-sm transition ${calcTransitTier === 'pass' ? 'btn-oxford font-bold' : 'border-stone-200 text-stone-600'}`}
+                      >
+                        Bus Pass (₹300)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcTransitTier('metro')}
+                        className={`p-1.5 border rounded-sm transition ${calcTransitTier === 'metro' ? 'btn-oxford font-bold' : 'border-stone-200 text-stone-600'}`}
+                      >
+                        Metro (₹1.2k)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCalcTransitTier('auto')}
+                        className={`p-1.5 border rounded-sm transition ${calcTransitTier === 'auto' ? 'btn-oxford font-bold' : 'border-stone-200 text-stone-600'}`}
+                      >
+                        Auto (₹2.8k)
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -654,16 +768,16 @@ export default function StudentAppDashboard() {
                 {/* Left: Premier Residences Spotlight */}
                 <div className="lg:col-span-7 space-y-4">
                   <div className="flex items-center justify-between border-b border-gold-DEFAULT/25 pb-3">
-                    <div className="flex items-center gap-2 font-serif text-base font-bold text-white">
+                    <div className="flex items-center gap-2 font-serif text-base font-bold text-oxford-DEFAULT">
                       <Building2 className="w-4 h-4 text-gold-DEFAULT" />
                       <span>Curated University Residences</span>
                     </div>
                     <button
                       onClick={() => setActiveSection('accommodations')}
-                      className="text-gold-DEFAULT text-xs font-display hover:underline flex items-center gap-1"
+                      className="text-oxford-DEFAULT font-bold text-xs font-display hover:underline flex items-center gap-1"
                     >
                       <span>VIEW FULL ARCHIVE</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <ChevronRight className="w-3.5 h-3.5 text-gold-DEFAULT" />
                     </button>
                   </div>
 
@@ -682,24 +796,24 @@ export default function StudentAppDashboard() {
                 </div>
 
                 {/* Right: Embedded Scholar Concierge */}
-                <div className="lg:col-span-5 border border-gold-DEFAULT/30 bg-[#0C121E] p-5 flex flex-col justify-between font-sans text-xs shadow-royal-card rounded-sm">
+                <div className="lg:col-span-5 royal-card p-5 flex flex-col justify-between font-sans text-xs rounded-sm bg-white">
                   <div>
-                    <div className="flex items-center justify-between text-[10px] text-gold-400 border-b border-gold-DEFAULT/20 pb-3 mb-4">
-                      <span className="flex items-center gap-1.5 font-display font-bold uppercase tracking-wider text-gold-DEFAULT">
-                        <Crown className="w-3.5 h-3.5" />
+                    <div className="flex items-center justify-between text-[10px] text-stone-500 border-b border-gold-DEFAULT/20 pb-3 mb-4">
+                      <span className="flex items-center gap-1.5 font-display font-bold uppercase tracking-wider text-oxford-DEFAULT">
+                        <Crown className="w-3.5 h-3.5 text-gold-DEFAULT" />
                         <span>COLLEGIATE BUTLER CONCIERGE</span>
                       </span>
                       <span className="royal-crest-tag text-[9px]">ONLINE</span>
                     </div>
 
-                    <div className="space-y-3 max-h-[220px] overflow-y-auto mb-4 text-steel-200 font-serif">
+                    <div className="space-y-3 max-h-[220px] overflow-y-auto mb-4 text-stone-700 font-serif">
                       {chatMessages.slice(-2).map((msg) => (
                         <div
                           key={msg.id}
                           className={`p-3 border rounded-sm text-xs leading-relaxed ${
                             msg.role === AIMessageRole.USER
-                              ? 'border-gold-DEFAULT/30 bg-[#152033] text-white font-sans'
-                              : 'border-gold-DEFAULT/25 bg-[#080D15] text-steel-200 border-l-2 border-l-gold-DEFAULT whitespace-pre-wrap'
+                              ? 'border-gold-DEFAULT/30 bg-oxford-DEFAULT text-white font-sans'
+                              : 'border-gold-DEFAULT/25 bg-parchment-50 text-stone-800 border-l-2 border-l-gold-DEFAULT whitespace-pre-wrap'
                           }`}
                         >
                           {msg.content}
@@ -709,7 +823,7 @@ export default function StudentAppDashboard() {
 
                     {/* Preset Routines */}
                     <div className="space-y-1.5 mb-3 font-serif">
-                      <div className="text-[10px] font-display text-gold-400 uppercase tracking-wider">Preset Inquiries:</div>
+                      <div className="text-[10px] font-display text-stone-500 uppercase tracking-wider">Preset Inquiries:</div>
                       <div className="flex flex-wrap gap-1.5">
                         {[
                           'Verified residences under ₹12,000',
@@ -720,7 +834,7 @@ export default function StudentAppDashboard() {
                             key={i}
                             type="button"
                             onClick={() => handleSendChat(prompt)}
-                            className="px-2.5 py-1 border border-gold-DEFAULT/25 bg-[#080D15] hover:border-gold-DEFAULT text-gold-200 hover:text-white text-[11px] transition-colors rounded-sm"
+                            className="px-2.5 py-1 border border-gold-DEFAULT/30 bg-parchment-50 hover:border-oxford-DEFAULT text-oxford-DEFAULT text-[11px] transition-colors rounded-sm"
                           >
                             {prompt}
                           </button>
@@ -739,13 +853,13 @@ export default function StudentAppDashboard() {
                         if (e.key === 'Enter') handleSendChat();
                       }}
                       placeholder="Ask your concierge..."
-                      className="flex-1 bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs px-3 py-2 outline-none font-sans rounded-sm"
+                      className="flex-1 bg-parchment-50 border border-gold-DEFAULT/30 focus:border-oxford-DEFAULT text-oxford-DEFAULT text-xs px-3 py-2 outline-none font-sans rounded-sm"
                     />
                     <button
                       type="button"
                       onClick={() => handleSendChat()}
                       disabled={chatLoading || !chatInput.trim()}
-                      className="px-3.5 py-2 btn-gold rounded-sm transition-all disabled:opacity-40 text-xs"
+                      className="px-3.5 py-2 btn-oxford rounded-sm transition-all disabled:opacity-40 text-xs"
                     >
                       INQUIRE
                     </button>
@@ -764,23 +878,118 @@ export default function StudentAppDashboard() {
           {/* TAB 2: SOVEREIGN RESIDENCES */}
           {activeSection === 'accommodations' && <AccommodationExplorer />}
 
-          {/* TAB 3: IMPERIAL TRANSIT MATRIX */}
+          {/* TAB 3: EXPENDITURE CALCULATOR */}
+          {activeSection === 'calculator' && (
+            <div className="max-w-4xl mx-auto space-y-6">
+              <div className="royal-card p-8 bg-white rounded-sm">
+                <div className="flex items-center gap-3 border-b border-gold-DEFAULT/25 pb-4 mb-6">
+                  <Calculator className="w-6 h-6 text-gold-DEFAULT" />
+                  <div>
+                    <h2 className="font-serif text-2xl font-bold text-oxford-DEFAULT">
+                      Interactive Collegiate Expenditure Calculator
+                    </h2>
+                    <p className="font-serif-italic text-xs text-stone-600">
+                      Forecast your complete monthly relocation budget in Bengaluru.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 font-serif text-xs">
+                  <div className="space-y-4">
+                    <div>
+                      <div className="flex justify-between items-center text-sm mb-1 font-display">
+                        <span className="font-bold text-oxford-DEFAULT">Residence Rent:</span>
+                        <span className="font-bold font-tabular text-gold-DEFAULT text-base">₹{calcRent.toLocaleString('en-IN')}/mo</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={6000}
+                        max={30000}
+                        step={500}
+                        value={calcRent}
+                        onChange={(e) => setCalcRent(Number(e.target.value))}
+                        className="w-full accent-[#0C1E36]"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="font-display text-sm font-bold text-oxford-DEFAULT mb-2">Artisanal Dining Tier:</div>
+                      <div className="space-y-2">
+                        {[
+                          { id: 'self', label: 'Self-Cooking & Light Groceries', price: 2500 },
+                          { id: 'mess', label: 'University Canteen / Basic Mess Plan', price: 3500 },
+                          { id: 'tiffin', label: 'Artisanal 4-Compartment Tiffin (Lunch + Dinner)', price: 4500 },
+                        ].map((tier) => (
+                          <div
+                            key={tier.id}
+                            onClick={() => setCalcFoodTier(tier.id as any)}
+                            className={`p-3 border rounded-sm cursor-pointer transition flex items-center justify-between ${
+                              calcFoodTier === tier.id ? 'border-2 border-oxford-DEFAULT bg-parchment-50' : 'border-stone-200 hover:border-gold-DEFAULT'
+                            }`}
+                          >
+                            <span className="font-serif text-xs text-stone-800">{tier.label}</span>
+                            <span className="font-bold font-tabular">₹{tier.price.toLocaleString('en-IN')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div>
+                      <div className="font-display text-sm font-bold text-oxford-DEFAULT mb-2">Transit & Commute Mode:</div>
+                      <div className="space-y-2">
+                        {[
+                          { id: 'pass', label: 'BMTC Student Monthly Bus Pass', price: 300 },
+                          { id: 'metro', label: 'Namma Metro Daily Smart Card', price: 1200 },
+                          { id: 'auto', label: 'Shared Auto-Rickshaw Stand Daily', price: 2800 },
+                        ].map((tier) => (
+                          <div
+                            key={tier.id}
+                            onClick={() => setCalcTransitTier(tier.id as any)}
+                            className={`p-3 border rounded-sm cursor-pointer transition flex items-center justify-between ${
+                              calcTransitTier === tier.id ? 'border-2 border-oxford-DEFAULT bg-parchment-50' : 'border-stone-200 hover:border-gold-DEFAULT'
+                            }`}
+                          >
+                            <span className="font-serif text-xs text-stone-800">{tier.label}</span>
+                            <span className="font-bold font-tabular">₹{tier.price.toLocaleString('en-IN')}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5 border-2 border-gold-DEFAULT/40 bg-parchment-50 rounded-sm">
+                      <div className="font-display text-xs text-stone-500 uppercase tracking-wider">PREDICTED MONTHLY OUTLAY</div>
+                      <div className="text-3xl font-display font-bold text-oxford-DEFAULT my-1 font-tabular">
+                        ₹{totalMonthlyCost.toLocaleString('en-IN')}<span className="text-sm font-serif-italic text-stone-500"> / month</span>
+                      </div>
+                      <p className="text-[11px] font-serif-italic text-stone-600 mt-2">
+                        Includes zero brokerage savings. Average student saves ₹15,000 on upfront agent commissions.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: IMPERIAL TRANSIT MATRIX */}
           {activeSection === 'transit' && <CampusTransitWidget />}
 
-          {/* TAB 4: COLLEGIATE PROVISIONS */}
+          {/* TAB 5: COLLEGIATE PROVISIONS */}
           {activeSection === 'services' && <LocalServicesSection />}
 
-          {/* TAB 5: SCHOLAR CONCIERGE */}
+          {/* TAB 6: SCHOLAR CONCIERGE */}
           {activeSection === 'ai-buddy' && (
-            <div className="max-w-4xl mx-auto border border-gold-DEFAULT/30 bg-[#0C121E] font-sans text-xs rounded-sm shadow-royal-card overflow-hidden">
-              <div className="p-5 border-b border-gold-DEFAULT/20 bg-gradient-to-r from-[#0C121E] via-[#121A2B] to-[#0C121E] flex items-center justify-between">
+            <div className="max-w-4xl mx-auto royal-card font-sans text-xs rounded-sm overflow-hidden bg-white">
+              <div className="p-5 border-b border-gold-DEFAULT/25 bg-gradient-to-r from-parchment-100 via-white to-parchment-100 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Crown className="w-5 h-5 text-gold-DEFAULT" />
                   <div>
-                    <h2 className="font-serif font-bold text-base text-white">
+                    <h2 className="font-serif font-bold text-lg text-oxford-DEFAULT">
                       The Collegiate Butler Concierge
                     </h2>
-                    <span className="font-serif-italic text-xs text-gold-300">
+                    <span className="font-serif-italic text-xs text-stone-500">
                       Grounded guidance for university relocation into Bengaluru
                     </span>
                   </div>
@@ -788,22 +997,22 @@ export default function StudentAppDashboard() {
                 <span className="royal-crest-tag">AT YOUR SERVICE</span>
               </div>
 
-              <div className="p-6 h-[480px] overflow-y-auto space-y-4 bg-[#070A10]">
+              <div className="p-6 h-[480px] overflow-y-auto space-y-4 bg-parchment-50">
                 {chatMessages.map((msg) => (
                   <div
                     key={msg.id}
                     className={`flex flex-col ${msg.role === AIMessageRole.USER ? 'items-end' : 'items-start'}`}
                   >
-                    <div className="flex items-center gap-2 mb-1 text-[10px] font-serif text-gold-400">
+                    <div className="flex items-center gap-2 mb-1 text-[10px] font-serif text-stone-500">
                       <span>{msg.role === AIMessageRole.USER ? 'Scholar Inquiry' : 'Collegiate Butler'}</span>
                       <span>·</span>
                       <span>{new Date(msg.timestamp).toLocaleTimeString()}</span>
                     </div>
                     <div
-                      className={`p-4 max-w-[85%] leading-relaxed whitespace-pre-wrap rounded-sm ${
+                      className={`p-4 max-w-[85%] leading-relaxed whitespace-pre-wrap rounded-sm shadow-xs ${
                         msg.role === AIMessageRole.USER
-                          ? 'border border-gold-DEFAULT/30 bg-[#152033] text-white font-sans text-xs'
-                          : 'border border-gold-DEFAULT/25 bg-[#080D15] text-steel-200 border-l-2 border-l-gold-DEFAULT font-serif text-sm'
+                          ? 'bg-oxford-DEFAULT text-white font-sans text-xs'
+                          : 'border border-gold-DEFAULT/30 bg-white text-stone-800 border-l-2 border-l-gold-DEFAULT font-serif text-sm'
                       }`}
                     >
                       {msg.content}
@@ -819,7 +1028,7 @@ export default function StudentAppDashboard() {
               </div>
 
               {/* Chat Input Bar */}
-              <div className="p-4 border-t border-gold-DEFAULT/20 bg-[#080D15] flex items-center gap-2">
+              <div className="p-4 border-t border-gold-DEFAULT/25 bg-white flex items-center gap-2">
                 <input
                   type="text"
                   value={chatInput}
@@ -828,13 +1037,13 @@ export default function StudentAppDashboard() {
                     if (e.key === 'Enter') handleSendChat();
                   }}
                   placeholder="Inquire regarding verified suites, dining, late night transit..."
-                  className="flex-1 bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs px-4 py-2.5 outline-none font-sans rounded-sm"
+                  className="flex-1 bg-parchment-50 border border-gold-DEFAULT/30 focus:border-oxford-DEFAULT text-oxford-DEFAULT text-xs px-4 py-2.5 outline-none font-sans rounded-sm"
                 />
                 <button
                   type="button"
                   onClick={() => handleSendChat()}
                   disabled={chatLoading || !chatInput.trim()}
-                  className="px-5 py-2.5 btn-gold rounded-sm transition-all disabled:opacity-40 text-xs"
+                  className="px-5 py-2.5 btn-oxford rounded-sm transition-all disabled:opacity-40 text-xs"
                 >
                   DISPATCH
                 </button>
@@ -842,15 +1051,15 @@ export default function StudentAppDashboard() {
             </div>
           )}
 
-          {/* TAB 6: ARCHIVED DOSSIERS */}
+          {/* TAB 7: ARCHIVED DOSSIERS */}
           {activeSection === 'saved' && (
             <div className="max-w-7xl mx-auto space-y-6">
               <div className="border-b border-gold-DEFAULT/25 pb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-serif font-bold text-white tracking-tight">
+                  <h2 className="text-3xl font-serif font-bold text-oxford-DEFAULT tracking-tight">
                     Archived Residence Dossiers
                   </h2>
-                  <p className="font-serif-italic text-xs text-gold-200 mt-1">
+                  <p className="font-serif-italic text-sm text-stone-600 mt-1">
                     {savedAccommodations.length} Shortlisted collegiate estates ready for private visit scheduling.
                   </p>
                 </div>
@@ -858,7 +1067,7 @@ export default function StudentAppDashboard() {
                 {comparedListings.length > 0 && (
                   <button
                     onClick={() => setIsCompareModalOpen(true)}
-                    className="btn-gold px-4 py-2 rounded-sm text-xs"
+                    className="btn-oxford px-4 py-2 rounded-sm text-xs"
                   >
                     OPEN COMPARISON SALON ({comparedListings.length})
                   </button>
@@ -880,18 +1089,18 @@ export default function StudentAppDashboard() {
             </div>
           )}
 
-          {/* TAB 7: SCHOLAR IDENTITY & ROOMMATE DNA */}
+          {/* TAB 8: SCHOLAR IDENTITY & ROOMMATE DNA */}
           {activeSection === 'profile' && (
             <div className="max-w-4xl mx-auto space-y-6 font-serif text-xs">
-              <div className="border border-gold-DEFAULT/30 bg-[#0C121E] p-6 shadow-royal-card rounded-sm">
+              <div className="royal-card p-7 rounded-sm bg-white">
                 <div className="flex items-center justify-between border-b border-gold-DEFAULT/20 pb-4 mb-6">
                   <div className="flex items-center gap-3">
                     <User className="w-5 h-5 text-gold-DEFAULT" />
                     <div>
-                      <h2 className="font-serif text-lg font-bold text-white tracking-wide">
+                      <h2 className="font-serif text-xl font-bold text-oxford-DEFAULT tracking-wide">
                         Scholar Identity & Compatibility DNA
                       </h2>
-                      <span className="font-serif-italic text-xs text-gold-300">
+                      <span className="font-serif-italic text-xs text-stone-500">
                         Authenticated credentials and private roommate matching parameters
                       </span>
                     </div>
@@ -907,21 +1116,21 @@ export default function StudentAppDashboard() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-steel-400 block mb-1 text-xs">University / College Campus</label>
+                        <label className="text-stone-600 block mb-1 text-xs">University / College Campus</label>
                         <input
                           type="text"
                           value={editCollege}
                           onChange={(e) => setEditCollege(e.target.value)}
-                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white p-2.5 outline-none font-sans text-xs rounded-sm"
+                          className="w-full bg-parchment-50 border border-gold-DEFAULT/30 focus:border-oxford-DEFAULT text-oxford-DEFAULT p-2.5 outline-none font-sans text-xs rounded-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-steel-400 block mb-1 text-xs">Degree Major / Academic Program</label>
+                        <label className="text-stone-600 block mb-1 text-xs">Degree Major / Academic Program</label>
                         <input
                           type="text"
                           value={editCourse}
                           onChange={(e) => setEditCourse(e.target.value)}
-                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white p-2.5 outline-none font-sans text-xs rounded-sm"
+                          className="w-full bg-parchment-50 border border-gold-DEFAULT/30 focus:border-oxford-DEFAULT text-oxford-DEFAULT p-2.5 outline-none font-sans text-xs rounded-sm"
                         />
                       </div>
                     </div>
@@ -931,13 +1140,13 @@ export default function StudentAppDashboard() {
                   <div className="space-y-3 pt-4 border-t border-gold-DEFAULT/20">
                     <div className="flex justify-between items-center text-xs">
                       <span className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest">02. MONTHLY TARIFF CEILING</span>
-                      <span className="text-gold-200 font-tabular font-bold text-sm">
+                      <span className="text-oxford-DEFAULT font-tabular font-bold text-sm">
                         ₹{editMinRent.toLocaleString('en-IN')} — ₹{editMaxRent.toLocaleString('en-IN')}/mo
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-6">
                       <div>
-                        <label className="text-steel-400 mb-1 block">Minimum Tariff</label>
+                        <label className="text-stone-600 mb-1 block">Minimum Tariff</label>
                         <input
                           type="range"
                           min={5000}
@@ -945,11 +1154,11 @@ export default function StudentAppDashboard() {
                           step={500}
                           value={editMinRent}
                           onChange={(e) => setEditMinRent(Number(e.target.value))}
-                          className="w-full accent-[#D4AF37]"
+                          className="w-full accent-[#0C1E36]"
                         />
                       </div>
                       <div>
-                        <label className="text-steel-400 mb-1 block">Maximum Tariff</label>
+                        <label className="text-stone-600 mb-1 block">Maximum Tariff</label>
                         <input
                           type="range"
                           min={10000}
@@ -957,7 +1166,7 @@ export default function StudentAppDashboard() {
                           step={1000}
                           value={editMaxRent}
                           onChange={(e) => setEditMaxRent(Number(e.target.value))}
-                          className="w-full accent-[#D4AF37]"
+                          className="w-full accent-[#0C1E36]"
                         />
                       </div>
                     </div>
@@ -970,11 +1179,11 @@ export default function StudentAppDashboard() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="text-steel-400 block mb-1 text-xs">Dietary Practice</label>
+                        <label className="text-stone-600 block mb-1 text-xs">Dietary Practice</label>
                         <select
                           value={editDiet}
                           onChange={(e) => setEditDiet(e.target.value as any)}
-                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 text-white p-2.5 outline-none focus:border-gold-DEFAULT font-sans text-xs rounded-sm"
+                          className="w-full bg-parchment-50 border border-gold-DEFAULT/30 text-oxford-DEFAULT p-2.5 outline-none focus:border-oxford-DEFAULT font-sans text-xs rounded-sm"
                         >
                           <option value={DietaryPreference.VEGETARIAN}>Pure Vegetarian</option>
                           <option value={DietaryPreference.NON_VEGETARIAN}>Non-Vegetarian</option>
@@ -984,11 +1193,11 @@ export default function StudentAppDashboard() {
                       </div>
 
                       <div>
-                        <label className="text-steel-400 block mb-1 text-xs">Sleep Cadence</label>
+                        <label className="text-stone-600 block mb-1 text-xs">Sleep Cadence</label>
                         <select
                           value={editSleep}
                           onChange={(e) => setEditSleep(e.target.value as any)}
-                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 text-white p-2.5 outline-none focus:border-gold-DEFAULT font-sans text-xs rounded-sm"
+                          className="w-full bg-parchment-50 border border-gold-DEFAULT/30 text-oxford-DEFAULT p-2.5 outline-none focus:border-oxford-DEFAULT font-sans text-xs rounded-sm"
                         >
                           <option value={SleepSchedule.EARLY_BIRD}>Early Bird (10 PM - 6 AM)</option>
                           <option value={SleepSchedule.NIGHT_OWL}>Night Owl (2 AM - 9 AM)</option>
@@ -997,11 +1206,11 @@ export default function StudentAppDashboard() {
                       </div>
 
                       <div>
-                        <label className="text-steel-400 block mb-1 text-xs">Cleanliness Standard</label>
+                        <label className="text-stone-600 block mb-1 text-xs">Cleanliness Standard</label>
                         <select
                           value={editCleanliness}
                           onChange={(e) => setEditCleanliness(e.target.value as any)}
-                          className="w-full bg-[#070A10] border border-gold-DEFAULT/25 text-white p-2.5 outline-none focus:border-gold-DEFAULT font-sans text-xs rounded-sm"
+                          className="w-full bg-parchment-50 border border-gold-DEFAULT/30 text-oxford-DEFAULT p-2.5 outline-none focus:border-oxford-DEFAULT font-sans text-xs rounded-sm"
                         >
                           <option value={CleanlinessStandard.STRICT}>Strict / Pristine</option>
                           <option value={CleanlinessStandard.MODERATE}>Moderate Routine</option>
@@ -1014,18 +1223,18 @@ export default function StudentAppDashboard() {
                   {/* Submit Button */}
                   <div className="pt-4 border-t border-gold-DEFAULT/20 flex items-center justify-between">
                     {profileSaveSuccess ? (
-                      <span className="text-emerald-400 flex items-center gap-1.5 font-bold font-serif">
+                      <span className="text-emerald-700 flex items-center gap-1.5 font-bold font-serif">
                         <Check className="w-4 h-4" />
                         <span>Scholar Dossier Synchronized Successfully</span>
                       </span>
                     ) : (
-                      <span className="text-steel-500 font-serif-italic">Encrypted with 256-bit cryptographic protection</span>
+                      <span className="text-stone-500 font-serif-italic">Encrypted with 256-bit cryptographic protection</span>
                     )}
 
                     <button
                       type="submit"
                       disabled={profileSaving}
-                      className="px-6 py-2.5 btn-gold rounded-sm text-xs"
+                      className="px-6 py-2.5 btn-oxford rounded-sm text-xs"
                     >
                       {profileSaving ? 'UPDATING...' : 'SAVE SCHOLAR DOSSIER'}
                     </button>
@@ -1035,47 +1244,47 @@ export default function StudentAppDashboard() {
             </div>
           )}
 
-          {/* TAB 8: SECURITY & PROTOCOL */}
+          {/* TAB 9: SECURITY & PROTOCOL */}
           {activeSection === 'settings' && (
             <div className="max-w-4xl mx-auto space-y-4 font-serif text-xs">
-              <div className="border border-gold-DEFAULT/30 bg-[#0C121E] p-6 shadow-royal-card rounded-sm">
+              <div className="royal-card p-7 rounded-sm bg-white">
                 <div className="flex items-center gap-3 border-b border-gold-DEFAULT/20 pb-4 mb-4">
                   <Shield className="w-5 h-5 text-gold-DEFAULT" />
                   <div>
-                    <h2 className="font-serif text-base font-bold text-white">
+                    <h2 className="font-serif text-lg font-bold text-oxford-DEFAULT">
                       Cryptographic Protocol & Security Specification
                     </h2>
-                    <span className="font-serif-italic text-xs text-gold-300">
+                    <span className="font-serif-italic text-xs text-stone-500">
                       Argon2id Memory-Hard Cryptographic Architecture
                     </span>
                   </div>
                 </div>
 
-                <div className="space-y-4 text-steel-200">
-                  <div className="p-4 border border-gold-DEFAULT/20 bg-[#080D15] space-y-1.5 font-serif rounded-sm">
-                    <div className="text-emerald-400 flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5" />
+                <div className="space-y-4 text-stone-700">
+                  <div className="p-4 border border-gold-DEFAULT/25 bg-parchment-50 space-y-1.5 font-serif rounded-sm">
+                    <div className="text-emerald-800 font-semibold flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Password Hashing: Argon2id Memory-Hard Algorithm with Unique Salt</span>
                     </div>
-                    <div className="text-gold-200 flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5" />
+                    <div className="text-oxford-DEFAULT flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-gold-DEFAULT" />
                       <span>Authentication: Bearer JSON Web Tokens (RFC 7519)</span>
                     </div>
-                    <div className="text-steel-400 flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5" />
+                    <div className="text-stone-600 flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-stone-400" />
                       <span>Database Channel: TLS 1.3 Encrypted Socket Transmission</span>
                     </div>
                   </div>
 
                   <div className="pt-4 border-t border-gold-DEFAULT/20 flex items-center justify-between">
                     <div>
-                      <div className="font-bold text-white text-sm font-serif">Active Session Token</div>
-                      <div className="text-steel-400 font-serif-italic text-xs">Revoking your session clears stored scholar credentials on this browser.</div>
+                      <div className="font-bold text-oxford-DEFAULT text-sm font-serif">Active Session Token</div>
+                      <div className="text-stone-500 font-serif-italic text-xs">Revoking your session clears stored scholar credentials on this browser.</div>
                     </div>
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="px-4 py-2 border border-rose-500/40 bg-rose-950/40 hover:bg-rose-900/40 text-rose-300 font-display text-xs transition-colors rounded-sm"
+                      className="px-4 py-2 border border-rose-400 bg-rose-50 hover:bg-rose-100 text-rose-700 font-display text-xs transition-colors rounded-sm font-bold"
                     >
                       TERMINATE SESSION
                     </button>
@@ -1102,9 +1311,9 @@ export default function StudentAppDashboard() {
 
       {/* Command Launcher Modal (⌘K) */}
       {searchCommandOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 flex items-start justify-center pt-24 px-4 font-sans text-xs">
-          <div className="bg-[#0C121E] border border-gold-DEFAULT/40 max-w-lg w-full shadow-royal-card overflow-hidden rounded-sm">
-            <div className="p-4 border-b border-gold-DEFAULT/20 flex items-center gap-3">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-24 px-4 font-sans text-xs">
+          <div className="bg-white border border-gold-DEFAULT/40 max-w-lg w-full shadow-2xl overflow-hidden rounded-sm">
+            <div className="p-4 border-b border-gold-DEFAULT/20 flex items-center gap-3 bg-parchment-50">
               <Search className="w-4 h-4 text-gold-DEFAULT" />
               <input
                 type="text"
@@ -1113,12 +1322,12 @@ export default function StudentAppDashboard() {
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setSearchCommandOpen(false);
                 }}
-                className="w-full bg-transparent text-white outline-none font-serif text-sm"
+                className="w-full bg-transparent text-oxford-DEFAULT outline-none font-serif text-sm"
               />
               <button
                 type="button"
                 onClick={() => setSearchCommandOpen(false)}
-                className="text-steel-400 hover:text-white font-display text-xs"
+                className="text-stone-400 hover:text-black font-display text-xs"
               >
                 ESC
               </button>
@@ -1126,6 +1335,7 @@ export default function StudentAppDashboard() {
             <div className="p-3 space-y-1 font-serif text-sm">
               {[
                 { label: 'Explore Sovereign Residences', section: 'accommodations' },
+                { label: 'Interactive Living Expenditure Calculator', section: 'calculator' },
                 { label: 'Imperial Campus Transit Matrix', section: 'transit' },
                 { label: 'View Collegiate Provisions & Dining', section: 'services' },
                 { label: 'Inquire with Scholar Concierge', section: 'ai-buddy' },
@@ -1139,7 +1349,7 @@ export default function StudentAppDashboard() {
                     setActiveSection(cmd.section as any);
                     setSearchCommandOpen(false);
                   }}
-                  className="w-full text-left p-2.5 hover:bg-[#121A2A] hover:text-gold-200 text-steel-300 flex items-center justify-between transition-colors rounded-sm"
+                  className="w-full text-left p-2.5 hover:bg-parchment-100 hover:text-oxford-DEFAULT text-stone-700 flex items-center justify-between transition-colors rounded-sm"
                 >
                   <span>{cmd.label}</span>
                   <span className="text-[10px] font-display text-gold-DEFAULT">&rarr;</span>

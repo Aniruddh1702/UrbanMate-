@@ -8,10 +8,7 @@ import {
   Phone,
   Clock,
   MapPin,
-  ShieldCheck,
-  Star,
   Sparkles,
-  Award,
 } from 'lucide-react';
 
 const SAMPLE_SERVICES: ServiceListingDTO[] = [
@@ -135,19 +132,19 @@ export default function LocalServicesSection() {
   });
 
   return (
-    <section id="services" className="py-8 bg-[#060910] text-[#F8F6F2] font-sans border-t border-gold-DEFAULT/20">
+    <section id="services" className="py-8 bg-[#FAF8F5] text-oxford-DEFAULT font-sans border-t border-gold-DEFAULT/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 border-b border-gold-DEFAULT/25 pb-5">
           <div>
-            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT mb-1 uppercase tracking-widest">
+            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT font-bold mb-1 uppercase tracking-widest">
               <Sparkles className="w-4 h-4" />
               <span>COLLEGIATE PROVISIONS // VERIFIED INFRASTRUCTURE</span>
             </div>
-            <h2 className="text-2xl font-serif font-bold tracking-tight text-white">
+            <h2 className="text-3xl font-serif font-bold tracking-tight text-oxford-DEFAULT">
               Bespoke Daily Student Services
             </h2>
-            <p className="font-serif-italic text-xs text-gold-200/90 mt-1">
+            <p className="font-serif-italic text-sm text-stone-600 mt-1">
               Curated home-style dining, valet laundry pickups, pure mineral water, and round-the-clock medical care.
             </p>
           </div>
@@ -162,8 +159,8 @@ export default function LocalServicesSection() {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-3 py-1.5 border transition-all shrink-0 rounded-sm text-[10px] ${
                     isSelected
-                      ? 'btn-gold shadow-sm font-bold'
-                      : 'bg-[#0C121E] border-gold-DEFAULT/25 text-steel-400 hover:text-gold-200 hover:border-gold-DEFAULT/50'
+                      ? 'btn-oxford shadow-xs font-bold'
+                      : 'bg-white border-gold-DEFAULT/30 text-stone-600 hover:text-oxford-DEFAULT hover:border-gold-DEFAULT'
                   }`}
                 >
                   {cat.label}
@@ -178,32 +175,32 @@ export default function LocalServicesSection() {
           {filteredServices.map((service) => (
             <div
               key={service.id}
-              className="border border-gold-DEFAULT/25 bg-[#0C121E] p-5 rounded-sm shadow-royal-card flex flex-col justify-between space-y-4 hover:border-gold-DEFAULT/50 transition-all"
+              className="royal-card bg-white p-5 rounded-sm flex flex-col justify-between space-y-4"
             >
               <div>
                 <div className="flex items-center justify-between mb-2 text-[10px] font-display">
-                  <span className="flex items-center gap-1 text-gold-DEFAULT">
+                  <span className="flex items-center gap-1 text-gold-DEFAULT font-bold">
                     <Crown className="w-3.5 h-3.5" />
                     <span>SOVEREIGN VETTED</span>
                   </span>
-                  <span className="text-white font-tabular font-bold">
+                  <span className="text-oxford-DEFAULT font-tabular font-bold text-sm">
                     STARTS ₹{service.startingPrice}
                   </span>
                 </div>
 
-                <h3 className="font-serif font-bold text-base text-white leading-snug">
+                <h3 className="font-serif font-bold text-base text-oxford-DEFAULT leading-snug">
                   {service.name}
                 </h3>
-                <p className="font-serif-italic text-xs text-steel-400 mt-1 line-clamp-2 leading-relaxed">
+                <p className="font-serif-italic text-xs text-stone-600 mt-1 line-clamp-2 leading-relaxed">
                   {service.description}
                 </p>
 
-                <div className="mt-4 p-2.5 border border-gold-DEFAULT/20 bg-[#080D15] text-xs font-serif text-gold-200 space-y-1 rounded-sm">
+                <div className="mt-4 p-2.5 border border-gold-DEFAULT/25 bg-parchment-50 text-xs font-serif text-stone-700 space-y-1 rounded-sm">
                   <div className="flex items-center gap-1.5 truncate">
                     <MapPin className="w-3.5 h-3.5 text-gold-DEFAULT shrink-0" />
                     <span className="truncate">{service.address}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-steel-400">
+                  <div className="flex items-center gap-1.5 text-stone-500">
                     <Clock className="w-3.5 h-3.5 text-gold-DEFAULT shrink-0" />
                     <span>Doorstep Dispatch: {service.deliveryAvailable ? 'Available to Campus Room' : 'Portal Counter Pickup'}</span>
                   </div>
@@ -214,7 +211,7 @@ export default function LocalServicesSection() {
               <div className="pt-3 border-t border-gold-DEFAULT/20 flex items-center gap-2 font-serif text-xs">
                 <a
                   href={`tel:${service.contactNumber}`}
-                  className="flex-1 py-2 px-3 border border-gold-DEFAULT/30 hover:border-gold-DEFAULT text-gold-200 hover:text-white text-center transition-colors flex items-center justify-center gap-1.5 rounded-sm"
+                  className="flex-1 py-2 px-3 border border-gold-DEFAULT/40 hover:border-oxford-DEFAULT text-oxford-DEFAULT text-center transition-colors flex items-center justify-center gap-1.5 rounded-sm bg-white font-semibold"
                 >
                   <Phone className="w-3.5 h-3.5 text-gold-DEFAULT" />
                   <span>Call Provider</span>
@@ -223,7 +220,7 @@ export default function LocalServicesSection() {
                   href={`https://wa.me/${service.contactNumber.replace(/[^0-9]/g, '')}?text=Salutations,%20I%20am%20inquiring%20about%20${encodeURIComponent(service.name)}%20via%20UrbanMate.`}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2 btn-gold rounded-sm flex items-center gap-1 text-xs"
+                  className="px-4 py-2 btn-oxford rounded-sm flex items-center gap-1 text-xs"
                 >
                   <span>WHATSAPP</span>
                 </a>

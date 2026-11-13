@@ -10,7 +10,7 @@ import {
 import { api } from '../../lib/api';
 import AccommodationCard from './AccommodationCard';
 import ComparisonModal from './ComparisonModal';
-import { Crown, Search, Scale, RefreshCw, AlertCircle, Building2, MapPin, X, Check, Award } from 'lucide-react';
+import { Crown, Search, Scale, RefreshCw, AlertCircle, Building2, MapPin, X, Check, Award, SlidersHorizontal } from 'lucide-react';
 
 const SAMPLE_LISTINGS: AccommodationListingDTO[] = [
   {
@@ -234,32 +234,32 @@ export default function AccommodationExplorer() {
   });
 
   return (
-    <section id="accommodations" className="py-6 bg-[#060910] text-[#F8F6F2] font-sans">
+    <section id="accommodations" className="py-6 bg-[#FAF8F5] text-oxford-DEFAULT font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Regal Header Banner */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 border-b border-gold-DEFAULT/25 pb-5">
           <div>
-            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT mb-1 uppercase tracking-widest">
+            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT mb-1 uppercase tracking-widest font-bold">
               <Crown className="w-4 h-4" />
               <span>THE GRAND RESIDENCE LEDGER // ZERO BROKERAGE</span>
             </div>
-            <h2 className="text-2xl font-serif font-bold tracking-tight text-white">
+            <h2 className="text-3xl font-serif font-bold tracking-tight text-oxford-DEFAULT">
               Sovereign Student Estates & PGs
             </h2>
-            <p className="font-serif-italic text-xs text-gold-200/90 mt-1">
+            <p className="font-serif-italic text-sm text-stone-600 mt-1">
               Hand-inspected collegiate residences with verified Single, Double, and Triple tariff schedules.
             </p>
           </div>
 
           <div className="flex items-center gap-3 font-display text-xs">
             <span className="royal-crest-tag">
-              CURATED ESTATES: <strong className="text-gold-DEFAULT">{filteredListings.length}</strong>
+              CURATED ESTATES: <strong className="text-oxford-DEFAULT">{filteredListings.length}</strong>
             </span>
             <button
               type="button"
               onClick={fetchBackendListings}
               disabled={loading}
-              className="p-2 border border-gold-DEFAULT/30 bg-[#0D131F] hover:border-gold-DEFAULT text-gold-200 hover:text-white transition-colors rounded-sm"
+              className="p-2 border border-gold-DEFAULT/30 bg-white hover:border-gold-DEFAULT text-oxford-DEFAULT transition-colors rounded-sm shadow-xs"
               title="Refresh ledger archive"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -268,22 +268,22 @@ export default function AccommodationExplorer() {
         </div>
 
         {/* Refined Gilded Filter Ribbon */}
-        <div className="border border-gold-DEFAULT/30 bg-[#0D131F] p-5 mb-8 shadow-royal-card rounded-sm">
+        <div className="royal-card p-5 mb-8 rounded-sm bg-white">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center font-display text-xs">
             {/* Search Input */}
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-gold-DEFAULT/60" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-gold-DEFAULT" />
               <input
                 type="text"
                 placeholder="SEARCH ESTATE, LOCALITY, OR PORTAL..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#070A10] border border-gold-DEFAULT/25 focus:border-gold-DEFAULT text-white text-xs pl-9 pr-3 py-2 rounded-sm outline-none font-sans"
+                className="w-full bg-parchment-50 border border-gold-DEFAULT/30 focus:border-gold-DEFAULT text-oxford-DEFAULT text-xs pl-9 pr-3 py-2 rounded-sm outline-none font-sans"
               />
             </div>
 
             {/* Gender Toggle */}
-            <div className="flex items-center border border-gold-DEFAULT/25 bg-[#070A10] p-1 rounded-sm">
+            <div className="flex items-center border border-gold-DEFAULT/25 bg-parchment-100 p-1 rounded-sm">
               {[
                 { id: 'all', label: 'ALL RESIDENCES' },
                 { id: TargetGender.BOYS, label: 'GENTLEMEN' },
@@ -294,10 +294,10 @@ export default function AccommodationExplorer() {
                   key={tab.id}
                   type="button"
                   onClick={() => setSelectedGender(tab.id)}
-                  className={`flex-1 py-1 text-[10px] transition-all rounded-sm ${
+                  className={`flex-1 py-1.5 text-[10px] transition-all rounded-sm ${
                     selectedGender === tab.id
-                      ? 'btn-gold shadow-sm font-bold'
-                      : 'text-steel-400 hover:text-gold-200'
+                      ? 'btn-oxford shadow-xs font-bold'
+                      : 'text-stone-600 hover:text-oxford-DEFAULT'
                   }`}
                 >
                   {tab.label}
@@ -307,9 +307,9 @@ export default function AccommodationExplorer() {
 
             {/* Rent Range Slider */}
             <div className="flex flex-col justify-center px-2">
-              <div className="flex justify-between items-center text-[11px] font-serif text-gold-200 mb-1">
+              <div className="flex justify-between items-center text-xs font-serif text-stone-700 mb-1">
                 <span>Maximum Tariff:</span>
-                <span className="text-gold-DEFAULT font-bold font-tabular">₹{maxRent.toLocaleString('en-IN')}/mo</span>
+                <span className="text-oxford-DEFAULT font-bold font-tabular">₹{maxRent.toLocaleString('en-IN')}/mo</span>
               </div>
               <input
                 type="range"
@@ -318,7 +318,7 @@ export default function AccommodationExplorer() {
                 step={1000}
                 value={maxRent}
                 onChange={(e) => setMaxRent(Number(e.target.value))}
-                className="w-full accent-[#D4AF37] cursor-pointer h-1.5 bg-[#070A10]"
+                className="w-full accent-[#0C1E36] cursor-pointer h-1.5 bg-parchment-200"
               />
             </div>
 
@@ -329,8 +329,8 @@ export default function AccommodationExplorer() {
                 onClick={() => setFilterMeals((p) => !p)}
                 className={`px-3 py-1.5 border transition-all rounded-sm ${
                   filterMeals
-                    ? 'btn-gold font-bold'
-                    : 'border-gold-DEFAULT/25 bg-[#070A10] text-steel-400 hover:text-gold-200'
+                    ? 'btn-oxford font-bold'
+                    : 'border-gold-DEFAULT/30 bg-parchment-50 text-stone-700 hover:text-oxford-DEFAULT'
                 }`}
               >
                 GOURMET MEALS
@@ -340,8 +340,8 @@ export default function AccommodationExplorer() {
                 onClick={() => setFilterAC((p) => !p)}
                 className={`px-3 py-1.5 border transition-all rounded-sm ${
                   filterAC
-                    ? 'btn-gold font-bold'
-                    : 'border-gold-DEFAULT/25 bg-[#070A10] text-steel-400 hover:text-gold-200'
+                    ? 'btn-oxford font-bold'
+                    : 'border-gold-DEFAULT/30 bg-parchment-50 text-stone-700 hover:text-oxford-DEFAULT'
                 }`}
               >
                 CLIMATE AC
@@ -351,8 +351,8 @@ export default function AccommodationExplorer() {
                 onClick={() => setFilterPowerBackup((p) => !p)}
                 className={`px-3 py-1.5 border transition-all rounded-sm ${
                   filterPowerBackup
-                    ? 'btn-gold font-bold'
-                    : 'border-gold-DEFAULT/25 bg-[#070A10] text-steel-400 hover:text-gold-200'
+                    ? 'btn-oxford font-bold'
+                    : 'border-gold-DEFAULT/30 bg-parchment-50 text-stone-700 hover:text-oxford-DEFAULT'
                 }`}
               >
                 24/7 POWER
@@ -377,10 +377,10 @@ export default function AccommodationExplorer() {
             ))}
           </div>
         ) : (
-          <div className="border border-gold-DEFAULT/30 bg-[#0D131F] p-12 text-center max-w-md mx-auto rounded-sm shadow-royal-card font-serif text-sm">
+          <div className="royal-card p-12 text-center max-w-md mx-auto rounded-sm font-serif text-sm bg-white">
             <Crown className="w-10 h-10 text-gold-DEFAULT mx-auto mb-3" />
-            <div className="text-white font-bold text-base mb-1 font-display">NO ESTATES LOCATED</div>
-            <p className="text-steel-400 mb-4 text-xs font-serif-italic">
+            <div className="text-oxford-DEFAULT font-bold text-base mb-1 font-display">NO ESTATES LOCATED</div>
+            <p className="text-stone-500 mb-4 text-xs font-serif-italic">
               No collegiate properties matched your current tariff parameters. Kindly relax the ceiling budget.
             </p>
             <button
@@ -393,7 +393,7 @@ export default function AccommodationExplorer() {
                 setFilterAC(false);
                 setFilterPowerBackup(false);
               }}
-              className="px-4 py-2 btn-gold text-xs"
+              className="px-4 py-2 btn-oxford text-xs"
             >
               RESET PARAMETERS
             </button>
@@ -402,7 +402,7 @@ export default function AccommodationExplorer() {
 
         {/* Side-by-Side Comparison Dock */}
         {comparedListings.length > 0 && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#0D131F] text-white px-6 py-3.5 border border-gold-DEFAULT/40 shadow-royal-glow flex items-center gap-6 font-display text-xs rounded-sm">
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-oxford-DEFAULT text-white px-6 py-3.5 border border-gold-DEFAULT/40 shadow-2xl flex items-center gap-6 font-display text-xs rounded-sm">
             <div className="flex items-center gap-2">
               <Scale className="w-4 h-4 text-gold-DEFAULT" />
               <span>
@@ -414,7 +414,7 @@ export default function AccommodationExplorer() {
               <button
                 type="button"
                 onClick={() => setComparedListings([])}
-                className="text-steel-400 hover:text-white px-2 py-1 font-serif"
+                className="text-stone-300 hover:text-white px-2 py-1 font-serif"
               >
                 Clear
               </button>
@@ -444,28 +444,28 @@ export default function AccommodationExplorer() {
 
         {/* Comprehensive Estate Inspection Modal */}
         {selectedListingDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 font-sans text-xs">
-            <div className="bg-[#0D131F] border border-gold-DEFAULT/40 max-w-2xl w-full shadow-royal-card overflow-hidden max-h-[90vh] flex flex-col rounded-sm">
-              <div className="relative h-56 w-full bg-[#070A10] shrink-0 border-b border-gold-DEFAULT/30">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans text-xs">
+            <div className="bg-white border border-gold-DEFAULT/40 max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col rounded-sm">
+              <div className="relative h-56 w-full bg-stone-100 shrink-0 border-b border-gold-DEFAULT/30">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={selectedListingDetail.images?.[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5'}
                   alt={selectedListingDetail.title}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D131F] via-transparent to-black/60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
                 <button
                   type="button"
                   onClick={() => setSelectedListingDetail(null)}
-                  className="absolute top-4 right-4 p-2 bg-[#060910]/80 border border-gold-DEFAULT/40 text-gold-200 hover:text-white rounded-full"
+                  className="absolute top-4 right-4 p-2 bg-white/80 border border-gold-DEFAULT/40 text-oxford-DEFAULT hover:bg-white rounded-full transition-all"
                 >
                   <X className="w-4 h-4" />
                 </button>
                 <div className="absolute bottom-4 left-5 right-5 text-white">
-                  <span className="royal-crest-tag mb-1.5 inline-block text-[9px]">
+                  <span className="royal-crest-tag mb-1.5 inline-block text-[9px] bg-white text-oxford-DEFAULT font-bold">
                     {selectedListingDetail.targetGender} // ZERO BROKERAGE
                   </span>
-                  <h3 className="font-serif text-xl font-bold text-white">
+                  <h3 className="font-serif text-2xl font-bold text-white">
                     {selectedListingDetail.title}
                   </h3>
                   <p className="font-serif-italic text-xs text-gold-200 mt-0.5">
@@ -475,49 +475,49 @@ export default function AccommodationExplorer() {
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 overflow-y-auto space-y-5 text-steel-200 text-xs">
+              <div className="p-6 overflow-y-auto space-y-5 text-stone-700 text-xs">
                 <div>
-                  <div className="font-display text-[10px] text-gold-400 uppercase tracking-widest mb-1.5">
+                  <div className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest mb-1.5">
                     ESTATE SPECIFICATION & HERITAGE
                   </div>
-                  <p className="font-serif text-sm text-steel-300 leading-relaxed">
+                  <p className="font-serif text-sm text-stone-700 leading-relaxed">
                     {selectedListingDetail.description}
                   </p>
                 </div>
 
                 {/* Tariff Matrix */}
-                <div className="border border-gold-DEFAULT/25 bg-[#080D15] p-4 rounded-sm">
-                  <div className="flex items-center justify-between font-display text-[10px] text-gold-400 mb-2 border-b border-gold-DEFAULT/20 pb-1.5">
+                <div className="border border-gold-DEFAULT/25 bg-parchment-50 p-4 rounded-sm">
+                  <div className="flex items-center justify-between font-display text-[10px] text-stone-500 mb-2 border-b border-gold-DEFAULT/20 pb-1.5">
                     <span>AUTHENTICATED MONTHLY TARIFF</span>
                     <span>NOTICE PERIOD: {selectedListingDetail.pricing?.noticePeriodDays || 30} DAYS</span>
                   </div>
                   <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="p-3 border border-gold-DEFAULT/20 bg-[#0C121E]">
-                      <span className="text-[10px] font-display text-steel-400 block">SINGLE SUITE</span>
-                      <span className="text-white font-bold font-tabular text-sm">
+                    <div className="p-3 border border-gold-DEFAULT/25 bg-white rounded-sm shadow-xs">
+                      <span className="text-[10px] font-display text-stone-500 block">SINGLE SUITE</span>
+                      <span className="text-oxford-DEFAULT font-bold font-tabular text-sm">
                         {selectedListingDetail.pricing?.singleOccupancyPrice
                           ? `₹${selectedListingDetail.pricing.singleOccupancyPrice.toLocaleString('en-IN')}`
                           : 'N/A'}
                       </span>
                     </div>
-                    <div className="p-3 border border-gold-DEFAULT bg-[#121A2A] shadow-sm">
+                    <div className="p-3 border-2 border-gold-DEFAULT bg-white rounded-sm shadow-xs">
                       <span className="text-[10px] font-display text-gold-DEFAULT block font-bold">PREMIER DOUBLE</span>
-                      <span className="text-gold-DEFAULT font-bold font-tabular text-sm">
+                      <span className="text-oxford-DEFAULT font-bold font-tabular text-sm">
                         {selectedListingDetail.pricing?.doubleOccupancyPrice
                           ? `₹${selectedListingDetail.pricing.doubleOccupancyPrice.toLocaleString('en-IN')}`
                           : 'N/A'}
                       </span>
                     </div>
-                    <div className="p-3 border border-gold-DEFAULT/20 bg-[#0C121E]">
-                      <span className="text-[10px] font-display text-steel-400 block">CLASSIC TRIPLE</span>
-                      <span className="text-white font-bold font-tabular text-sm">
+                    <div className="p-3 border border-gold-DEFAULT/25 bg-white rounded-sm shadow-xs">
+                      <span className="text-[10px] font-display text-stone-500 block">CLASSIC TRIPLE</span>
+                      <span className="text-oxford-DEFAULT font-bold font-tabular text-sm">
                         {selectedListingDetail.pricing?.tripleOccupancyPrice
                           ? `₹${selectedListingDetail.pricing.tripleOccupancyPrice.toLocaleString('en-IN')}`
                           : 'N/A'}
                       </span>
                     </div>
                   </div>
-                  <div className="mt-3 text-[11px] font-serif text-gold-200/80 flex justify-between">
+                  <div className="mt-3 text-[11px] font-serif text-stone-600 flex justify-between">
                     <span>Refundable Deposit: ₹{selectedListingDetail.pricing?.securityDeposit?.toLocaleString('en-IN') || '10,000'}</span>
                     <span>Electricity Utility: {selectedListingDetail.pricing?.electricityChargesExtra ? 'As per sub-meter' : 'Included in Tariff'}</span>
                   </div>
@@ -525,14 +525,14 @@ export default function AccommodationExplorer() {
 
                 {/* Amenities */}
                 <div>
-                  <div className="font-display text-[10px] text-gold-400 uppercase tracking-widest mb-2">
+                  <div className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest mb-2">
                     SOVEREIGN INCLUSIONS CHECK
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-serif text-xs">
                     {selectedListingDetail.amenities?.map((am, i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-2 p-2 border border-gold-DEFAULT/20 bg-[#080D15] text-gold-100 rounded-sm"
+                        className="flex items-center gap-2 p-2 border border-gold-DEFAULT/25 bg-white text-stone-800 rounded-sm shadow-xs"
                       >
                         <Crown className="w-3 h-3 text-gold-DEFAULT shrink-0" />
                         <span className="truncate">{am.replace(/_/g, ' ')}</span>
@@ -543,14 +543,14 @@ export default function AccommodationExplorer() {
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="p-4 border-t border-gold-DEFAULT/25 bg-[#080D15] flex items-center justify-between gap-3 font-display text-xs">
+              <div className="p-4 border-t border-gold-DEFAULT/25 bg-parchment-100 flex items-center justify-between gap-3 font-display text-xs">
                 <button
                   type="button"
                   onClick={() => handleToggleSave(selectedListingDetail.id)}
                   className={`px-4 py-2 border rounded-sm transition ${
                     savedIds.has(selectedListingDetail.id)
-                      ? 'bg-rose-950 border-rose-400 text-rose-300 font-bold'
-                      : 'border-gold-DEFAULT/30 text-steel-300 hover:text-white'
+                      ? 'bg-rose-50 border-rose-400 text-rose-700 font-bold'
+                      : 'border-gold-DEFAULT/40 text-stone-700 hover:text-black bg-white'
                   }`}
                 >
                   {savedIds.has(selectedListingDetail.id) ? '♥ IN SHORTLIST' : '♡ SHORTLIST'}
@@ -561,7 +561,7 @@ export default function AccommodationExplorer() {
                     href={`https://wa.me/?text=Salutations,%20I%20am%20inquiring%20regarding%20scheduling%20a%20private%20inspection%20for%20${encodeURIComponent(selectedListingDetail.title)}%20via%20UrbanMate.`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-4 py-2 border border-gold-DEFAULT/30 text-gold-200 hover:text-white rounded-sm"
+                    className="px-4 py-2 border border-gold-DEFAULT/40 text-oxford-DEFAULT hover:border-oxford-DEFAULT bg-white rounded-sm font-semibold"
                   >
                     WHATSAPP WARDEN
                   </a>
@@ -571,7 +571,7 @@ export default function AccommodationExplorer() {
                       alert(`Private collegiate inspection appointment locked for ${selectedListingDetail.title}.`);
                       setSelectedListingDetail(null);
                     }}
-                    className="px-5 py-2 btn-gold rounded-sm"
+                    className="px-5 py-2 btn-oxford rounded-sm"
                   >
                     SCHEDULE FREE INSPECTION
                   </button>
