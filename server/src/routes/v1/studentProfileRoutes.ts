@@ -27,3 +27,4 @@ router.patch(
 );
 
 export const studentProfileRoutes = router;
+

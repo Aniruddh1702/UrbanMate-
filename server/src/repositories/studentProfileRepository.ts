@@ -84,3 +84,4 @@ export class StudentProfileRepository {
 }
 
 export const studentProfileRepository = new StudentProfileRepository();
+

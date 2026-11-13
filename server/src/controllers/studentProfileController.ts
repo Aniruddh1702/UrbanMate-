@@ -88,3 +88,4 @@ export class StudentProfileController {
 }
 
 export const studentProfileController = new StudentProfileController();
+
