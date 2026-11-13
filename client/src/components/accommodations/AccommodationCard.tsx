@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   Phone,
 } from 'lucide-react';
-import SpatialCard from '../3d/SpatialCard';
 
 interface AccommodationCardProps {
   listing: AccommodationListingDTO;
@@ -61,13 +60,14 @@ export default function AccommodationCard({
   const hasBackup = listing.amenities?.includes(Amenity.POWER_BACKUP);
 
   return (
-    <SpatialCard className="flex flex-col h-full bg-white border border-[#E8E4DC] rounded-3xl overflow-hidden hover:border-[#0D4744] transition-all duration-300 shadow-sm hover:shadow-xl group">
+    <div className="flex flex-col h-full bg-white border border-[#E8E4DC] rounded-2xl overflow-hidden hover:border-[#0D4744] hover:shadow-md transition-all duration-200 group">
       {/* Visual Header / Image Container */}
-      <div className="relative h-52 w-full bg-stone-200 overflow-hidden">
+      <div className="relative h-52 w-full bg-stone-100 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={heroImage}
           alt={listing.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -203,6 +203,6 @@ export default function AccommodationCard({
           </a>
         </div>
       </div>
-    </SpatialCard>
+    </div>
   );
 }

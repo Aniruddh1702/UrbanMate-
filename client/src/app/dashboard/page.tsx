@@ -45,6 +45,7 @@ import {
   UserDTO,
   StudentProfileDTO,
   SavedItemDTO,
+  SavedItemType,
   AccommodationListingDTO,
   DietaryPreference,
   SleepSchedule,
@@ -60,6 +61,8 @@ import AccommodationExplorer from '../../components/accommodations/Accommodation
 import LocalServicesSection from '../../components/services/LocalServicesSection';
 import CampusTransitWidget from '../../components/transport/CampusTransitWidget';
 import ComparisonModal from '../../components/accommodations/ComparisonModal';
+import AccommodationCard from '../../components/accommodations/AccommodationCard';
+import CampusSpatialDeck from '../../components/campus/CampusSpatialDeck';
 import type { CampusPOI } from '../../components/3d/MiniatureCityCanvas';
 import type { AICompanionState } from '../../components/3d/AIBuddyAvatar3D';
 
@@ -351,6 +354,48 @@ export default function StudentAppDashboard() {
     } finally {
       setProfileSaving(false);
     }
+  };
+
+  // Toggle Save / Bookmark
+  const handleToggleSave = (listingId: string) => {
+    setSavedItems((prev) => {
+      const exists = prev.some((s) => s.itemId === listingId);
+      if (exists) {
+        api.saved.remove('accommodation', listingId).catch(() => {});
+        return prev.filter((s) => s.itemId !== listingId);
+      } else {
+        api.saved.save('accommodation', listingId).catch(() => {});
+        return [
+          ...prev,
+          {
+            id: `saved-${Date.now()}`,
+            userId: currentUser?.id || 'guest',
+            itemType: SavedItemType.ACCOMMODATION,
+            itemId: listingId,
+            createdAt: new Date().toISOString(),
+          },
+        ];
+      }
+    });
+  };
+
+  // Toggle Comparison
+  const handleToggleCompare = (listing: AccommodationListingDTO) => {
+    setComparedListings((prev) => {
+      const exists = prev.some((l) => l.id === listing.id);
+      if (exists) {
+        return prev.filter((l) => l.id !== listing.id);
+      }
+      if (prev.length >= 3) {
+        alert('You can compare a maximum of 3 accommodations at once.');
+        return prev;
+      }
+      const updated = [...prev, listing];
+      if (updated.length >= 2) {
+        setIsCompareModalOpen(true);
+      }
+      return updated;
+    });
   };
 
   // AI Chat Send
@@ -681,34 +726,37 @@ export default function StudentAppDashboard() {
           {/* SECTION 1: DASHBOARD COMMAND CENTER */}
           {activeSection === 'dashboard' && (
             <div className="space-y-8 max-w-7xl mx-auto">
-              {/* Personalized Welcome Banner */}
-              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0D4744] to-[#135E5B] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md relative overflow-hidden">
+              {/* Personalized Editorial Welcome Banner */}
+              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0D4744] via-[#0D4744] to-[#135E5B] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm relative overflow-hidden">
                 <div className="relative z-10 max-w-xl">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-bold mb-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-bold mb-3 backdrop-blur-xs">
                     <Sparkles className="w-3.5 h-3.5 text-[#E06D3B]" />
-                    <span>Welcome to your College Relocation Deck</span>
+                    <span>Student Relocation Command Deck</span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
-                    Hello, {currentUser?.fullName || 'Student'}!
+                    Welcome back, {currentUser?.fullName || 'Student'}
                   </h2>
                   <p className="text-xs sm:text-sm text-[#A3D9D5] leading-relaxed">
-                    You are exploring accommodations near <strong className="text-white">{editCollege}</strong>. You have completed {readinessChecklist.filter((c) => c.done).length} of 5 relocation milestones.
+                    Exploring verified student accommodations near <strong className="text-white">{editCollege}</strong>. You have completed {readinessChecklist.filter((c) => c.done).length} of 5 relocation milestones before your semester starts.
                   </p>
                 </div>
 
                 <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3">
                   <button
                     onClick={() => setActiveSection('accommodations')}
-                    className="px-5 py-2.5 rounded-xl bg-white text-[#0D4744] font-extrabold text-xs shadow-sm hover:bg-stone-50 transition active:scale-95"
+                    className="px-5 py-2.5 rounded-xl bg-white text-[#0D4744] font-extrabold text-xs shadow-xs hover:bg-stone-50 transition active:scale-95"
                   >
-                    Explore Verified PGs
+                    Browse Verified PGs
                   </button>
                   <button
-                    onClick={() => setActiveSection('ai-buddy')}
-                    className="px-5 py-2.5 rounded-xl bg-[#E06D3B] text-white font-extrabold text-xs shadow-sm hover:bg-[#c95d2f] transition active:scale-95 flex items-center gap-1.5"
+                    onClick={() => {
+                      setActiveSection('ai-buddy');
+                      handleSendChat('What are the safest and most convenient student areas near my campus?');
+                    }}
+                    className="px-5 py-2.5 rounded-xl bg-[#E06D3B] text-white font-extrabold text-xs shadow-xs hover:bg-[#c95d2f] transition active:scale-95 flex items-center gap-1.5"
                   >
                     <Bot className="w-4 h-4" />
-                    <span>Chat with Buddy</span>
+                    <span>Ask AI Relocation Buddy</span>
                   </button>
                 </div>
               </div>
@@ -721,7 +769,7 @@ export default function StudentAppDashboard() {
                       Relocation Readiness Checklist
                     </h3>
                     <span className="text-xs text-stone-500">
-                      Clear these 5 steps before your semester orientation.
+                      Essential verification steps before arriving on campus.
                     </span>
                   </div>
                   <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#0D4744]/10 text-[#0D4744]">
@@ -754,46 +802,55 @@ export default function StudentAppDashboard() {
                 </div>
               </div>
 
-              {/* 3D Interactive Miniature Campus Simulator */}
-              <div className="p-6 rounded-3xl bg-white border border-[#E8E4DC] shadow-xs">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-[#1A1A1A] flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-[#0D4744]" />
-                      <span>3D Spatial Campus Map (Click & Orbit)</span>
-                    </h3>
-                    <span className="text-xs text-stone-500">
-                      Real-time spatial visualization of campus gates, hostels, tiffin kitchens, and metro stops.
-                    </span>
-                  </div>
+              {/* Architectural Campus Spatial Radar Deck */}
+              <CampusSpatialDeck
+                collegeName={editCollege}
+                onExploreAccommodations={() => setActiveSection('accommodations')}
+                onAskAIBuddy={(prompt) => {
+                  setActiveSection('ai-buddy');
+                  handleSendChat(prompt);
+                }}
+              />
 
+              {/* Verified Accommodations Spotlight */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-base font-extrabold text-[#1A1A1A]">
+                      Verified Accommodations Near Campus
+                    </h3>
+                    <p className="text-xs text-stone-500">
+                      Independently inspected by UrbanMate verifiers. High-speed Wi-Fi, chef-cooked meals, and student-only communities.
+                    </p>
+                  </div>
                   <button
                     onClick={() => setActiveSection('accommodations')}
-                    className="text-xs font-bold text-[#0D4744] hover:text-[#E06D3B] flex items-center gap-1"
+                    className="text-xs font-extrabold text-[#0D4744] hover:text-[#E06D3B] flex items-center gap-1 transition-colors"
                   >
-                    <span>View List Format</span>
+                    <span>View all listings</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <div className="w-full h-[480px] rounded-2xl overflow-hidden border border-[#E8E4DC]">
-                  <MiniatureCityCanvas
-                    selectedBuildingId={selectedBuildingId}
-                    onSelectBuilding={(poi) => {
-                      setSelectedBuildingId(poi.id);
-                      setSelectedPOI(poi);
-                    }}
-                    hideOverlayCard={false}
-                    className="w-full h-full"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {SAMPLE_SAVED_ACCOMMODATIONS.slice(0, 2).map((acc) => (
+                    <AccommodationCard
+                      key={acc.id}
+                      listing={acc}
+                      isSaved={savedItems.some((s) => s.itemId === acc.id)}
+                      onToggleSave={(id) => handleToggleSave(id)}
+                      onToggleCompare={(item) => handleToggleCompare(item)}
+                      onViewDetails={() => setActiveSection('accommodations')}
+                    />
+                  ))}
                 </div>
               </div>
 
-              {/* Quick Shortcuts Grid */}
+              {/* Daily Essentials & Transit Quick Tiles */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div
                   onClick={() => setActiveSection('accommodations')}
-                  className="p-6 rounded-2xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] transition-all cursor-pointer shadow-xs group"
+                  className="p-6 rounded-2xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] hover:shadow-xs transition-all cursor-pointer group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#0D4744]/10 text-[#0D4744] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                     <Building2 className="w-5 h-5" />
@@ -806,7 +863,7 @@ export default function StudentAppDashboard() {
 
                 <div
                   onClick={() => setActiveSection('services')}
-                  className="p-6 rounded-2xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] transition-all cursor-pointer shadow-xs group"
+                  className="p-6 rounded-2xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] hover:shadow-xs transition-all cursor-pointer group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#E06D3B]/10 text-[#E06D3B] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                     <UtensilsCrossed className="w-5 h-5" />
@@ -819,7 +876,7 @@ export default function StudentAppDashboard() {
 
                 <div
                   onClick={() => setActiveSection('transit')}
-                  className="p-6 rounded-2xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] transition-all cursor-pointer shadow-xs group"
+                  className="p-6 rounded-2xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] hover:shadow-xs transition-all cursor-pointer group"
                 >
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
                     <TrainFront className="w-5 h-5" />

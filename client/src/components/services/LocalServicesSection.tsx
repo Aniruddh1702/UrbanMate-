@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { ServiceListingDTO, ServiceCategory } from '@urbanmate/shared';
 import { api } from '../../lib/api';
-import SpatialCard from '../3d/SpatialCard';
 import {
   UtensilsCrossed,
   Shirt,
@@ -180,9 +179,9 @@ export default function LocalServicesSection() {
         {/* Services Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredServices.map((service) => (
-            <SpatialCard
+            <div
               key={service.id}
-              className="bg-[#FBF9F5] border border-[#E9E3D5] rounded-2xl p-5 flex flex-col justify-between hover:border-[#0D4744] transition-colors shadow-sm"
+              className="bg-[#FBF9F5] border border-[#E9E3D5] rounded-2xl p-5 flex flex-col justify-between hover:border-[#0D4744] hover:shadow-md transition-all duration-200"
             >
               <div>
                 {/* Top Badge & Price */}
@@ -239,7 +238,7 @@ export default function LocalServicesSection() {
                   <span>WhatsApp</span>
                 </a>
               </div>
-            </SpatialCard>
+            </div>
           ))}
         </div>
       </div>

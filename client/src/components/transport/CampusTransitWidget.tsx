@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { Bus, Navigation, Clock, ShieldCheck, IndianRupee, Footprints, Train } from 'lucide-react';
-import SpatialCard from '../3d/SpatialCard';
 
 interface TransitOption {
   id: string;
@@ -135,9 +134,9 @@ export default function CampusTransitWidget() {
                 : Navigation;
 
             return (
-              <SpatialCard
+              <div
                 key={route.id}
-                className="bg-white border border-[#E9E3D5] rounded-2xl p-6 shadow-sm hover:border-[#0D4744] transition-colors"
+                className="bg-white border border-[#E9E3D5] rounded-2xl p-6 shadow-sm hover:border-[#0D4744] hover:shadow-md transition-all duration-200"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
@@ -213,7 +212,7 @@ export default function CampusTransitWidget() {
                     Ask Buddy for Night Safety Tips &rarr;
                   </button>
                 </div>
-              </SpatialCard>
+              </div>
             );
           })}
         </div>
