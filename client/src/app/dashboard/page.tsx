@@ -1044,52 +1044,15 @@ export default function StudentAppDashboard() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {savedAccommodations.map((acc) => (
-                    <div
+                    <AccommodationCard
                       key={acc.id}
-                      className="rounded-2xl bg-white border border-[#E8E4DC] shadow-xs overflow-hidden flex flex-col justify-between"
-                    >
-                      <div className="h-44 bg-stone-200 overflow-hidden relative">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={acc.images[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'}
-                          alt={acc.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#0D4744] text-white">
-                          Verified
-                        </span>
-                      </div>
-                      <div className="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-center text-xs font-bold text-[#E06D3B] mb-1">
-                            <span>₹{acc.pricing.tripleOccupancyPrice?.toLocaleString('en-IN') || 8500}/mo</span>
-                            <span className="text-amber-600">★ {acc.averageRating}</span>
-                          </div>
-                          <h4 className="font-extrabold text-sm text-[#1A1A1A] line-clamp-1 mb-1">{acc.title}</h4>
-                          <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed mb-4">{acc.description}</p>
-                        </div>
-                        <div className="pt-3 border-t border-[#E8E4DC] flex items-center justify-between">
-                          <button
-                            onClick={() => {
-                              setSelectedBuildingId(acc.id === 'sample-pg-1' ? 'poi-cambridge-pg' : 'poi-zolo-scholar');
-                              setActiveSection('dashboard');
-                            }}
-                            className="text-xs font-bold text-[#0D4744] hover:underline flex items-center gap-1"
-                          >
-                            <Compass className="w-3.5 h-3.5 text-[#E06D3B]" />
-                            <span>Locate in 3D</span>
-                          </button>
-                          <a
-                            href={`https://wa.me/919876543210?text=${encodeURIComponent(`Hi, I am contacting you regarding ${acc.title} via UrbanMate.`)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-2 rounded-xl bg-[#F5F2EB] text-[#0D4744]"
-                          >
-                            <Phone className="w-4 h-4" />
-                          </a>
-                        </div>
-                      </div>
-                    </div>
+                      listing={acc}
+                      isSaved={true}
+                      isCompared={comparedListings.some((l) => l.id === acc.id)}
+                      onToggleSave={(id) => handleToggleSave(id)}
+                      onToggleCompare={(item) => handleToggleCompare(item)}
+                      onViewDetails={() => setActiveSection('accommodations')}
+                    />
                   ))}
                 </div>
               )}
