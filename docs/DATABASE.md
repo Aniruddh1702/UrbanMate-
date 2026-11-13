@@ -139,3 +139,4 @@ All location-based accommodation and service queries must:
 1. Utilize `$nearSphere` or `$geoWithin` with distance bounds (`$maxDistance` in meters).
 2. Avoid unbounded polygon scans by always pre-filtering with `cityId` or `status: "verified"`.
 3. Never expose internal coordinates to external scraping; coordinate jitter may be applied for private host listings until booking inquiry.
+

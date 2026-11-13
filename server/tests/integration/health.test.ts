@@ -34,4 +34,14 @@ describe('GET /api/v1/health', () => {
     expect(response.body).toHaveProperty('success', true);
     expect(response.body.data).toHaveProperty('name', 'UrbanMate API');
   });
+
+  it('should serve the OpenAPI specification at /api/v1/docs/openapi.yaml', async () => {
+    const response = await request(app).get('/api/v1/docs/openapi.yaml');
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('text/yaml');
+    expect(response.text).toContain('openapi: 3.0.3');
+    expect(response.text).toContain('UrbanMate API');
+  });
 });
+

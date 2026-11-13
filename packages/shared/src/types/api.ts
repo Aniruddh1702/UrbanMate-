@@ -41,3 +41,4 @@ export interface HealthCheckResponse {
     status: 'connected' | 'disconnected' | 'connecting' | 'disabled';
   };
 }
+

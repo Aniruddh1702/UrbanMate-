@@ -52,3 +52,4 @@ export const disconnectDatabase = async (): Promise<void> => {
     logger.info('MongoDB connection closed gracefully');
   }
 };
+

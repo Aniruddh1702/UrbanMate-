@@ -55,3 +55,4 @@ app.use(helmet({
 | Create Service Listing | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ |
 | Review Queue & Moderate | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | System Audit Logs & Config | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+

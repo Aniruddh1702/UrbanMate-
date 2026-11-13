@@ -55,3 +55,4 @@ To maintain type safety without duplicating code, we will organize the codebase 
 ### Negative / Trade-offs
 - Requires managing two runtime configurations (`server` and `client`) instead of a single Next.js app.
 - Mitigation: Unified root monorepo scripts (`npm run build`, `npm run test`, `npm run dev`) ensure seamless developer workflow.
+

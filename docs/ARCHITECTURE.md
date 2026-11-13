@@ -87,3 +87,4 @@ interface ApiResponseError {
 - **Coordinate Standard:** GeoJSON Point format (`{ type: "Point", coordinates: [longitude, latitude] }`).
 - **Spatial Indexing:** `2dsphere` indexes on accommodation and service listings to power `$nearSphere` and `$geoWithin` queries for campus-distance sorting.
 - **Compound Indexes:** Compound indexes on `(cityId, collegeId, pricePerMonth, status)` to ensure lightning-fast filtered search without full collection scans.
+

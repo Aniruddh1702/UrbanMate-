@@ -93,3 +93,4 @@ Rather than functioning as a transactional classifieds portal, UrbanMate serves 
 - Immersive, 3D-inspired tactile visual theme (warm ivory, charcoal, deep teal, muted orange accents).
 - Strictly **no purple/violet gradients**.
 - Clean accessibility (WCAG AA compliant) with graceful 2D fallbacks on low-spec hardware or mobile devices.
+

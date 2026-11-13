@@ -34,3 +34,4 @@ npm run typecheck
   - Invalid query parameters (negative page, non-numeric limit, malformed MongoDB ObjectId).
   - Rate limit thresholds.
   - Unexpected internal errors returning sanitized 500 responses without exposing stack traces.
+

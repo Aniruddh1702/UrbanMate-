@@ -69,3 +69,4 @@ npm run typecheck
 - [Database Design & Schemas](./docs/DATABASE.md)
 - [Security Architecture](./docs/SECURITY.md)
 - [Testing Guidelines](./docs/TESTING.md)
+
