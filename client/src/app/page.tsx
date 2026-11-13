@@ -183,9 +183,13 @@ export default function HomePage() {
                       <Building className="w-3.5 h-3.5 text-[#0D4744]" />
                       Real-time spatial mapping of hostels & campus stops
                     </span>
-                    <span className="text-[11px] font-semibold text-[#0D4744]">
-                      Drag to rotate • Scroll to zoom
-                    </span>
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0D4744] hover:text-[#E06D3B] transition-colors"
+                    >
+                      <span>Open Full Spatial Deck</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
                   </div>
                 </div>
               </div>

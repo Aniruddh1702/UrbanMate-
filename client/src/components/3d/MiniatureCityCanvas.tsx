@@ -23,7 +23,7 @@ import {
 export interface CampusPOI {
   id: string;
   name: string;
-  category: 'campus' | 'pg' | 'hostel' | 'flat' | 'transit';
+  category: 'campus' | 'pg' | 'hostel' | 'flat' | 'transit' | 'food' | 'service';
   position: [number, number, number];
   size: [number, number, number];
   distanceToCampus: string;
@@ -43,7 +43,7 @@ const CAMPUS_POIS: CampusPOI[] = [
     position: [0, 0, 0],
     size: [2.4, 2.2, 2.2],
     distanceToCampus: 'Central Landmark',
-    priceNote: 'Campus Hub',
+    priceNote: 'Campus Core',
     rating: 4.9,
     tags: ['Gate 1', 'Main Library', 'Auditorium', 'Wi-Fi Zone'],
     description: 'Central academic complex with 24/7 digital library, faculty offices, and direct student transit access.',
@@ -104,6 +104,34 @@ const CAMPUS_POIS: CampusPOI[] = [
     tags: ['Independent Flat', 'Kitchen Included', 'Balcony', 'Zero Curfew'],
     description: 'Furnished 3BHK flats occupied by university seniors. Ideal for collaborative student living.',
     color: '#1E282D',
+    accentColor: '#135E5B',
+  },
+  {
+    id: 'poi-annapurna-tiffin',
+    name: 'Annapurna Home Tiffin Kitchen',
+    category: 'food',
+    position: [-1.4, 0, -3.2],
+    size: [1.3, 1.6, 1.3],
+    distanceToCampus: '150m • Right beside Back Gate',
+    priceNote: '₹3,200/mo (Lunch + Dinner)',
+    rating: 4.8,
+    tags: ['Home Cooked', 'Pure Veg', 'Free Delivery', 'Trial Box ₹120'],
+    description: 'Family-run student kitchen preparing hygienic north and south Indian thalis with daily menu rotation.',
+    color: '#3E2723',
+    accentColor: '#E06D3B',
+  },
+  {
+    id: 'poi-express-laundry',
+    name: 'Campus Express Laundry & Care',
+    category: 'service',
+    position: [3.3, 0, 0.2],
+    size: [1.2, 1.5, 1.2],
+    distanceToCampus: '200m • College Cross Road',
+    priceNote: '₹79/bag (Wash & Iron)',
+    rating: 4.7,
+    tags: ['Same Day Return', 'Hostel Pickup', 'Antiseptic Wash'],
+    description: 'Quick student laundry service with dedicated hostel pickups, fold packaging, and stain treatment.',
+    color: '#1A237E',
     accentColor: '#135E5B',
   },
   {
@@ -209,6 +237,60 @@ function CampusFeederBus({ position, rotation = 0 }: { position: [number, number
   );
 }
 
+// Animated Campus Feeder Bus that circles the perimeter ring road
+function AnimatedCampusShuttle() {
+  const shuttleRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (!shuttleRef.current) return;
+    const t = state.clock.getElapsedTime() * 0.45;
+    const radius = 3.65;
+    const x = Math.cos(t) * radius;
+    const z = Math.sin(t) * radius;
+    shuttleRef.current.position.set(x, 0.05, z);
+    shuttleRef.current.rotation.y = -t + Math.PI / 2;
+  });
+
+  return (
+    <group ref={shuttleRef}>
+      <CampusFeederBus position={[0, 0, 0]} />
+      <pointLight position={[0.45, 0.25, 0]} color="#FFF9C4" intensity={0.8} distance={1.8} />
+    </group>
+  );
+}
+
+// Dynamic Camera Controller that smoothly flies to focused POIs
+function CameraController({
+  targetPoi,
+  controlsRef,
+}: {
+  targetPoi: CampusPOI | null;
+  controlsRef: React.RefObject<any>;
+}) {
+  useFrame((state, delta) => {
+    if (!controlsRef.current) return;
+    if (targetPoi) {
+      const targetVec = new THREE.Vector3(
+        targetPoi.position[0],
+        targetPoi.position[1] + 0.6,
+        targetPoi.position[2]
+      );
+      controlsRef.current.target.lerp(targetVec, delta * 3.5);
+
+      const desiredPos = new THREE.Vector3(
+        targetPoi.position[0] + 3.4,
+        targetPoi.position[1] + 3.8,
+        targetPoi.position[2] + 4.0
+      );
+      state.camera.position.lerp(desiredPos, delta * 3.0);
+    } else {
+      controlsRef.current.target.lerp(new THREE.Vector3(0, 0.4, 0), delta * 2.0);
+    }
+    controlsRef.current.update();
+  });
+  return null;
+}
+
 // Animated Floating Campus Pin with Non-Mirrored HTML Badge
 function POIPin({
   poi,
@@ -300,7 +382,19 @@ function CampusStructure({
   onClick: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
+  const groupRef = useRef<THREE.Group>(null);
   const [width, height, depth] = poi.size;
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    const targetY = isSelected ? 0.22 : hovered ? 0.14 : 0;
+    groupRef.current.position.y = THREE.MathUtils.damp(
+      groupRef.current.position.y,
+      poi.position[1] + targetY,
+      8,
+      delta
+    );
+  });
 
   // Window grid generation
   const windowRows = Math.max(2, Math.floor(height * 2.2));
@@ -308,6 +402,7 @@ function CampusStructure({
 
   return (
     <group
+      ref={groupRef}
       position={poi.position}
       onClick={(e) => {
         e.stopPropagation();
@@ -488,11 +583,19 @@ export const CanvasFallback = () => (
   </div>
 );
 
-interface MiniatureCityCanvasProps {
+export interface MiniatureCityCanvasProps {
   onSelectBuilding?: (poi: CampusPOI) => void;
+  selectedBuildingId?: string | null;
+  hideOverlayCard?: boolean;
+  className?: string;
 }
 
-export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityCanvasProps) {
+export default function MiniatureCityCanvas({
+  onSelectBuilding,
+  selectedBuildingId,
+  hideOverlayCard = false,
+  className = 'w-full h-[520px] lg:h-[600px]',
+}: MiniatureCityCanvasProps) {
   const [mounted, setMounted] = useState(false);
   const [selectedPoi, setSelectedPoi] = useState<CampusPOI | null>(CAMPUS_POIS[1]); // Default to Cambridge PG
   const [autoRotate, setAutoRotate] = useState(true);
@@ -503,12 +606,25 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
     setMounted(true);
   }, []);
 
+  // Sync external selection if provided
+  useEffect(() => {
+    if (selectedBuildingId) {
+      const match = CAMPUS_POIS.find((p) => p.id === selectedBuildingId);
+      if (match) {
+        setSelectedPoi(match);
+        setAutoRotate(false);
+      }
+    }
+  }, [selectedBuildingId]);
+
   const handleSelectPoi = (poi: CampusPOI) => {
     setSelectedPoi(poi);
+    setAutoRotate(false);
     onSelectBuilding?.(poi);
   };
 
   const handleResetCamera = () => {
+    setSelectedPoi(null);
     if (controlsRef.current) {
       controlsRef.current.reset();
     }
@@ -516,6 +632,9 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
 
   const filteredPois = useMemo(() => {
     if (activeCategoryFilter === 'all') return CAMPUS_POIS;
+    if (activeCategoryFilter === 'essentials') {
+      return CAMPUS_POIS.filter((p) => p.category === 'food' || p.category === 'service');
+    }
     return CAMPUS_POIS.filter((p) => p.category === activeCategoryFilter);
   }, [activeCategoryFilter]);
 
@@ -524,7 +643,7 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
   }
 
   return (
-    <div className="w-full h-[520px] lg:h-[600px] relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F5F2EB] to-[#ECE7DC] border border-[#E8E4DC] shadow-2xl select-none">
+    <div className={`${className} relative rounded-3xl overflow-hidden bg-gradient-to-b from-[#FAF8F3] via-[#F5F2EB] to-[#ECE7DC] border border-[#E8E4DC] shadow-2xl select-none`}>
       {/* Top Floating Header & Filter Bar */}
       <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         {/* Title Tag */}
@@ -532,17 +651,18 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
           <span>Interactive 3D Campus Block</span>
           <span className="text-[10px] text-[#636363] font-normal border-l border-[#E8E4DC] pl-2 hidden sm:inline">
-            Illustrative Simulation
+            Spatial Relocation Simulator
           </span>
         </div>
 
         {/* Category Filters */}
         <div className="pointer-events-auto hidden sm:flex items-center gap-1 p-1 rounded-xl bg-white/90 backdrop-blur-md border border-[#E8E4DC] shadow-sm text-xs font-semibold">
           {[
-            { id: 'all', label: 'All' },
+            { id: 'all', label: 'All Layers' },
             { id: 'campus', label: 'Campus' },
             { id: 'pg', label: 'PGs' },
             { id: 'hostel', label: 'Hostels' },
+            { id: 'essentials', label: 'Daily Essentials' },
             { id: 'transit', label: 'Transit' },
           ].map((tab) => (
             <button
@@ -570,7 +690,7 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
           </button>
           <button
             onClick={handleResetCamera}
-            title="Reset Camera Angle"
+            title="Reset Camera & Center View"
             className="p-1.5 rounded-lg text-[#1A1A1A] hover:bg-stone-100 transition"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -602,6 +722,12 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
         {/* City Ground Baseplate, Roads & Landscaping */}
         <DetailedCityPlatform />
 
+        {/* Dynamic Animated Campus Shuttle Bus circling ring road */}
+        <AnimatedCampusShuttle />
+
+        {/* Smooth Camera Fly-To Lerp Controller */}
+        <CameraController targetPoi={selectedPoi} controlsRef={controlsRef} />
+
         {/* Buildings and Structures */}
         {filteredPois.map((poi) => (
           <React.Fragment key={poi.id}>
@@ -632,8 +758,8 @@ export default function MiniatureCityCanvas({ onSelectBuilding }: MiniatureCityC
         />
       </Canvas>
 
-      {/* Bottom Information Inspector Card */}
-      {selectedPoi && (
+      {/* Bottom Information Inspector Card (if not suppressed by parent HUD) */}
+      {!hideOverlayCard && selectedPoi && (
         <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-20 animate-fadeIn">
           <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-[#E8E4DC] p-4 shadow-xl">
             <div className="flex items-start justify-between gap-3 mb-2">

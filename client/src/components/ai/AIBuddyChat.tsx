@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Bot,
   X,
@@ -10,9 +11,23 @@ import {
   CheckCircle2,
   Minimize2,
   Maximize2,
+  Volume2,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { AIChatMessage, AIMessageRole } from '@urbanmate/shared';
+import type { AICompanionState } from '../3d/AIBuddyAvatar3D';
+
+const AIBuddyAvatar3D = dynamic(
+  () => import('../3d/AIBuddyAvatar3D').then((m) => m.AIBuddyAvatar3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-12 h-12 rounded-full bg-teal-subtle/30 animate-pulse flex items-center justify-center">
+        <Bot className="w-6 h-6 text-accent-orange" />
+      </div>
+    ),
+  }
+);
 
 interface AIBuddyChatProps {
   isOpen: boolean;
@@ -100,30 +115,40 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
     }
   };
 
+  const companionState: AICompanionState = loading
+    ? 'thinking'
+    : input.trim().length > 0
+    ? 'listening'
+    : 'idle';
+
   if (!isOpen) return null;
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-50 flex flex-col rounded-3xl bg-ivory-100 border border-sand shadow-spatial-lg overflow-hidden transition-all duration-300 ${
+      className={`fixed bottom-6 right-6 z-50 flex flex-col rounded-3xl bg-[#FBF9F5] border border-[#E8E4DC] shadow-2xl overflow-hidden transition-all duration-300 ${
         isExpanded
-          ? 'w-[92vw] sm:w-[600px] h-[750px] max-h-[90vh]'
-          : 'w-[92vw] sm:w-[420px] h-[580px] max-h-[85vh]'
+          ? 'w-[94vw] sm:w-[640px] h-[780px] max-h-[92vh]'
+          : 'w-[92vw] sm:w-[440px] h-[600px] max-h-[85vh]'
       }`}
     >
-      {/* Header with 3D Teal Badge */}
-      <div className="px-5 py-4 bg-teal-deep text-ivory-100 flex items-center justify-between border-b border-teal-subtle">
+      {/* Header with 3D Holographic Companion */}
+      <div className="px-5 py-3.5 bg-[#0D4744] text-white flex items-center justify-between border-b border-[#135E5B]">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-ivory-100/10 border border-ivory-100/20 flex items-center justify-center">
-            <Bot className="w-5 h-5 text-accent-orange animate-pulse" />
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center overflow-hidden shadow-inner">
+            <AIBuddyAvatar3D state={companionState} className="w-12 h-12" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-sm">UrbanMate AI Buddy</h3>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-accent-orange text-ivory-100">
-                Grounding v1.0
+              <h3 className="font-extrabold text-sm text-white">UrbanMate AI Buddy</h3>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase border ${
+                loading
+                  ? 'bg-[#E06D3B] text-white border-[#E06D3B]/40 animate-pulse'
+                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30'
+              }`}>
+                {loading ? 'Thinking...' : 'Active Grid'}
               </span>
             </div>
-            <p className="text-[11px] text-ivory-200">Grounded exclusively in verified city data</p>
+            <p className="text-[11px] text-[#A3D9D5]">24/7 Grounded Relocation Companion</p>
           </div>
         </div>
 

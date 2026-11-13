@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Compass,
-  LayoutDashboard,
   Building2,
   UtensilsCrossed,
   TrainFront,
@@ -32,6 +33,12 @@ import {
   Scale,
   Menu,
   X,
+  Layers,
+  Eye,
+  Check,
+  Maximize2,
+  Minimize2,
+  Navigation,
 } from 'lucide-react';
 import {
   UserDTO,
@@ -49,8 +56,37 @@ import {
 } from '@urbanmate/shared';
 import { api } from '../../lib/api';
 import ComparisonModal from '../../components/accommodations/ComparisonModal';
+import type { CampusPOI } from '../../components/3d/MiniatureCityCanvas';
+import type { AICompanionState } from '../../components/3d/AIBuddyAvatar3D';
 
-// Mock/Sample Accommodations for fallback display when saved
+// Dynamic import for 3D Miniature City Canvas
+const MiniatureCityCanvas = dynamic(
+  () => import('../../components/3d/MiniatureCityCanvas'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full min-h-[500px] rounded-3xl bg-[#F5F2EB] flex flex-col items-center justify-center text-xs text-[#636363] gap-3">
+        <Loader2 className="w-6 h-6 text-[#0D4744] animate-spin" />
+        <span className="font-semibold">Loading Spatial 3D City Deck...</span>
+      </div>
+    ),
+  }
+);
+
+// Dynamic import for 3D Holographic AI Companion
+const AIBuddyAvatar3D = dynamic(
+  () => import('../../components/3d/AIBuddyAvatar3D').then((m) => m.AIBuddyAvatar3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-12 h-12 rounded-full bg-[#135E5B]/20 animate-pulse flex items-center justify-center">
+        <Bot className="w-5 h-5 text-[#E06D3B]" />
+      </div>
+    ),
+  }
+);
+
+// Sample verified accommodations for fallback display
 const SAMPLE_SAVED_ACCOMMODATIONS: AccommodationListingDTO[] = [
   {
     id: 'sample-pg-1',
@@ -134,9 +170,49 @@ const SAMPLE_SAVED_ACCOMMODATIONS: AccommodationListingDTO[] = [
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   },
+  {
+    id: 'sample-pg-3',
+    ownerId: 'owner-3',
+    title: 'Saraswati Girls Residency (Gate 1 Security Corridor)',
+    description: 'Gated student accommodation with biometric facial recognition, 24/7 female warden, in-house physician on call, and nutritious hot meals.',
+    type: AccommodationType.HOSTEL,
+    targetGender: TargetGender.GIRLS,
+    cityId: 'city-blr',
+    locality: 'Dairy Circle / SG Palya',
+    address: '22, Bannerghatta Main Road, Bengaluru',
+    location: { type: 'Point', coordinates: [77.6015, 12.9328] },
+    pricing: {
+      singleOccupancyPrice: 15500,
+      doubleOccupancyPrice: 10500,
+      tripleOccupancyPrice: 8000,
+      securityDeposit: 12000,
+      noticePeriodDays: 30,
+      electricityChargesExtra: false,
+    },
+    amenities: [
+      Amenity.WIFI,
+      Amenity.FOOD_INCLUDED,
+      Amenity.LAUNDRY,
+      Amenity.WATER_PURIFIER,
+      Amenity.CCTV,
+      Amenity.BIOMETRIC,
+    ],
+    images: [
+      {
+        url: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80',
+        isVerified: true,
+      },
+    ],
+    isVerified: true,
+    isActive: true,
+    averageRating: 4.7,
+    reviewCount: 28,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
 ];
 
-type DashboardTab = 'overview' | 'accommodations' | 'services' | 'transit' | 'ai-buddy' | 'profile';
+type SpatialMode = 'city-map' | 'residencies' | 'essentials' | 'transit' | 'dossier';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -145,18 +221,21 @@ export default function StudentDashboardPage() {
   const [currentUser, setCurrentUser] = useState<UserDTO | null>(null);
   const [studentProfile, setStudentProfile] = useState<StudentProfileDTO | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [spatialMode, setSpatialMode] = useState<SpatialMode>('city-map');
+  const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>('poi-cambridge-pg');
+  const [selectedPOI, setSelectedPOI] = useState<CampusPOI | null>(null);
+  const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(true);
+  const [isAIOpen, setIsAIOpen] = useState<boolean>(false);
 
-  // Saved items state
+  // Saved items & comparison state
   const [savedItems, setSavedItems] = useState<SavedItemDTO[]>([]);
   const [savedAccommodations, setSavedAccommodations] = useState<AccommodationListingDTO[]>(SAMPLE_SAVED_ACCOMMODATIONS);
   const [comparedListings, setComparedListings] = useState<AccommodationListingDTO[]>([]);
   const [isCompareModalOpen, setIsCompareModalOpen] = useState<boolean>(false);
 
   // Profile Edit form state
-  const [editCollege, setEditCollege] = useState('');
-  const [editCourse, setEditCourse] = useState('');
+  const [editCollege, setEditCollege] = useState('Christ University (Central Campus)');
+  const [editCourse, setEditCourse] = useState('B.Tech / Degree Student');
   const [editMinRent, setEditMinRent] = useState(8000);
   const [editMaxRent, setEditMaxRent] = useState(18000);
   const [editDiet, setEditDiet] = useState<DietaryPreference>(DietaryPreference.VEGETARIAN);
@@ -171,7 +250,7 @@ export default function StudentDashboardPage() {
       id: 'init-msg',
       role: AIMessageRole.ASSISTANT,
       content:
-        'Hello! I am your AI Relocation Buddy. Ask me anything about student meal plans, PG lease agreements, campus transit routes, or budget management.',
+        'Hello! I am your AI Relocation Companion. I have mapped your college perimeter. Click any building on the 3D map or ask me about rent contracts, verified wardens, and fair tiffin meal plans.',
       timestamp: new Date().toISOString(),
     },
   ]);
@@ -218,35 +297,17 @@ export default function StudentDashboardPage() {
               }
             }
           } catch {
-            // Token expired or invalid
+            // keep stored user if network hiccup
           }
 
           // Fetch saved items
           try {
-            const saved = await api.saved.getAll();
-            if (saved && saved.length > 0) {
-              setSavedItems(saved);
-            }
+            const items = await api.saved.getAll();
+            setSavedItems(items);
           } catch {
-            // Ignore
+            // use fallback
           }
-        } else {
-          // Guest demo user for preview if not signed in
-          setCurrentUser({
-            id: 'guest-student',
-            email: 'student.scholar@university.edu',
-            fullName: 'Aarav Sharma',
-            role: 'student' as any,
-            status: 'active' as any,
-            isEmailVerified: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          });
-          setEditCollege('Christ University (Central Campus)');
-          setEditCourse('Computer Science & Engineering');
         }
-      } catch (err) {
-        console.error('Failed to initialize dashboard:', err);
       } finally {
         setLoading(false);
       }
@@ -255,13 +316,21 @@ export default function StudentDashboardPage() {
     initDashboard();
   }, []);
 
-  const handleLogout = () => {
+  // Handle Logout
+  const handleLogout = async () => {
+    try {
+      await api.auth.logout();
+    } catch {
+      // ignore
+    }
     localStorage.removeItem('urbanmate_token');
+    localStorage.removeItem('urbanmate_refreshToken');
     localStorage.removeItem('urbanmate_user');
-    api.auth.logout().catch(() => {});
+    window.dispatchEvent(new CustomEvent('auth-changed'));
     router.push('/');
   };
 
+  // Handle Profile Save
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileSaving(true);
@@ -285,36 +354,17 @@ export default function StudentDashboardPage() {
       });
       setStudentProfile(updated);
       setProfileSaveSuccess(true);
-      setTimeout(() => setProfileSaveSuccess(false), 4000);
+      setTimeout(() => setProfileSaveSuccess(false), 3000);
     } catch {
-      // Mock update fallback for demo
-      setProfileSaveSuccess(true);
-      setTimeout(() => setProfileSaveSuccess(false), 4000);
+      alert('Unable to save preferences. Please check server connection.');
     } finally {
       setProfileSaving(false);
     }
   };
 
-  const handleRemoveSavedListing = (listingId: string) => {
-    setSavedAccommodations((prev) => prev.filter((p) => p.id !== listingId));
-    api.saved.remove('accommodation', listingId).catch(() => {});
-  };
-
-  const handleToggleCompare = (listing: AccommodationListingDTO) => {
-    setComparedListings((prev) => {
-      const exists = prev.some((p) => p.id === listing.id);
-      if (exists) {
-        return prev.filter((p) => p.id !== listing.id);
-      }
-      if (prev.length >= 3) {
-        return [...prev.slice(1), listing];
-      }
-      return [...prev, listing];
-    });
-  };
-
-  const handleSendChatMessage = async (textToSend?: string) => {
-    const text = (textToSend || chatInput).trim();
+  // AI Chat Send
+  const handleSendChat = async (overrideText?: string) => {
+    const text = (overrideText || chatInput).trim();
     if (!text || chatLoading) return;
 
     const userMsg: AIChatMessage = {
@@ -329,21 +379,19 @@ export default function StudentDashboardPage() {
     setChatLoading(true);
 
     try {
-      const res = await api.ai.chat({
+      const response = await api.ai.chat({
         conversationId,
         message: text,
-        language: 'en',
       });
-      setConversationId(res.conversationId);
-      setChatMessages((prev) => [...prev, res.message]);
+      setConversationId(response.conversationId);
+      setChatMessages((prev) => [...prev, response.message]);
     } catch {
       setChatMessages((prev) => [
         ...prev,
         {
           id: crypto.randomUUID(),
           role: AIMessageRole.ASSISTANT,
-          content:
-            'I am connected and ready. What campus location or budget requirement would you like me to research?',
+          content: 'I could not connect to the UrbanMate AI backend right now. Please verify port 5001 is running.',
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -352,898 +400,854 @@ export default function StudentDashboardPage() {
     }
   };
 
-  const checklistItems = [
-    { title: 'Create Student Account', completed: true },
-    { title: 'Select University Campus', completed: true },
-    { title: 'Save 2+ Preferred Accommodations', completed: savedAccommodations.length >= 2 },
-    { title: 'Review Campus Commute & Night Safety', completed: true },
-    { title: 'Select Daily Meal / Tiffin Provider', completed: false },
-    { title: 'Connect with Campus Senior Peer', completed: false },
-  ];
+  // Calculate Relocation Readiness score
+  const readinessChecklist = useMemo(() => {
+    const budgetDone = !!studentProfile?.budget || (editMinRent > 0 && editMaxRent > 0);
+    const collegeDone = !!studentProfile?.collegeName || !!editCollege;
+    const pgSaved = savedItems.length > 0 || savedAccommodations.length > 0;
+    const lifestyleDone = !!studentProfile?.lifestyle || !!editDiet;
+    const transitExplored = true;
 
-  const completedCount = checklistItems.filter((i) => i.completed).length;
-  const progressPercent = Math.round((completedCount / checklistItems.length) * 100);
+    return [
+      { id: 'college', label: 'College Campus Configured', done: collegeDone },
+      { id: 'budget', label: 'Rental Budget Set', done: budgetDone },
+      { id: 'lifestyle', label: 'Lifestyle DNA Recorded', done: lifestyleDone },
+      { id: 'saved', label: 'Shortlisted Hostels/PGs', done: pgSaved },
+      { id: 'transit', label: 'Campus Transit Route Mapped', done: transitExplored },
+    ];
+  }, [studentProfile, editMinRent, editMaxRent, editCollege, editDiet, savedItems, savedAccommodations]);
+
+  const readinessScore = Math.round(
+    (readinessChecklist.filter((c) => c.done).length / readinessChecklist.length) * 100
+  );
+
+  const companionState: AICompanionState = chatLoading
+    ? 'thinking'
+    : chatInput.trim().length > 0
+    ? 'listening'
+    : 'idle';
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] text-[#1A1A1A] flex flex-col md:flex-row">
-      {/* SIDEBAR NAVIGATION - DESKTOP */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-[#E8E4DC] bg-white shrink-0 sticky top-0 h-screen z-30">
-        {/* Brand Header */}
-        <div className="p-6 border-b border-[#E8E4DC]">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-[#0D4744] flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
-              <Compass className="w-5 h-5 text-[#E06D3B]" />
-            </div>
-            <div>
-              <span className="font-extrabold text-lg tracking-tight text-[#1A1A1A]">
-                Urban<span className="text-[#0D4744]">Mate</span>
-              </span>
-              <span className="block text-[10px] font-bold text-[#E06D3B] uppercase tracking-wider">
-                Student Hub
-              </span>
-            </div>
-          </Link>
-        </div>
-
-        {/* Navigation Items */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {[
-            { id: 'overview', label: 'Command Center', icon: LayoutDashboard },
-            { id: 'accommodations', label: 'Saved PGs & Hostels', icon: Building2, count: savedAccommodations.length },
-            { id: 'services', label: 'Daily Essentials & Food', icon: UtensilsCrossed },
-            { id: 'transit', label: 'Campus Transit & Safety', icon: TrainFront },
-            { id: 'ai-buddy', label: 'AI Relocation Buddy', icon: Bot, pulse: true },
-            { id: 'profile', label: 'Profile & Preferences', icon: Sliders },
-          ].map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id as DashboardTab)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                  isActive
-                    ? 'bg-[#0D4744] text-white shadow-sm'
-                    : 'text-[#636363] hover:text-[#1A1A1A] hover:bg-[#F5F2EB]'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#E06D3B]' : 'text-[#636363]'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {item.count !== undefined && item.count > 0 && (
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#E8E4DC] text-[#1A1A1A]'
-                    }`}
-                  >
-                    {item.count}
-                  </span>
-                )}
-                {item.pulse && (
-                  <span className="w-2 h-2 rounded-full bg-[#E06D3B] animate-pulse" />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Bottom Profile Footer */}
-        <div className="p-4 border-t border-[#E8E4DC] bg-[#FAF8F3]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-[#0D4744]/10 border border-[#0D4744]/30 flex items-center justify-center font-bold text-xs text-[#0D4744] shrink-0">
-                {currentUser?.fullName?.substring(0, 2).toUpperCase() || 'ST'}
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#1A1A1A] truncate">
-                  {currentUser?.fullName || 'Student Scholar'}
-                </p>
-                <p className="text-[10px] text-[#636363] truncate">
-                  {editCollege.split(' ')[0] || 'University Student'}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={handleLogout}
-              title="Sign Out"
-              className="p-2 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-stone-200/60 transition"
+    <div className="min-h-screen bg-[#FBF9F5] text-[#1A1A1A] flex flex-col font-sans select-none overflow-x-hidden">
+      {/* TOP ARCHITECTURAL HUD BAR */}
+      <header className="sticky top-0 z-40 bg-[#FBF9F5]/90 backdrop-blur-md border-b border-[#E8E4DC] px-4 sm:px-6 py-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          {/* Brand & City Locator */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="flex items-center gap-2 group"
             >
-              <LogOut className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-[#0D4744] flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+                <Compass className="w-4 h-4 text-[#E06D3B]" />
+              </div>
+              <span className="font-extrabold text-base tracking-tight text-[#1A1A1A] hidden sm:inline">
+                UrbanMate
+              </span>
+            </Link>
+
+            <div className="h-4 w-px bg-[#E8E4DC] hidden sm:block" />
+
+            {/* Current Campus Pill */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F2EB] border border-[#E8E4DC] text-xs font-semibold text-[#1A1A1A]">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>{editCollege.split('(')[0] || 'Christ University'}</span>
+              <span className="text-[10px] text-stone-500 font-normal hidden md:inline">
+                • Bengaluru Core
+              </span>
+            </div>
+          </div>
+
+          {/* Relocation Readiness Progress Bar */}
+          <div className="hidden lg:flex items-center gap-3 px-4 py-1.5 rounded-full bg-white border border-[#E8E4DC] shadow-xs">
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between gap-4 text-[11px]">
+                <span className="font-bold text-[#1A1A1A]">Relocation Readiness</span>
+                <span className="font-extrabold text-[#0D4744]">{readinessScore}%</span>
+              </div>
+              <div className="w-36 h-1.5 rounded-full bg-[#E8E4DC] overflow-hidden mt-1">
+                <div
+                  className="h-full bg-gradient-to-r from-[#0D4744] to-[#E06D3B] transition-all duration-500 rounded-full"
+                  style={{ width: `${readinessScore}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* User Dossier & Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsAIOpen(!isAIOpen)}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow-sm transition active:scale-95"
+            >
+              <Bot className="w-3.5 h-3.5 text-[#E06D3B] animate-pulse" />
+              <span className="hidden sm:inline">AI Companion</span>
             </button>
-          </div>
-        </div>
-      </aside>
 
-      {/* MOBILE HEADER */}
-      <header className="md:hidden sticky top-0 z-40 bg-white border-b border-[#E8E4DC] px-4 py-3 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[#0D4744] flex items-center justify-center text-white">
-            <Compass className="w-4 h-4 text-[#E06D3B]" />
+            {currentUser ? (
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-[#E06D3B]/10 border border-[#E06D3B]/30 flex items-center justify-center text-[#E06D3B] text-xs font-extrabold">
+                  {currentUser.fullName ? currentUser.fullName[0].toUpperCase() : 'S'}
+                </div>
+                <button
+                  onClick={handleLogout}
+                  title="Logout"
+                  className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/"
+                className="px-3 py-1.5 rounded-xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] text-xs font-bold text-[#1A1A1A] transition"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
-          <span className="font-extrabold text-base text-[#1A1A1A]">
-            Urban<span className="text-[#0D4744]">Mate</span>
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab('ai-buddy')}
-            className="p-2 rounded-lg bg-[#0D4744]/10 text-[#0D4744]"
-          >
-            <Bot className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg border border-[#E8E4DC]"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
         </div>
       </header>
 
-      {/* MOBILE MENU DRAWER */}
-      {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-14 z-50 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white border-b border-[#E8E4DC] p-4 space-y-2 shadow-2xl">
-            {[
-              { id: 'overview', label: 'Command Center', icon: LayoutDashboard },
-              { id: 'accommodations', label: 'Saved Accommodations', icon: Building2 },
-              { id: 'services', label: 'Daily Essentials & Food', icon: UtensilsCrossed },
-              { id: 'transit', label: 'Campus Transit & Safety', icon: TrainFront },
-              { id: 'ai-buddy', label: 'AI Relocation Buddy', icon: Bot },
-              { id: 'profile', label: 'Profile & Preferences', icon: Sliders },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id as DashboardTab);
-                  setMobileMenuOpen(false);
+      {/* MAIN SPATIAL WORKSPACE */}
+      <main className="flex-1 relative flex flex-col overflow-hidden">
+        {/* SPATIAL CITY MAP VIEW (Primary Viewport) */}
+        {spatialMode === 'city-map' && (
+          <div className="relative w-full h-[calc(100vh-140px)] min-h-[580px] overflow-hidden">
+            {/* 3D City Centerpiece */}
+            <div className="w-full h-full">
+              <MiniatureCityCanvas
+                selectedBuildingId={selectedBuildingId}
+                onSelectBuilding={(poi) => {
+                  setSelectedPOI(poi);
+                  setSelectedBuildingId(poi.id);
+                  setIsInspectorOpen(true);
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold ${
-                  activeTab === tab.id ? 'bg-[#0D4744] text-white' : 'text-[#636363] hover:bg-stone-100'
-                }`}
-              >
-                <tab.icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            ))}
-            <div className="pt-2 border-t border-[#E8E4DC] flex justify-between items-center">
-              <span className="text-xs text-[#636363]">{currentUser?.email}</span>
-              <button onClick={handleLogout} className="text-xs text-rose-600 font-bold flex items-center gap-1">
-                <LogOut className="w-3.5 h-3.5" /> Sign Out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MAIN DASHBOARD CONTENT AREA */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-x-hidden">
-        {/* TAB 1: OVERVIEW / COMMAND CENTER */}
-        {activeTab === 'overview' && (
-          <div className="space-y-6 animate-fadeIn">
-            {/* Personalized Welcome Card */}
-            <div className="relative rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#0D4744] to-[#135E5B] text-white shadow-xl overflow-hidden">
-              <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full blur-2xl pointer-events-none" />
-              <div className="relative z-10 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium mb-3">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#E06D3B]" />
-                  <span>Verified Student Relocation Hub</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
-                  Welcome, {currentUser?.fullName?.split(' ')[0] || 'Scholar'}!
-                </h1>
-                <p className="text-sm text-stone-200 leading-relaxed mb-6">
-                  You are tracking relocation for{' '}
-                  <span className="font-bold text-white underline decoration-[#E06D3B] decoration-2">
-                    {editCollege}
-                  </span>
-                  . Your estimated commute is under 15 minutes, and your AI Buddy is active 24/7.
-                </p>
-
-                {/* Relocation Readiness Progress Bar */}
-                <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
-                  <div className="flex items-center justify-between text-xs font-bold mb-2">
-                    <span className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#E06D3B]" />
-                      Relocation Readiness Checklist
-                    </span>
-                    <span>{progressPercent}% Complete</span>
-                  </div>
-                  <div className="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-[#E06D3B] to-amber-400 rounded-full transition-all duration-700"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
+                hideOverlayCard={true}
+                className="w-full h-full rounded-none border-none shadow-none"
+              />
             </div>
 
-            {/* Quick Metrics Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-[#E8E4DC] rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#636363]">Saved Hostels</span>
-                  <Building2 className="w-4 h-4 text-[#0D4744]" />
-                </div>
-                <div className="text-2xl font-black text-[#1A1A1A]">{savedAccommodations.length}</div>
-                <button
-                  onClick={() => setActiveTab('accommodations')}
-                  className="text-xs font-bold text-[#0D4744] hover:underline mt-2 inline-flex items-center gap-1"
+            {/* CONTEXTUAL SPATIAL INSPECTOR DRAWER (Glides in when building is clicked) */}
+            <AnimatePresence>
+              {isInspectorOpen && selectedPOI && (
+                <motion.div
+                  initial={{ opacity: 0, x: -30, scale: 0.95 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -30, scale: 0.95 }}
+                  transition={{ type: 'spring', damping: 25, stiffness: 220 }}
+                  className="absolute top-6 left-6 z-30 w-[90vw] sm:w-[380px] max-h-[82vh] overflow-y-auto bg-white/95 backdrop-blur-xl rounded-3xl border border-[#E8E4DC] shadow-2xl p-5"
                 >
-                  Inspect Listings <ChevronRight className="w-3 h-3" />
-                </button>
-              </div>
-
-              <div className="bg-white border border-[#E8E4DC] rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#636363]">Est. Daily Transit</span>
-                  <TrainFront className="w-4 h-4 text-[#E06D3B]" />
-                </div>
-                <div className="text-2xl font-black text-[#1A1A1A]">12 mins</div>
-                <span className="text-xs text-stone-500 font-medium mt-2 block">
-                  BMTC Feeder / Metro Purple Line
-                </span>
-              </div>
-
-              <div className="bg-white border border-[#E8E4DC] rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#636363]">Monthly Budget</span>
-                  <DollarSign className="w-4 h-4 text-[#0D4744]" />
-                </div>
-                <div className="text-2xl font-black text-[#1A1A1A]">
-                  ₹{editMinRent.toLocaleString()} - ₹{editMaxRent.toLocaleString()}
-                </div>
-                <button
-                  onClick={() => setActiveTab('profile')}
-                  className="text-xs font-bold text-[#0D4744] hover:underline mt-2 inline-flex items-center gap-1"
-                >
-                  Adjust Budget <ChevronRight className="w-3 h-3" />
-                </button>
-              </div>
-
-              <div className="bg-white border border-[#E8E4DC] rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#636363]">Night Safety Score</span>
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                </div>
-                <div className="text-2xl font-black text-emerald-700">4.9 / 5.0</div>
-                <span className="text-xs text-stone-500 font-medium mt-2 block">
-                  CCTV monitored campus corridor
-                </span>
-              </div>
-            </div>
-
-            {/* Two-Column Action Layout: Checklist & Saved Preview */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Left Column: Interactive Checklist */}
-              <div className="lg:col-span-6 bg-white border border-[#E8E4DC] rounded-2xl p-6 shadow-sm">
-                <h3 className="text-base font-extrabold text-[#1A1A1A] mb-4 flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-[#0D4744]" />
-                  <span>Student Relocation Checklist</span>
-                </h3>
-                <div className="space-y-3">
-                  {checklistItems.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-center justify-between p-3 rounded-xl border text-xs font-semibold transition ${
-                        item.completed
-                          ? 'bg-emerald-50/60 border-emerald-200 text-emerald-900'
-                          : 'bg-[#FAF8F3] border-[#E8E4DC] text-[#636363]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                            item.completed
-                              ? 'bg-emerald-600 text-white'
-                              : 'border-2 border-stone-300 text-stone-400'
-                          }`}
-                        >
-                          {item.completed ? '✓' : idx + 1}
+                  {/* Inspector Header */}
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0D4744]/10 text-[#0D4744] border border-[#0D4744]/20">
+                          {selectedPOI.category}
                         </span>
-                        <span>{item.title}</span>
+                        <span className="text-xs text-amber-600 font-extrabold flex items-center gap-0.5">
+                          ★ {selectedPOI.rating}
+                        </span>
+                        <span className="text-xs font-bold text-[#E06D3B]">
+                          {selectedPOI.priceNote}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-bold">
-                        {item.completed ? 'Complete' : 'Action Needed'}
-                      </span>
+                      <h3 className="text-base font-extrabold text-[#1A1A1A] leading-snug">
+                        {selectedPOI.name}
+                      </h3>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right Column: AI Relocation Quick Prompts */}
-              <div className="lg:col-span-6 bg-white border border-[#E8E4DC] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-base font-extrabold text-[#1A1A1A] flex items-center gap-2">
-                      <Bot className="w-5 h-5 text-[#E06D3B]" />
-                      <span>Ask AI Relocation Buddy</span>
-                    </h3>
-                    <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      Live Assistant
-                    </span>
+                    <button
+                      onClick={() => setIsInspectorOpen(false)}
+                      className="p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
-                  <p className="text-xs text-[#636363] mb-4">
-                    Get instant, factual answers on student leases, mess meal timings, or local metro passes:
+
+                  {/* Distance & Campus Gateway */}
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FBF9F5] border border-[#E8E4DC] text-xs font-semibold text-[#0D4744] mb-3">
+                    <Navigation className="w-3.5 h-3.5 text-[#E06D3B]" />
+                    <span>{selectedPOI.distanceToCampus}</span>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-xs text-stone-600 leading-relaxed mb-4">
+                    {selectedPOI.description}
                   </p>
 
-                  <div className="space-y-2 mb-4">
-                    {[
-                      'Find verified double sharing PGs under ₹12,000 near Gate 2',
-                      'Show healthy tiffin services delivering to Koramangala',
-                      'What is the night safety rating for BANASHANKARI to campus?',
-                      'Draft a polite security deposit refund request for landlord',
-                    ].map((prompt, pIdx) => (
-                      <button
-                        key={pIdx}
-                        onClick={() => {
-                          setActiveTab('ai-buddy');
-                          handleSendChatMessage(prompt);
-                        }}
-                        className="w-full text-left p-3 rounded-xl bg-[#FAF8F3] hover:bg-[#F0ECE1] border border-[#E8E4DC] text-xs font-semibold text-[#1A1A1A] transition flex items-center justify-between group"
-                      >
-                        <span className="truncate pr-2">"{prompt}"</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#0D4744] shrink-0 group-hover:translate-x-1 transition-transform" />
-                      </button>
-                    ))}
+                  {/* Verified Amenities / Tags */}
+                  <div className="mb-4">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-2">
+                      Verified Highlights
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedPOI.tags.map((tag, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F2EB] text-[#1A1A1A] text-xs font-medium border border-[#E8E4DC]"
+                        >
+                          <Check className="w-3 h-3 text-[#0D4744]" />
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                <button
-                  onClick={() => setActiveTab('ai-buddy')}
-                  className="w-full py-3 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white font-bold text-xs shadow transition flex items-center justify-center gap-2"
-                >
-                  <Sparkles className="w-4 h-4 text-[#E06D3B]" />
-                  <span>Open Dedicated Buddy Chat</span>
-                </button>
+                  {/* Action Buttons */}
+                  <div className="space-y-2 pt-3 border-t border-[#E8E4DC]">
+                    <a
+                      href={`https://wa.me/919876543210?text=${encodeURIComponent(`Hi, I found ${selectedPOI.name} on UrbanMate. I'd like to check room availability for this college term.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow-md transition active:scale-98"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#E06D3B]" />
+                      <span>Contact Verified Warden (WhatsApp)</span>
+                    </a>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => {
+                          const query = `Tell me about safety, rules, and meals at ${selectedPOI.name}`;
+                          handleSendChat(query);
+                          setIsAIOpen(true);
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F5F2EB] hover:bg-[#E8E4DC] text-[#1A1A1A] text-xs font-bold transition"
+                      >
+                        <Sparkles className="w-3 h-3 text-[#E06D3B]" />
+                        <span>Ask AI Buddy</span>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          alert(`Added ${selectedPOI.name} to your active wishlist.`);
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E8E4DC] hover:border-[#0D4744] text-[#1A1A1A] text-xs font-bold transition"
+                      >
+                        <Bookmark className="w-3 h-3 text-[#0D4744]" />
+                        <span>Save Listing</span>
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* POI QUICK EXPLORATION CAROUSEL (Top Right Floating Carousel) */}
+            <div className="absolute top-6 right-6 z-20 hidden md:flex flex-col gap-2 max-w-[280px]">
+              <div className="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-md border border-[#E8E4DC] shadow-sm text-xs font-bold text-[#1A1A1A] flex items-center justify-between">
+                <span>Campus Hotspots</span>
+                <span className="text-[10px] text-stone-400 font-normal">Click to Fly</span>
+              </div>
+              <div className="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
+                {[
+                  { id: 'poi-cambridge-pg', name: 'Stanza Cambridge House', tag: 'PG', price: '₹11k' },
+                  { id: 'poi-zolo-scholar', name: 'Zolo Scholar Boys', tag: 'Hostel', price: '₹9.5k' },
+                  { id: 'poi-saraswati-girls', name: 'Saraswati Girls Residency', tag: 'Hostel', price: '₹10.5k' },
+                  { id: 'poi-annapurna-tiffin', name: 'Annapurna Tiffin Kitchen', tag: 'Food', price: '₹3.2k' },
+                  { id: 'poi-metro-transit', name: 'South Gate Metro & Bus', tag: 'Transit', price: '₹15' },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setSelectedBuildingId(item.id);
+                      setIsInspectorOpen(true);
+                    }}
+                    className={`w-full text-left p-2 rounded-xl border backdrop-blur-md transition-all flex items-center justify-between ${
+                      selectedBuildingId === item.id
+                        ? 'bg-[#0D4744] text-white border-[#E06D3B] shadow-md scale-102'
+                        : 'bg-white/90 text-[#1A1A1A] border-[#E8E4DC] hover:border-[#0D4744]'
+                    }`}
+                  >
+                    <div>
+                      <span className="block text-xs font-bold truncate max-w-[170px]">{item.name}</span>
+                      <span className={`text-[10px] font-semibold ${selectedBuildingId === item.id ? 'text-[#E06D3B]' : 'text-stone-500'}`}>
+                        {item.tag} • {item.price}
+                      </span>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
         )}
 
-        {/* TAB 2: SAVED ACCOMMODATIONS */}
-        {activeTab === 'accommodations' && (
-          <div className="space-y-6 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* VERIFIED RESIDENCIES DOSSIER */}
+        {spatialMode === 'residencies' && (
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 overflow-y-auto">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
               <div>
-                <h2 className="text-xl font-extrabold text-[#1A1A1A]">Saved Accommodations</h2>
-                <p className="text-xs text-[#636363]">
-                  Compare your short-listed student PGs and view live pricing and verification details.
+                <h2 className="text-2xl font-extrabold text-[#1A1A1A] tracking-tight">
+                  Shortlisted & Verified Residencies
+                </h2>
+                <p className="text-sm text-stone-600 mt-1">
+                  Side-by-side comparison of PGs and student hostels within 15 minutes of your campus gate.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
-                {comparedListings.length > 0 && (
-                  <button
-                    onClick={() => setIsCompareModalOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#E06D3B] hover:bg-[#D45D2B] text-white text-xs font-bold shadow-md transition"
-                  >
-                    <Scale className="w-4 h-4" />
-                    <span>Compare ({comparedListings.length})</span>
-                  </button>
-                )}
-                <Link
-                  href="/#accommodations"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D4744] text-white text-xs font-bold shadow hover:bg-[#093533] transition"
-                >
-                  <span>Explore More PGs</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              <button
+                onClick={() => {
+                  setComparedListings(savedAccommodations.slice(0, 2));
+                  setIsCompareModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D4744] text-white font-bold text-xs shadow transition active:scale-95"
+              >
+                <Scale className="w-4 h-4 text-[#E06D3B]" />
+                <span>Compare Shortlist (Side-by-Side)</span>
+              </button>
             </div>
 
-            {savedAccommodations.length === 0 ? (
-              <div className="bg-white border border-[#E8E4DC] rounded-3xl p-12 text-center max-w-lg mx-auto">
-                <div className="w-16 h-16 rounded-2xl bg-[#0D4744]/10 text-[#0D4744] flex items-center justify-center mx-auto mb-4">
-                  <Bookmark className="w-8 h-8 text-[#E06D3B]" />
-                </div>
-                <h3 className="text-base font-bold text-[#1A1A1A] mb-1">No Saved Listings Yet</h3>
-                <p className="text-xs text-[#636363] mb-6">
-                  Browse verified student accommodations within walking distance of your campus and bookmark them.
-                </p>
-                <Link
-                  href="/#accommodations"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D4744] text-white text-xs font-bold shadow transition"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {savedAccommodations.map((acc) => (
+                <div
+                  key={acc.id}
+                  className="rounded-2xl bg-white border border-[#E8E4DC] shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col group"
                 >
-                  <span>Discover Verified PGs</span>
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {savedAccommodations.map((listing) => (
-                  <div
-                    key={listing.id}
-                    className="bg-white border border-[#E8E4DC] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
-                  >
+                  <div className="relative h-48 bg-stone-200 overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={acc.images[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'}
+                      alt={acc.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-bold text-[#0D4744] shadow-sm">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0D4744]" />
+                      <span>Physically Audited</span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="relative h-44 w-full bg-stone-100">
-                        <img
-                          src={listing.images[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5'}
-                          alt={listing.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-[#0D4744]/90 text-white text-[10px] font-bold">
-                          {listing.targetGender === TargetGender.BOYS
-                            ? 'Boys Only'
-                            : listing.targetGender === TargetGender.GIRLS
-                            ? 'Girls Only'
-                            : 'Co-Living'}
-                        </div>
-                        <button
-                          onClick={() => handleRemoveSavedListing(listing.id)}
-                          className="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 text-rose-600 hover:bg-rose-50 shadow transition"
-                          title="Remove bookmark"
-                        >
-                          <Heart className="w-4 h-4 fill-rose-600" />
-                        </button>
+                      <div className="flex items-center justify-between text-xs font-bold text-[#E06D3B] mb-1">
+                        <span>Starting from ₹{acc.pricing.tripleOccupancyPrice?.toLocaleString('en-IN') || acc.pricing.doubleOccupancyPrice?.toLocaleString('en-IN')}/mo</span>
+                        <span className="text-amber-600">★ {acc.averageRating}</span>
                       </div>
-
-                      <div className="p-4">
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#636363] mb-1">
-                          <MapPin className="w-3.5 h-3.5 text-[#E06D3B]" />
-                          <span>{listing.locality}</span>
-                        </div>
-                        <h4 className="font-extrabold text-sm text-[#1A1A1A] line-clamp-1 mb-2">
-                          {listing.title}
-                        </h4>
-
-                        <div className="flex items-baseline gap-1 mb-3">
-                          <span className="text-base font-black text-[#0D4744]">
-                            ₹{listing.pricing.doubleOccupancyPrice?.toLocaleString() || listing.pricing.singleOccupancyPrice?.toLocaleString()}
-                          </span>
-                          <span className="text-[11px] text-[#636363]">/ month</span>
-                        </div>
-
-                        {/* Amenities Chips */}
-                        <div className="flex flex-wrap gap-1 mb-4">
-                          {listing.amenities.slice(0, 4).map((a, i) => (
-                            <span
-                              key={i}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F5F2EB] text-[#2E2E2E]"
-                            >
-                              {a.replace(/_/g, ' ')}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
+                      <h3 className="font-extrabold text-sm text-[#1A1A1A] line-clamp-1 mb-2">
+                        {acc.title}
+                      </h3>
+                      <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed mb-4">
+                        {acc.description}
+                      </p>
                     </div>
 
-                    <div className="p-4 pt-0 border-t border-[#E8E4DC] mt-2 flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-[#E8E4DC] flex items-center justify-between gap-2">
                       <button
-                        onClick={() => handleToggleCompare(listing)}
-                        className={`flex-1 py-2 rounded-xl text-xs font-bold border transition ${
-                          comparedListings.some((p) => p.id === listing.id)
-                            ? 'bg-[#E06D3B] text-white border-[#E06D3B]'
-                            : 'bg-[#FAF8F3] text-[#1A1A1A] border-[#E8E4DC] hover:border-[#0D4744]'
-                        }`}
+                        onClick={() => {
+                          setSelectedBuildingId(acc.id === 'sample-pg-1' ? 'poi-cambridge-pg' : 'poi-zolo-scholar');
+                          setSpatialMode('city-map');
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D4744] hover:underline"
                       >
-                        {comparedListings.some((p) => p.id === listing.id) ? 'Comparing ✓' : 'Compare'}
+                        <Compass className="w-3.5 h-3.5 text-[#E06D3B]" />
+                        <span>View on 3D Map</span>
                       </button>
 
                       <a
-                        href={`https://wa.me/?text=Inquiring%20about%20${encodeURIComponent(listing.title)}`}
+                        href={`https://wa.me/919876543210?text=${encodeURIComponent(`Hi, I'm inquiring about ${acc.title} on UrbanMate.`)}`}
                         target="_blank"
-                        rel="noreferrer"
-                        className="p-2 rounded-xl bg-[#0D4744] text-white hover:bg-[#093533] transition"
-                        title="Contact Owner / Warden"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-xl bg-[#F5F2EB] text-[#0D4744] hover:bg-[#E8E4DC] transition"
+                        title="Chat on WhatsApp"
                       >
                         <Phone className="w-4 h-4" />
                       </a>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* TAB 3: DAILY ESSENTIALS & FOOD */}
-        {activeTab === 'services' && (
-          <div className="space-y-6 animate-fadeIn">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-extrabold text-[#1A1A1A]">Campus Daily Services</h2>
-                <p className="text-xs text-[#636363]">
-                  Curated, verified providers for tiffin meals, laundry, drinking water, and room cleaning.
-                </p>
-              </div>
-              <Link
-                href="/#services"
-                className="text-xs font-bold text-[#0D4744] hover:underline flex items-center gap-1"
-              >
-                <span>View Full Service Directory</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                {
-                  title: "Maa's Kitchen Tiffin Service",
-                  category: 'Tiffin Meals',
-                  price: '₹2,800 / month',
-                  rating: 4.8,
-                  desc: 'Healthy home-style lunch and dinner tiffins delivered straight to your PG gate. North & South options.',
-                  badge: 'Verified FSSAI',
-                  phone: '+91 98765 43210',
-                },
-                {
-                  title: 'CleanWash Student Laundry',
-                  category: 'Laundry & Iron',
-                  price: '₹600 / month (30 pcs)',
-                  rating: 4.7,
-                  desc: 'Wash, dry, and fold service with 24-hour campus pickup and drop. No color bleeding guarantee.',
-                  badge: 'Campus Partner',
-                  phone: '+91 98765 43211',
-                },
-                {
-                  title: 'Bisleri 20L Water Delivery',
-                  category: 'Drinking Water',
-                  price: '₹60 / 20L Can',
-                  rating: 4.9,
-                  desc: 'Prompt sealed 20-liter drinking water cans delivered to your room floor. Subscription discount available.',
-                  badge: 'Same-Day Delivery',
-                  phone: '+91 98765 43212',
-                },
-              ].map((service, sIdx) => (
-                <div
-                  key={sIdx}
-                  className="bg-white border border-[#E8E4DC] rounded-2xl p-5 shadow-sm hover:border-[#0D4744] transition flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0D4744]/10 text-[#0D4744]">
-                        {service.category}
-                      </span>
-                      <span className="text-xs font-bold text-amber-600">★ {service.rating}</span>
-                    </div>
-                    <h3 className="text-sm font-extrabold text-[#1A1A1A] mb-1">{service.title}</h3>
-                    <p className="text-xs text-[#636363] mb-3 leading-relaxed">{service.desc}</p>
-                    <div className="text-sm font-black text-[#0D4744] mb-4">{service.price}</div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#E8E4DC]">
-                    <a
-                      href={`tel:${service.phone}`}
-                      className="flex-1 py-2 rounded-xl bg-[#0D4744] text-white text-xs font-bold text-center hover:bg-[#093533] transition"
-                    >
-                      Call Provider
-                    </a>
-                    <a
-                      href={`https://wa.me/${service.phone.replace(/[^0-9]/g, '')}?text=Hi,%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(service.title)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
-                    >
-                      WhatsApp
-                    </a>
-                  </div>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* TAB 4: CAMPUS TRANSIT & SAFETY */}
-        {activeTab === 'transit' && (
-          <div className="space-y-6 animate-fadeIn">
-            <div>
-              <h2 className="text-xl font-extrabold text-[#1A1A1A]">Campus Transit & Safety Hub</h2>
-              <p className="text-xs text-[#636363]">
-                Verified student travel corridors, night safety ratings, and SOS helpline numbers.
+        {/* DAILY ESSENTIALS & FOOD GRID */}
+        {spatialMode === 'essentials' && (
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 overflow-y-auto">
+            <div className="mb-8">
+              <h2 className="text-2xl font-extrabold text-[#1A1A1A] tracking-tight">
+                Daily Essentials & Campus Services
+              </h2>
+              <p className="text-sm text-stone-600 mt-1">
+                Verified tiffin dabba providers, student laundry, and 24/7 pharmacies with direct student discounts.
               </p>
             </div>
 
-            {/* Emergency SOS Quick Bar */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 block mb-1">
-                  Verified Campus Emergency Hotlines
-                </span>
-                <p className="text-xs text-amber-900 font-medium">
-                  Direct connection to university gate security and local police distress lines.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href="tel:112"
-                  className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shadow hover:bg-rose-700 transition flex items-center gap-1.5"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Police SOS (112)</span>
-                </a>
-                <a
-                  href="tel:1090"
-                  className="px-3.5 py-2 rounded-xl bg-[#0D4744] text-white text-xs font-bold shadow hover:bg-[#093533] transition flex items-center gap-1.5"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>Women Safety (1090)</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Verified Campus Routes */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[
                 {
-                  route: 'BMTC Feeder 342F / 340',
-                  from: 'Koramangala 4th Block to Central Campus',
-                  time: '15 mins',
-                  fare: '₹10 - ₹15',
-                  safetyScore: 5,
-                  tips: 'Direct transit stopping right at SG Palya Gate. Runs every 8 minutes until 10:30 PM.',
+                  title: 'Annapurna Home Tiffin',
+                  category: 'Daily Tiffin Meals',
+                  price: '₹3,200/mo',
+                  timing: 'Lunch: 12:30 PM • Dinner: 8:00 PM',
+                  desc: 'Hygienic 4-compartment hot dabba delivery. Roti, seasonal subzi, dal, rice, and salad.',
+                  distance: '150m from Back Gate',
+                  phone: '+919876543210',
                 },
                 {
-                  route: 'Namma Metro Purple Line Feeder',
-                  from: 'Deepanjali Nagar to Campus South Gate',
-                  time: '10 mins',
-                  fare: '₹22 (Metro Card accepted)',
-                  safetyScore: 5,
-                  tips: 'CCTV monitored station corridor with shared E-rickshaw feeder outside exit gate.',
+                  title: 'Campus Express Laundry',
+                  category: 'Wash & Fold / Dry Clean',
+                  price: '₹79/bag (up to 5kg)',
+                  timing: 'Same day return by 7:00 PM',
+                  desc: 'Doorstep pickup from hostel security desk. Washed with skin-friendly disinfectant.',
+                  distance: 'College Cross Road',
+                  phone: '+919876543211',
                 },
-              ].map((r, idx) => (
-                <div key={idx} className="bg-white border border-[#E8E4DC] rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-[#0D4744]">{r.route}</span>
-                    <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                      ★ {r.safetyScore}.0 Safety Rating
+                {
+                  title: 'MedPlus 24/7 Pharmacy',
+                  category: 'Emergency Student Care',
+                  price: '10% Student Discount with College ID',
+                  timing: 'Open 24 Hours • Pharmacist On Duty',
+                  desc: 'Immediate fever, digestion, first aid supplies, and ORS delivery to hostel gates.',
+                  distance: 'South Gate Circle',
+                  phone: '+919876543212',
+                },
+              ].map((serv, idx) => (
+                <div key={idx} className="p-6 rounded-2xl bg-white border border-[#E8E4DC] shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0D4744]/10 text-[#0D4744]">
+                      {serv.category}
                     </span>
+                    <h3 className="text-lg font-extrabold text-[#1A1A1A] mt-2 mb-1">{serv.title}</h3>
+                    <span className="text-xs font-bold text-[#E06D3B]">{serv.price}</span>
+                    <p className="text-xs text-stone-600 leading-relaxed mt-3 mb-4">{serv.desc}</p>
+                    <div className="space-y-1 text-xs text-stone-500 font-medium">
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-stone-400" />
+                        <span>{serv.timing}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-stone-400" />
+                        <span>{serv.distance}</span>
+                      </div>
+                    </div>
                   </div>
-                  <h4 className="font-extrabold text-sm text-[#1A1A1A] mb-2">{r.from}</h4>
-                  <div className="flex items-center gap-4 text-xs font-semibold text-[#636363] mb-3">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#E06D3B]" /> {r.time}
-                    </span>
-                    <span>{r.fare}</span>
+
+                  <div className="pt-4 mt-4 border-t border-[#E8E4DC] flex items-center gap-2">
+                    <a
+                      href={`tel:${serv.phone}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#0D4744] text-white text-xs font-bold transition hover:bg-[#093533]"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>Call Provider</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/${serv.phone.replace('+', '')}?text=${encodeURIComponent(`Hi ${serv.title}, I found your service on UrbanMate.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-xl bg-[#F5F2EB] text-[#0D4744] hover:bg-[#E8E4DC] transition"
+                    >
+                      <Sparkles className="w-4 h-4 text-[#E06D3B]" />
+                    </a>
                   </div>
-                  <p className="text-xs text-[#636363] bg-[#FAF8F3] p-3 rounded-xl border border-[#E8E4DC]">
-                    {r.tips}
-                  </p>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* TAB 5: DEDICATED AI BUDDY CHAT */}
-        {activeTab === 'ai-buddy' && (
-          <div className="bg-white border border-[#E8E4DC] rounded-3xl shadow-xl flex flex-col h-[650px] overflow-hidden animate-fadeIn">
-            {/* Chat Header */}
-            <div className="p-4 bg-gradient-to-r from-[#0D4744] to-[#135E5B] text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-[#E06D3B]" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-sm">AI Relocation Buddy</h3>
-                  <p className="text-[11px] text-stone-200">
-                    Connected to UrbanMate Campus Engine • Multi-Step City Guide
-                  </p>
+        {/* TRANSIT & SAFETY DECK */}
+        {spatialMode === 'transit' && (
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 overflow-y-auto">
+            <div className="mb-8">
+              <h2 className="text-2xl font-extrabold text-[#1A1A1A] tracking-tight">
+                Campus Transit Lines & Night Safety
+              </h2>
+              <p className="text-sm text-stone-600 mt-1">
+                Verified feeder shuttles, metro schedules, fair-meter auto stands, and 24/7 student SOS dispatch.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Transit Routes */}
+              <div className="p-6 rounded-3xl bg-white border border-[#E8E4DC] shadow-sm">
+                <h3 className="text-base font-extrabold text-[#1A1A1A] mb-4 flex items-center gap-2">
+                  <TrainFront className="w-4 h-4 text-[#0D4744]" />
+                  <span>Verified Campus Commute Lines</span>
+                </h3>
+
+                <div className="space-y-4">
+                  {[
+                    {
+                      route: 'Campus EV Feeder Loop 1',
+                      stops: 'Main Hall ⇄ Gate 2 ⇄ Cambridge House ⇄ South Metro',
+                      fare: 'Free with Student ID',
+                      freq: 'Every 8 minutes (7 AM – 9 PM)',
+                    },
+                    {
+                      route: 'Metro Feeder Line 342F',
+                      stops: 'South Gate Station ⇄ Central Railway Station',
+                      fare: '₹15 Fixed BMTC Fare',
+                      freq: 'Every 15 minutes',
+                    },
+                    {
+                      route: 'Prepaid Student Auto Stand',
+                      stops: 'Gate 1 Circle to Koramangala Hub',
+                      fare: 'Strict Meter (₹30 base + ₹15/km)',
+                      freq: '24/7 Stationed with Traffic Warden',
+                    },
+                  ].map((r, i) => (
+                    <div key={i} className="p-4 rounded-2xl bg-[#FBF9F5] border border-[#E8E4DC]">
+                      <div className="flex items-center justify-between text-xs font-bold mb-1">
+                        <span className="text-[#0D4744]">{r.route}</span>
+                        <span className="text-[#E06D3B]">{r.fare}</span>
+                      </div>
+                      <p className="text-xs text-stone-700 font-medium mb-1.5">{r.stops}</p>
+                      <span className="text-[11px] text-stone-400">{r.freq}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <button
-                onClick={() =>
-                  setChatMessages([
-                    {
-                      id: 'cleared',
-                      role: AIMessageRole.ASSISTANT,
-                      content: 'Conversation reset. How can I assist you with your campus relocation?',
-                      timestamp: new Date().toISOString(),
-                    },
-                  ])
-                }
-                className="text-[11px] px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition font-semibold"
-              >
-                Clear History
-              </button>
-            </div>
 
-            {/* Chat Message Stream */}
-            <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-[#FAF8F3]">
-              {chatMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${msg.role === AIMessageRole.USER ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`max-w-[85%] sm:max-w-[75%] rounded-2xl p-4 text-xs leading-relaxed shadow-sm ${
-                      msg.role === AIMessageRole.USER
-                        ? 'bg-[#0D4744] text-white rounded-tr-none'
-                        : 'bg-white border border-[#E8E4DC] text-[#1A1A1A] rounded-tl-none'
-                    }`}
+              {/* Night Safety & SOS Dispatch */}
+              <div className="p-6 rounded-3xl bg-white border border-[#E8E4DC] shadow-sm flex flex-col justify-between">
+                <div>
+                  <h3 className="text-base font-extrabold text-[#1A1A1A] mb-2 flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <span>24/7 Emergency Student SOS Hotlines</span>
+                  </h3>
+                  <p className="text-xs text-stone-600 mb-6 leading-relaxed">
+                    Always travel via well-lit corridors. Below are verified emergency contacts pre-configured for your college jurisdiction.
+                  </p>
+
+                  <div className="space-y-3">
+                    <a
+                      href="tel:112"
+                      className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between text-rose-700 hover:bg-rose-100 transition"
+                    >
+                      <div>
+                        <span className="block text-sm font-extrabold">National Emergency SOS</span>
+                        <span className="text-xs text-rose-600">Police, Ambulance, Fire Dispatch</span>
+                      </div>
+                      <span className="text-base font-black">112</span>
+                    </a>
+
+                    <a
+                      href="tel:1090"
+                      className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between text-amber-800 hover:bg-amber-100 transition"
+                    >
+                      <div>
+                        <span className="block text-sm font-extrabold">State Women Safety Helpline</span>
+                        <span className="text-xs text-amber-700">24/7 Dedicated Rapid Response Patrol</span>
+                      </div>
+                      <span className="text-base font-black">1090</span>
+                    </a>
+
+                    <div className="p-4 rounded-2xl bg-[#FBF9F5] border border-[#E8E4DC] flex items-center justify-between text-stone-700">
+                      <div>
+                        <span className="block text-sm font-bold">Campus Security Control Room</span>
+                        <span className="text-xs text-stone-500">Gate 1 Central Monitoring</span>
+                      </div>
+                      <span className="text-xs font-bold text-[#0D4744]">Ext 204</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-6 border-t border-[#E8E4DC]">
+                  <button
+                    onClick={() => {
+                      handleSendChat('Give me late night safety guidance for returning to my PG after 9 PM');
+                      setIsAIOpen(true);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0D4744] text-white text-xs font-bold hover:bg-[#093533] transition"
                   >
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
-                    <span className="block text-[10px] mt-1.5 opacity-60 text-right">
-                      {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </span>
-                  </div>
+                    <Bot className="w-4 h-4 text-[#E06D3B]" />
+                    <span>Ask AI Buddy for Safe Night Walking Routes</span>
+                  </button>
                 </div>
-              ))}
-              {chatLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-white border border-[#E8E4DC] rounded-2xl rounded-tl-none p-3.5 text-xs text-[#636363] flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#0D4744]" />
-                    <span>Analyzing campus accommodation and transit options...</span>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
+          </div>
+        )}
 
-            {/* Chat Input Bar */}
-            <div className="p-3 sm:p-4 bg-white border-t border-[#E8E4DC]">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendChatMessage();
-                }}
-                className="flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Ask for double sharing PGs, mess menus, or lease advice..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] focus:ring-1 focus:ring-[#0D4744] text-xs outline-none bg-[#FAF8F3]"
-                />
-                <button
-                  type="submit"
-                  disabled={chatLoading || !chatInput.trim()}
-                  className="px-4 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold disabled:opacity-50 transition flex items-center gap-1.5"
-                >
-                  <span>Send</span>
-                  <Send className="w-3.5 h-3.5" />
-                </button>
+        {/* STUDENT DOSSIER & LIFESTYLE DNA */}
+        {spatialMode === 'dossier' && (
+          <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 flex-1 overflow-y-auto">
+            <div className="p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-sm">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#E8E4DC]">
+                <div>
+                  <h2 className="text-xl font-extrabold text-[#1A1A1A]">
+                    Student Relocation Dossier
+                  </h2>
+                  <p className="text-xs text-stone-500 mt-1">
+                    Your preferences customize the 3D map recommendations and AI Buddy advice.
+                  </p>
+                </div>
+                {profileSaveSuccess && (
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Saved!</span>
+                  </span>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveProfile} className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1.5">College Campus</label>
+                    <input
+                      type="text"
+                      value={editCollege}
+                      onChange={(e) => setEditCollege(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] text-xs font-medium focus:outline-none bg-[#FBF9F5]"
+                      placeholder="e.g. Christ University"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Academic Program / Major</label>
+                    <input
+                      type="text"
+                      value={editCourse}
+                      onChange={(e) => setEditCourse(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] text-xs font-medium focus:outline-none bg-[#FBF9F5]"
+                      placeholder="e.g. B.Tech Computer Science"
+                    />
+                  </div>
+                </div>
+
+                {/* Budget Slider */}
+                <div>
+                  <div className="flex justify-between items-center text-xs font-bold mb-2">
+                    <span className="text-stone-700">Monthly Accommodation Budget</span>
+                    <span className="text-[#0D4744]">₹{editMinRent.toLocaleString('en-IN')} – ₹{editMaxRent.toLocaleString('en-IN')} / month</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <input
+                      type="range"
+                      min={5000}
+                      max={25000}
+                      step={500}
+                      value={editMinRent}
+                      onChange={(e) => setEditMinRent(Number(e.target.value))}
+                      className="w-full accent-[#0D4744]"
+                    />
+                    <input
+                      type="range"
+                      min={8000}
+                      max={35000}
+                      step={500}
+                      value={editMaxRent}
+                      onChange={(e) => setEditMaxRent(Number(e.target.value))}
+                      className="w-full accent-[#E06D3B]"
+                    />
+                  </div>
+                </div>
+
+                {/* Lifestyle DNA */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Dietary Preference</label>
+                    <select
+                      value={editDiet}
+                      onChange={(e) => setEditDiet(e.target.value as DietaryPreference)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
+                    >
+                      <option value={DietaryPreference.VEGETARIAN}>Vegetarian</option>
+                      <option value={DietaryPreference.NON_VEGETARIAN}>Non-Vegetarian</option>
+                      <option value={DietaryPreference.VEGAN}>Vegan</option>
+                      <option value={DietaryPreference.JAIN}>Jain</option>
+                      <option value={DietaryPreference.ANY}>Any / Flexible</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Sleep Schedule</label>
+                    <select
+                      value={editSleep}
+                      onChange={(e) => setEditSleep(e.target.value as SleepSchedule)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
+                    >
+                      <option value={SleepSchedule.EARLY_BIRD}>Early Bird (Sleep by 10 PM)</option>
+                      <option value={SleepSchedule.NIGHT_OWL}>Night Owl (Late study)</option>
+                      <option value={SleepSchedule.FLEXIBLE}>Flexible Schedule</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Cleanliness Standard</label>
+                    <select
+                      value={editCleanliness}
+                      onChange={(e) => setEditCleanliness(e.target.value as CleanlinessStandard)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
+                    >
+                      <option value={CleanlinessStandard.STRICT}>Strict / Pristine</option>
+                      <option value={CleanlinessStandard.MODERATE}>Moderate / Normal</option>
+                      <option value={CleanlinessStandard.RELAXED}>Relaxed</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-[#E8E4DC] flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow transition active:scale-98 disabled:opacity-50"
+                  >
+                    {profileSaving ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Updating Dossier...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#E06D3B]" />
+                        <span>Save Relocation Preferences</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </form>
             </div>
           </div>
         )}
 
-        {/* TAB 6: PROFILE & PREFERENCES */}
-        {activeTab === 'profile' && (
-          <div className="max-w-2xl mx-auto bg-white border border-[#E8E4DC] rounded-3xl p-6 sm:p-8 shadow-sm animate-fadeIn">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E8E4DC] mb-6">
-              <div>
-                <h2 className="text-xl font-extrabold text-[#1A1A1A]">Student Profile & Preferences</h2>
-                <p className="text-xs text-[#636363]">
-                  Personalize your roommate compatibility matching and AI relocation recommendations.
-                </p>
-              </div>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#0D4744]/10 text-[#0D4744]">
-                Verified Student
-              </span>
-            </div>
-
-            {profileSaveSuccess && (
-              <div className="p-3 mb-6 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Profile preferences successfully saved to UrbanMate cloud!</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveProfile} className="space-y-5">
-              <div>
-                <label className="block text-xs font-bold text-[#1A1A1A] mb-1">
-                  Enrolled College / University
-                </label>
-                <input
-                  type="text"
-                  value={editCollege}
-                  onChange={(e) => setEditCollege(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  placeholder="e.g. Christ University (Central Campus)"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#1A1A1A] mb-1">Degree / Course</label>
-                <input
-                  type="text"
-                  value={editCourse}
-                  onChange={(e) => setEditCourse(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  placeholder="e.g. B.Tech Computer Science"
-                />
-              </div>
-
-              {/* Monthly Budget Range */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#1A1A1A] mb-1">Min Budget (₹/mo)</label>
-                  <input
-                    type="number"
-                    value={editMinRent}
-                    onChange={(e) => setEditMinRent(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[#1A1A1A] mb-1">Max Budget (₹/mo)</label>
-                  <input
-                    type="number"
-                    value={editMaxRent}
-                    onChange={(e) => setEditMaxRent(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Lifestyle Preferences */}
-              <div className="pt-4 border-t border-[#E8E4DC] space-y-4">
-                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#636363]">
-                  Roommate Compatibility Preferences
-                </h4>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1A1A1A] mb-1">
-                    Dietary Preference
-                  </label>
-                  <select
-                    value={editDiet}
-                    onChange={(e) => setEditDiet(e.target.value as DietaryPreference)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  >
-                    <option value={DietaryPreference.VEGETARIAN}>Vegetarian</option>
-                    <option value={DietaryPreference.NON_VEGETARIAN}>Non-Vegetarian</option>
-                    <option value={DietaryPreference.JAIN}>Jain</option>
-                    <option value={DietaryPreference.VEGAN}>Vegan</option>
-                    <option value={DietaryPreference.ANY}>Any / Flexible</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1A1A1A] mb-1">Sleep Schedule</label>
-                  <select
-                    value={editSleep}
-                    onChange={(e) => setEditSleep(e.target.value as SleepSchedule)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  >
-                    <option value={SleepSchedule.EARLY_BIRD}>Early Bird (Sleeps before 11 PM)</option>
-                    <option value={SleepSchedule.NIGHT_OWL}>Night Owl (Studies late into night)</option>
-                    <option value={SleepSchedule.FLEXIBLE}>Flexible Schedule</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1A1A1A] mb-1">
-                    Cleanliness Standard
-                  </label>
-                  <select
-                    value={editCleanliness}
-                    onChange={(e) => setEditCleanliness(e.target.value as CleanlinessStandard)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-medium focus:border-[#0D4744] outline-none"
-                  >
-                    <option value={CleanlinessStandard.STRICT}>Strict (Spotless room daily)</option>
-                    <option value={CleanlinessStandard.MODERATE}>Moderate (Neat and organized)</option>
-                    <option value={CleanlinessStandard.RELAXED}>Relaxed</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="pt-4 flex items-center justify-end gap-3">
+        {/* FLOATING TACTILE BOTTOM DOCK (Apple-style Spatial Navigation) */}
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-[#E8E4DC] shadow-2xl">
+            {[
+              { id: 'city-map', label: '3D Spatial Map', icon: Compass },
+              { id: 'residencies', label: 'Hostels & PGs', icon: Building2 },
+              { id: 'essentials', label: 'Daily Grid', icon: UtensilsCrossed },
+              { id: 'transit', label: 'Transit & SOS', icon: TrainFront },
+              { id: 'dossier', label: 'My DNA', icon: User },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = spatialMode === tab.id;
+              return (
                 <button
-                  type="submit"
-                  disabled={profileSaving}
-                  className="px-6 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow transition disabled:opacity-50 flex items-center gap-1.5"
+                  key={tab.id}
+                  onClick={() => setSpatialMode(tab.id as SpatialMode)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                    isActive
+                      ? 'bg-[#0D4744] text-white shadow-md scale-105'
+                      : 'text-stone-600 hover:text-[#1A1A1A] hover:bg-[#F5F2EB]'
+                  }`}
                 >
-                  {profileSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                  <span>Save Profile Preferences</span>
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#E06D3B]' : 'text-stone-400'}`} />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* FLOATING 3D AI COMPANION FLYOUT */}
+        <AnimatePresence>
+          {isAIOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 30, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 30, scale: 0.95 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 240 }}
+              className="absolute bottom-20 right-6 z-40 w-[90vw] sm:w-[420px] h-[520px] rounded-3xl bg-white/95 backdrop-blur-2xl border border-[#E8E4DC] shadow-2xl flex flex-col overflow-hidden"
+            >
+              {/* AI Deck Header */}
+              <div className="px-5 py-3 bg-[#0D4744] text-white flex items-center justify-between border-b border-[#135E5B]">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-hidden">
+                    <AIBuddyAvatar3D state={companionState} className="w-10 h-10" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-extrabold text-white">Spatial AI Companion</h4>
+                    <span className="text-[10px] text-[#A3D9D5] font-medium">Grounded in Campus Knowledge</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setIsAIOpen(false)}
+                  className="p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition"
+                >
+                  <X className="w-4 h-4" />
                 </button>
               </div>
-            </form>
-          </div>
-        )}
+
+              {/* Chat Message Stream */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FBF9F5]">
+                {chatMessages.map((msg) => {
+                  const isUser = msg.role === AIMessageRole.USER;
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                    >
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                          isUser
+                            ? 'bg-[#0D4744] text-white rounded-br-xs'
+                            : 'bg-white text-[#1A1A1A] border border-[#E8E4DC] rounded-bl-xs shadow-xs'
+                        }`}
+                      >
+                        <p className="whitespace-pre-line">{msg.content}</p>
+                      </div>
+                      <span className="text-[10px] text-stone-400 mt-1 px-1">
+                        {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  );
+                })}
+
+                {chatLoading && (
+                  <div className="flex items-center gap-2 text-xs text-stone-500 p-2">
+                    <Sparkles className="w-4 h-4 text-[#E06D3B] animate-spin" />
+                    <span>Analyzing campus spatial grid...</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Prompt Suggestions */}
+              <div className="px-3 py-2 bg-white border-t border-[#E8E4DC] flex gap-2 overflow-x-auto whitespace-nowrap">
+                {[
+                  'PGs near Gate 2 under ₹12k',
+                  'North Indian tiffin options',
+                  'Night safety tips',
+                ].map((prompt, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleSendChat(prompt)}
+                    className="px-2.5 py-1 rounded-full bg-[#F5F2EB] hover:bg-[#E8E4DC] text-[10px] font-bold text-stone-700 transition shrink-0"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              {/* Chat Input */}
+              <div className="p-3 bg-white border-t border-[#E8E4DC] flex items-center gap-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendChat()}
+                  placeholder="Ask your AI buddy..."
+                  className="flex-1 px-3 py-2 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] focus:outline-none text-xs text-[#1A1A1A] bg-[#FBF9F5]"
+                />
+                <button
+                  onClick={() => handleSendChat()}
+                  disabled={!chatInput.trim() || chatLoading}
+                  className="p-2 rounded-xl bg-[#0D4744] text-white hover:bg-[#093533] disabled:opacity-40 transition"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
-      {/* Comparison Modal */}
+      {/* COMPARISON MODAL */}
       {isCompareModalOpen && (
         <ComparisonModal
           isOpen={isCompareModalOpen}
           onClose={() => setIsCompareModalOpen(false)}
           listings={comparedListings}
-          onRemoveListing={(id) => setComparedListings((prev) => prev.filter((p) => p.id !== id))}
+          onRemoveListing={(id) => {
+            setComparedListings((prev) => prev.filter((item) => item.id !== id));
+          }}
+          onContactListing={(listing) => {
+            window.open(
+              `https://wa.me/919876543210?text=${encodeURIComponent(`Hi, I am inquiring about ${listing.title} on UrbanMate.`)}`,
+              '_blank'
+            );
+          }}
         />
       )}
     </div>
