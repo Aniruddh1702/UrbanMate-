@@ -1,4 +1,8 @@
 /** @type {import('next').NextConfig} */
+const backendHost =
+  process.env.INTERNAL_BACKEND_URL ||
+  (process.env.NODE_ENV === 'production' ? 'http://backend:5000' : 'http://localhost:5000');
+
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
@@ -7,11 +11,10 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:5000/api/:path*',
+        destination: `${backendHost}/api/:path*`,
       },
     ];
   },
 };
 
 export default nextConfig;
-
