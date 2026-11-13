@@ -45,3 +45,4 @@ export interface AIProviderAdapter {
     tools: ToolDefinition[]
   ): Promise<AIProviderResponse>;
 }
+

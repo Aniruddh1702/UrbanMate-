@@ -32,3 +32,4 @@ router.post(
 );
 
 export const aiRoutes = router;
+

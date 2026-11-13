@@ -50,3 +50,4 @@ export class MockAIAdapter implements AIProviderAdapter {
     };
   }
 }
+

@@ -14,3 +14,4 @@ router.patch('/users/:id/role', adminController.updateRole);
 router.patch('/users/:id/status', adminController.updateStatus);
 
 export const adminRoutes = router;
+

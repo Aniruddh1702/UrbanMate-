@@ -1,0 +1,150 @@
+import {
+  ApiResponseSuccess,
+  ApiResponseError,
+  CityDTO,
+  CollegeDTO,
+  AccommodationListingDTO,
+  AccommodationFilterQuery,
+  ServiceListingDTO,
+  ServiceFilterQuery,
+  SavedItemDTO,
+  AIChatRequestDTO,
+  AIChatResponseDTO,
+  TransportRouteDTO,
+  UserDTO,
+  AuthResponseData,
+  StudentProfileDTO,
+} from '@urbanmate/shared';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+class ApiError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly details?: unknown
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const url = `${API_BASE}${endpoint}`;
+  const headers = new Headers(options.headers);
+
+  if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  // Inject token if stored in localStorage
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('urbanmate_token');
+    if (token && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    credentials: 'include', // for cookies
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || !data.success) {
+    const err = data as ApiResponseError;
+    throw new ApiError(
+      err?.error?.code || 'UNKNOWN_ERROR',
+      err?.error?.message || 'An unexpected error occurred',
+      err?.error?.details
+    );
+  }
+
+  return (data as ApiResponseSuccess<T>).data;
+}
+
+export const api = {
+  auth: {
+    login: (credentials: { email: string; password: string }) =>
+      request<AuthResponseData>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(credentials),
+      }),
+    register: (payload: { email: string; password: string; fullName: string }) =>
+      request<AuthResponseData>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    getMe: () => request<UserDTO>('/auth/me'),
+    logout: () => request<{ message: string }>('/auth/logout', { method: 'POST' }),
+  },
+  profile: {
+    get: () => request<StudentProfileDTO>('/profile'),
+    update: (data: Partial<StudentProfileDTO>) =>
+      request<StudentProfileDTO>('/profile', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+  },
+  locations: {
+    getCities: () => request<CityDTO[]>('/cities'),
+    getColleges: (cityId?: string) =>
+      request<CollegeDTO[]>(`/colleges${cityId ? `?cityId=${cityId}` : ''}`),
+  },
+  accommodations: {
+    search: (filters: Partial<AccommodationFilterQuery> = {}) => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, val]) => {
+        if (val !== undefined && val !== null) {
+          params.append(key, String(val));
+        }
+      });
+      return request<AccommodationListingDTO[]>(`/accommodations?${params.toString()}`);
+    },
+    getById: (id: string) => request<AccommodationListingDTO>(`/accommodations/${id}`),
+    compare: (listingIds: string[]) =>
+      request<AccommodationListingDTO[]>('/accommodations/compare', {
+        method: 'POST',
+        body: JSON.stringify({ listingIds }),
+      }),
+  },
+  services: {
+    search: (filters: Partial<ServiceFilterQuery> = {}) => {
+      const params = new URLSearchParams();
+      Object.entries(filters).forEach(([key, val]) => {
+        if (val !== undefined && val !== null) {
+          params.append(key, String(val));
+        }
+      });
+      return request<ServiceListingDTO[]>(`/services?${params.toString()}`);
+    },
+  },
+  saved: {
+    getAll: () => request<SavedItemDTO[]>('/saved'),
+    save: (itemType: 'accommodation' | 'service', itemId: string) =>
+      request<{ message: string; saved: boolean }>('/saved', {
+        method: 'POST',
+        body: JSON.stringify({ itemType, itemId }),
+      }),
+    remove: (itemType: 'accommodation' | 'service', itemId: string) =>
+      request<{ message: string; saved: boolean }>(`/saved/${itemType}/${itemId}`, {
+        method: 'DELETE',
+      }),
+  },
+  transport: {
+    getGuidance: (collegeId: string, originLocality?: string) => {
+      const params = new URLSearchParams({ collegeId });
+      if (originLocality) params.append('originLocality', originLocality);
+      return request<TransportRouteDTO[]>(`/transport?${params.toString()}`);
+    },
+  },
+  ai: {
+    chat: (payload: AIChatRequestDTO) =>
+      request<AIChatResponseDTO>('/ai/chat', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+  },
+};
