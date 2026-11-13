@@ -11,3 +11,4 @@ export interface SavedItemDTO {
   itemDetails?: Record<string, unknown>;
   createdAt: string;
 }
+

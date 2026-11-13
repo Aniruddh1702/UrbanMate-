@@ -34,3 +34,4 @@ router.patch('/:id', authenticate, serviceController.update);
 router.delete('/:id', authenticate, serviceController.delete);
 
 export const serviceRoutes = router;
+

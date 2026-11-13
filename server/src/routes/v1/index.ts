@@ -8,6 +8,8 @@ import { collegeRoutes } from './collegeRoutes.js';
 import { accommodationRoutes } from './accommodationRoutes.js';
 import { serviceRoutes } from './serviceRoutes.js';
 import { savedItemRoutes } from './savedItemRoutes.js';
+import { reportRoutes } from './reportRoutes.js';
+import { transportRoutes } from './transportRoutes.js';
 
 const router = Router();
 
@@ -20,5 +22,7 @@ router.use('/colleges', collegeRoutes);
 router.use('/accommodations', accommodationRoutes);
 router.use('/services', serviceRoutes);
 router.use('/saved', savedItemRoutes);
+router.use('/reports', reportRoutes);
+router.use('/transport', transportRoutes);
 
 export const v1Router = router;

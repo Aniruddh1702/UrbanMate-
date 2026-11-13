@@ -38,3 +38,4 @@ savedItemSchema.index(
 );
 
 export const SavedItem = model<ISavedItem>('SavedItem', savedItemSchema);
+
