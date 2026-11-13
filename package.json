@@ -1,0 +1,27 @@
+{
+  "name": "urbanmate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UrbanMate — Your buddy in every new city",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=server",
+    "build:shared": "npm run build --workspace=@urbanmate/shared",
+    "build:server": "npm run build --workspace=server",
+    "test:server": "npm run test --workspace=server",
+    "lint:server": "npm run lint --workspace=server",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "keywords": [
+    "student-relocation",
+    "city-companion",
+    "pg-discovery",
+    "ai-buddy"
+  ],
+  "author": "UrbanMate Engineering",
+  "license": "UNLICENSED"
+}
