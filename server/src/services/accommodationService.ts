@@ -141,3 +141,4 @@ export class AccommodationService {
 }
 
 export const accommodationService = new AccommodationService();
+

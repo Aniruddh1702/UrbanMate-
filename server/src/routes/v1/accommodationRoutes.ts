@@ -57,3 +57,4 @@ router.post(
 );
 
 export const accommodationRoutes = router;
+

@@ -175,3 +175,4 @@ export class AccommodationController {
 }
 
 export const accommodationController = new AccommodationController();
+

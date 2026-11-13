@@ -189,3 +189,4 @@ describe('Accommodation Endpoints (/api/v1/accommodations)', () => {
     });
   });
 });
+

@@ -261,3 +261,4 @@ export class AccommodationRepository {
 }
 
 export const accommodationRepository = new AccommodationRepository();
+
