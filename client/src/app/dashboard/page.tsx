@@ -726,93 +726,146 @@ export default function StudentAppDashboard() {
           {/* SECTION 1: DASHBOARD COMMAND CENTER */}
           {activeSection === 'dashboard' && (
             <div className="space-y-8 max-w-7xl mx-auto">
-              {/* Personalized Editorial Welcome Banner */}
-              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0D4744] via-[#0D4744] to-[#135E5B] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm relative overflow-hidden">
-                <div className="relative z-10 max-w-xl">
+              {/* Personalized Editorial Welcome Banner with Campus Context */}
+              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#0D4744] via-[#0D4744] to-[#135E5B] text-white shadow-sm relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div className="relative z-10 max-w-2xl">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-bold mb-3 backdrop-blur-xs">
                     <Sparkles className="w-3.5 h-3.5 text-[#E06D3B]" />
-                    <span>Student Relocation Command Deck</span>
+                    <span>{selectedCity} Student Workspace</span>
+                    <span className="text-white/40">•</span>
+                    <span className="text-emerald-300">Fall Semester 2026</span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
-                    Welcome back, {currentUser?.fullName || 'Student'}
+                    Welcome to {selectedCity}, {currentUser?.fullName?.split(' ')[0] || 'Student'}!
                   </h2>
                   <p className="text-xs sm:text-sm text-[#A3D9D5] leading-relaxed">
-                    Exploring verified student accommodations near <strong className="text-white">{editCollege}</strong>. You have completed {readinessChecklist.filter((c) => c.done).length} of 5 relocation milestones before your semester starts.
+                    You are exploring verified living near <strong className="text-white">{editCollege.split('(')[0].trim()}</strong>. Discover verified student PGs with zero brokerage, set up daily tiffin meals, and plan safe campus commutes.
                   </p>
                 </div>
 
-                <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3">
+                <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3 shrink-0">
                   <button
                     onClick={() => setActiveSection('accommodations')}
-                    className="px-5 py-2.5 rounded-xl bg-white text-[#0D4744] font-extrabold text-xs shadow-xs hover:bg-stone-50 transition active:scale-95"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white text-[#0D4744] font-extrabold text-xs shadow-xs hover:bg-stone-50 transition active:scale-95"
                   >
                     Browse Verified PGs
                   </button>
                   <button
                     onClick={() => {
                       setActiveSection('ai-buddy');
-                      handleSendChat('What are the safest and most convenient student areas near my campus?');
+                      handleSendChat('What are the top verified PGs and tiffin options near my campus?');
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[#E06D3B] text-white font-extrabold text-xs shadow-xs hover:bg-[#c95d2f] transition active:scale-95 flex items-center gap-1.5"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E06D3B] text-white font-extrabold text-xs shadow-xs hover:bg-[#c95d2f] transition active:scale-95 flex items-center justify-center gap-1.5"
                   >
                     <Bot className="w-4 h-4" />
-                    <span>Ask AI Relocation Buddy</span>
+                    <span>Ask AI Buddy</span>
                   </button>
                 </div>
               </div>
 
-              {/* Relocation Readiness Scorecard */}
-              <div className="p-6 rounded-3xl bg-white border border-[#E8E4DC] shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-[#1A1A1A]">
-                      Relocation Readiness Checklist
-                    </h3>
-                    <span className="text-xs text-stone-500">
-                      Essential verification steps before arriving on campus.
-                    </span>
-                  </div>
-                  <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#0D4744]/10 text-[#0D4744]">
-                    {readinessScore}% Complete
-                  </span>
+              {/* Editorial 2-Column Grid: City Spatial Radar (8 cols) + Relocation Roadmap (4 cols) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left 8 Cols: Architectural Campus Spatial Deck */}
+                <div className="lg:col-span-8">
+                  <CampusSpatialDeck
+                    collegeName={editCollege}
+                    onExploreAccommodations={() => setActiveSection('accommodations')}
+                    onAskAIBuddy={(prompt) => {
+                      setActiveSection('ai-buddy');
+                      handleSendChat(prompt);
+                    }}
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                  {readinessChecklist.map((step) => (
-                    <div
-                      key={step.id}
-                      className={`p-3.5 rounded-2xl border flex items-center gap-3 transition ${
-                        step.done
-                          ? 'bg-[#FBF9F5] border-[#E8E4DC] text-stone-800'
-                          : 'bg-white border-dashed border-stone-300 text-stone-400'
-                      }`}
-                    >
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                          step.done
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-stone-100 text-stone-300'
-                        }`}
-                      >
-                        <Check className="w-3.5 h-3.5" />
+                {/* Right 4 Cols: Relocation Roadmap & Senior Buddy Quick Dock */}
+                <div className="lg:col-span-4 space-y-6">
+                  {/* Relocation Readiness Milestone Card */}
+                  <div className="p-6 rounded-3xl bg-white border border-[#E8E4DC] shadow-xs">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 className="text-sm font-extrabold text-[#1A1A1A]">
+                          Relocation Roadmap
+                        </h3>
+                        <span className="text-[11px] text-stone-500">
+                          {readinessChecklist.filter((c) => c.done).length} of 5 milestones verified
+                        </span>
                       </div>
-                      <span className="text-xs font-bold leading-snug">{step.label}</span>
+                      <span className="text-xs font-black px-2.5 py-1 rounded-full bg-[#0D4744]/10 text-[#0D4744]">
+                        {readinessScore}%
+                      </span>
                     </div>
-                  ))}
+
+                    {/* Progress Bar */}
+                    <div className="w-full h-2 rounded-full bg-[#F5F2EB] overflow-hidden mb-4 border border-[#E8E4DC]">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#0D4744] to-[#E06D3B] rounded-full transition-all duration-500"
+                        style={{ width: `${readinessScore}%` }}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      {readinessChecklist.map((step) => (
+                        <div
+                          key={step.id}
+                          className={`p-2.5 rounded-xl border flex items-center gap-2.5 transition text-xs ${
+                            step.done
+                              ? 'bg-[#FBF9F5] border-[#E8E4DC] text-stone-800'
+                              : 'bg-white border-dashed border-stone-200 text-stone-400'
+                          }`}
+                        >
+                          <div
+                            className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
+                              step.done ? 'bg-emerald-500 text-white' : 'bg-stone-100 text-stone-300'
+                            }`}
+                          >
+                            <Check className="w-3 h-3" />
+                          </div>
+                          <span className="font-semibold truncate">{step.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Quick AI Companion Dock */}
+                  <div className="p-6 rounded-3xl bg-gradient-to-br from-[#FBF9F5] to-white border border-[#E8E4DC] shadow-xs">
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <div className="w-8 h-8 rounded-xl bg-[#0D4744] text-white flex items-center justify-center">
+                        <Bot className="w-4 h-4 text-[#E06D3B]" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-extrabold text-[#1A1A1A]">AI Relocation Senior</h4>
+                        <span className="text-[10px] text-stone-500">Grounded in verified campus data</span>
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-stone-600 mb-3 leading-relaxed">
+                      Need quick advice on room deposits, warden curfews, or campus transit passes?
+                    </p>
+
+                    <div className="space-y-1.5">
+                      {[
+                        'Verified PGs near Gate 2 under ₹12,000',
+                        'Which tiffin services deliver to SG Palya?',
+                        'Is Hosur Road safe after 10 PM?',
+                      ].map((prompt, i) => (
+                        <button
+                          key={i}
+                          onClick={() => {
+                            setActiveSection('ai-buddy');
+                            handleSendChat(prompt);
+                          }}
+                          className="w-full text-left p-2 rounded-xl bg-white hover:bg-[#F5F2EB] border border-[#E8E4DC] text-[11px] font-semibold text-stone-700 transition flex items-center justify-between group"
+                        >
+                          <span className="truncate">{prompt}</span>
+                          <ChevronRight className="w-3 h-3 text-stone-400 group-hover:text-[#0D4744] shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Architectural Campus Spatial Radar Deck */}
-              <CampusSpatialDeck
-                collegeName={editCollege}
-                onExploreAccommodations={() => setActiveSection('accommodations')}
-                onAskAIBuddy={(prompt) => {
-                  setActiveSection('ai-buddy');
-                  handleSendChat(prompt);
-                }}
-              />
-
-              {/* Verified Accommodations Spotlight */}
+              {/* Row 2: Verified Accommodations Spotlight */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -846,7 +899,7 @@ export default function StudentAppDashboard() {
                 </div>
               </div>
 
-              {/* Daily Essentials & Transit Quick Tiles */}
+              {/* Row 3: Daily Essentials & Transit Quick Tiles */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div
                   onClick={() => setActiveSection('accommodations')}
@@ -1061,133 +1114,218 @@ export default function StudentAppDashboard() {
 
           {/* SECTION 7: MY PROFILE & LIFESTYLE DNA */}
           {activeSection === 'profile' && (
-            <div className="max-w-4xl mx-auto rounded-3xl bg-white border border-[#E8E4DC] p-8 shadow-xs">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#E8E4DC]">
-                <div>
-                  <h2 className="text-xl font-extrabold text-[#1A1A1A]">Student Profile & Lifestyle DNA</h2>
-                  <p className="text-xs text-stone-500 mt-1">
-                    Your preferences customize AI Buddy recommendations and roommate matching.
-                  </p>
+            <div className="max-w-5xl mx-auto space-y-8">
+              {/* Profile Cover & Header Card */}
+              <div className="rounded-3xl bg-white border border-[#E8E4DC] overflow-hidden shadow-xs">
+                {/* Cover Photo */}
+                <div className="relative h-48 sm:h-56 w-full bg-stone-200 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1600&q=80"
+                    alt="Campus Cover"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <div className="absolute top-4 right-4 flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-white/95 text-[#0D4744] shadow-xs backdrop-blur-xs flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Verified Student ID</span>
+                    </span>
+                  </div>
                 </div>
-                {profileSaveSuccess && (
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Saved!</span>
-                  </span>
-                )}
+
+                {/* Profile Identity Bar */}
+                <div className="p-6 sm:p-8 pt-0 relative flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-16 sm:-mt-20">
+                  <div className="flex items-end gap-4">
+                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-[#0D4744] text-white border-4 border-white shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black shrink-0 relative overflow-hidden">
+                      {currentUser?.fullName ? currentUser.fullName[0].toUpperCase() : 'A'}
+                      <div className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white" />
+                    </div>
+
+                    <div className="mb-1">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1A1A1A]">
+                          {currentUser?.fullName || 'Alex Sharma'}
+                        </h2>
+                        <span className="px-2 py-0.5 rounded-md bg-[#0D4744]/10 text-[#0D4744] text-[10px] font-bold">
+                          Student
+                        </span>
+                      </div>
+                      <p className="text-xs text-stone-500 flex items-center gap-1.5 mt-0.5">
+                        <span>{currentUser?.email || 'student@urbanmate.app'}</span>
+                        <span>•</span>
+                        <span className="text-[#0D4744] font-semibold">{selectedCity} District</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {profileSaveSuccess && (
+                      <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Preferences Saved</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
 
+              {/* Profile Details & Preferences Form */}
               <form onSubmit={handleSaveProfile} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">College Campus</label>
-                    <input
-                      type="text"
-                      value={editCollege}
-                      onChange={(e) => setEditCollege(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] text-xs font-medium focus:outline-none bg-[#FBF9F5]"
-                      placeholder="e.g. Christ University"
-                    />
+                {/* 1. Education & Campus Information */}
+                <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-xs space-y-4">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8E4DC]">
+                    <div className="w-8 h-8 rounded-xl bg-[#0D4744]/10 text-[#0D4744] flex items-center justify-center">
+                      <Building2 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#1A1A1A]">Academic & Campus Details</h3>
+                      <p className="text-[11px] text-stone-500">Your university enrollment determines campus proximity matching.</p>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Academic Course / Major</label>
-                    <input
-                      type="text"
-                      value={editCourse}
-                      onChange={(e) => setEditCourse(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] text-xs font-medium focus:outline-none bg-[#FBF9F5]"
-                      placeholder="e.g. B.Tech Computer Science"
-                    />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Enrolled College / University</label>
+                      <input
+                        type="text"
+                        value={editCollege}
+                        onChange={(e) => setEditCollege(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] text-xs font-medium focus:outline-none bg-[#FBF9F5]"
+                        placeholder="e.g. Christ University (Central Campus)"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Course & Major</label>
+                      <input
+                        type="text"
+                        value={editCourse}
+                        onChange={(e) => setEditCourse(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#E8E4DC] focus:border-[#0D4744] text-xs font-medium focus:outline-none bg-[#FBF9F5]"
+                        placeholder="e.g. B.Tech Computer Science"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Budget Slider */}
-                <div>
-                  <div className="flex justify-between items-center text-xs font-bold mb-2">
-                    <span className="text-stone-700">Monthly Accommodation Budget</span>
-                    <span className="text-[#0D4744]">₹{editMinRent.toLocaleString('en-IN')} – ₹{editMaxRent.toLocaleString('en-IN')} / month</span>
+                {/* 2. Relocation Budget & Housing Preferences */}
+                <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-xs space-y-4">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8E4DC]">
+                    <div className="w-8 h-8 rounded-xl bg-[#E06D3B]/10 text-[#E06D3B] flex items-center justify-center">
+                      <DollarSign className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#1A1A1A]">Relocation Budget & Sharing DNA</h3>
+                      <p className="text-[11px] text-stone-500">Customizes price filtering and roommate discovery.</p>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <input
-                      type="range"
-                      min={5000}
-                      max={25000}
-                      step={500}
-                      value={editMinRent}
-                      onChange={(e) => setEditMinRent(Number(e.target.value))}
-                      className="w-full accent-[#0D4744]"
-                    />
-                    <input
-                      type="range"
-                      min={8000}
-                      max={35000}
-                      step={500}
-                      value={editMaxRent}
-                      onChange={(e) => setEditMaxRent(Number(e.target.value))}
-                      className="w-full accent-[#E06D3B]"
-                    />
+
+                  <div>
+                    <div className="flex justify-between items-center text-xs font-bold mb-2 pt-2">
+                      <span className="text-stone-700">Monthly Rent Range</span>
+                      <span className="text-[#0D4744] font-extrabold">₹{editMinRent.toLocaleString('en-IN')} – ₹{editMaxRent.toLocaleString('en-IN')} / month</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <span className="text-[10px] text-stone-500 block mb-1">Min Rent: ₹{editMinRent.toLocaleString()}</span>
+                        <input
+                          type="range"
+                          min={5000}
+                          max={25000}
+                          step={500}
+                          value={editMinRent}
+                          onChange={(e) => setEditMinRent(Number(e.target.value))}
+                          className="w-full accent-[#0D4744]"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-stone-500 block mb-1">Max Rent: ₹{editMaxRent.toLocaleString()}</span>
+                        <input
+                          type="range"
+                          min={8000}
+                          max={35000}
+                          step={500}
+                          value={editMaxRent}
+                          onChange={(e) => setEditMaxRent(Number(e.target.value))}
+                          className="w-full accent-[#E06D3B]"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Lifestyle DNA */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Dietary Preference</label>
-                    <select
-                      value={editDiet}
-                      onChange={(e) => setEditDiet(e.target.value as DietaryPreference)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
-                    >
-                      <option value={DietaryPreference.VEGETARIAN}>Vegetarian</option>
-                      <option value={DietaryPreference.NON_VEGETARIAN}>Non-Vegetarian</option>
-                      <option value={DietaryPreference.VEGAN}>Vegan</option>
-                      <option value={DietaryPreference.JAIN}>Jain</option>
-                      <option value={DietaryPreference.ANY}>Any / Flexible</option>
-                    </select>
+                {/* 3. Lifestyle DNA & Roommate Compatibility */}
+                <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8E4DC] shadow-xs space-y-4">
+                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#E8E4DC]">
+                    <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#1A1A1A]">Lifestyle DNA & Roommate Match</h3>
+                      <p className="text-[11px] text-stone-500">Helps match with compatible roommates and student communities.</p>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Sleep Schedule</label>
-                    <select
-                      value={editSleep}
-                      onChange={(e) => setEditSleep(e.target.value as SleepSchedule)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
-                    >
-                      <option value={SleepSchedule.EARLY_BIRD}>Early Bird (Sleep by 10 PM)</option>
-                      <option value={SleepSchedule.NIGHT_OWL}>Night Owl (Late study)</option>
-                      <option value={SleepSchedule.FLEXIBLE}>Flexible Schedule</option>
-                    </select>
-                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Dietary Preference</label>
+                      <select
+                        value={editDiet}
+                        onChange={(e) => setEditDiet(e.target.value as DietaryPreference)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
+                      >
+                        <option value={DietaryPreference.VEGETARIAN}>Vegetarian</option>
+                        <option value={DietaryPreference.NON_VEGETARIAN}>Non-Vegetarian</option>
+                        <option value={DietaryPreference.VEGAN}>Vegan</option>
+                        <option value={DietaryPreference.JAIN}>Jain</option>
+                        <option value={DietaryPreference.ANY}>Any / Flexible</option>
+                      </select>
+                    </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 mb-1.5">Cleanliness Standard</label>
-                    <select
-                      value={editCleanliness}
-                      onChange={(e) => setEditCleanliness(e.target.value as CleanlinessStandard)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
-                    >
-                      <option value={CleanlinessStandard.STRICT}>Strict / Pristine</option>
-                      <option value={CleanlinessStandard.MODERATE}>Moderate / Normal</option>
-                      <option value={CleanlinessStandard.RELAXED}>Relaxed</option>
-                    </select>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Sleep Schedule</label>
+                      <select
+                        value={editSleep}
+                        onChange={(e) => setEditSleep(e.target.value as SleepSchedule)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
+                      >
+                        <option value={SleepSchedule.EARLY_BIRD}>Early Bird (Sleep by 10 PM)</option>
+                        <option value={SleepSchedule.NIGHT_OWL}>Night Owl (Late study)</option>
+                        <option value={SleepSchedule.FLEXIBLE}>Flexible Schedule</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1.5">Cleanliness Standard</label>
+                      <select
+                        value={editCleanliness}
+                        onChange={(e) => setEditCleanliness(e.target.value as CleanlinessStandard)}
+                        className="w-full px-3 py-2.5 rounded-xl border border-[#E8E4DC] text-xs font-semibold bg-[#FBF9F5] focus:outline-none focus:border-[#0D4744]"
+                      >
+                        <option value={CleanlinessStandard.STRICT}>Strict / Pristine</option>
+                        <option value={CleanlinessStandard.MODERATE}>Moderate / Normal</option>
+                        <option value={CleanlinessStandard.RELAXED}>Relaxed</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#E8E4DC] flex justify-end">
+                {/* Save Profile Button Bar */}
+                <div className="flex justify-end pt-2">
                   <button
                     type="submit"
                     disabled={profileSaving}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-bold shadow transition active:scale-98 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0D4744] hover:bg-[#093533] text-white text-xs font-extrabold shadow-sm transition active:scale-98 disabled:opacity-50"
                   >
                     {profileSaving ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                         <span>Updating Profile...</span>
                       </>
                     ) : (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#E06D3B]" />
-                        <span>Save Preferences</span>
+                        <Check className="w-4 h-4 text-[#E06D3B]" />
+                        <span>Save Profile & Lifestyle DNA</span>
                       </>
                     )}
                   </button>
