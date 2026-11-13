@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Bus, Navigation, Clock, ShieldCheck, IndianRupee, Footprints, Train } from 'lucide-react';
+import { Bus, Navigation, Clock, ShieldCheck, IndianRupee, Footprints, Train, PhoneCall, AlertTriangle, LifeBuoy } from 'lucide-react';
 
 interface TransitOption {
   id: string;
@@ -120,6 +120,45 @@ export default function CampusTransitWidget() {
               <option value="PES">PES University</option>
               <option value="Joseph">St. Joseph&apos;s University</option>
             </select>
+          </div>
+        </div>
+
+        {/* Campus Night Safety & SOS Dispatch Deck */}
+        <div className="mb-8 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-950 via-[#0D4744] to-[#135E5B] text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300 text-[11px] font-bold mb-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>24/7 Verified Campus Safety Net</span>
+            </div>
+            <h3 className="text-lg font-extrabold tracking-tight mb-1">
+              Late Night Commute & Emergency SOS
+            </h3>
+            <p className="text-xs text-[#A3D9D5] leading-relaxed">
+              Main gates have round-the-clock security wardens. If you ever feel unsafe commuting after 10 PM, access our direct campus hotlines and police assistance points.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="tel:112"
+              className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
+            >
+              <PhoneCall className="w-3.5 h-3.5" />
+              <span>National SOS (112)</span>
+            </a>
+            <a
+              href="tel:1091"
+              className="px-3.5 py-2 rounded-xl bg-white text-[#0D4744] hover:bg-stone-100 font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Women Helpline (1091)</span>
+            </a>
+            <a
+              href="tel:+918040129100"
+              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center gap-1.5 border border-white/20 transition-colors"
+            >
+              <span>Campus Security Booth</span>
+            </a>
           </div>
         </div>
 
