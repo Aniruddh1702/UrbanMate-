@@ -12,13 +12,8 @@ import {
   MessageCircle, 
   Check, 
   Bookmark, 
-  Layers, 
   LayoutGrid, 
-  Map as MapIcon,
-  DollarSign,
-  ChevronRight,
-  Sparkles,
-  Share2
+  Layers 
 } from 'lucide-react';
 import { AccommodationListingDTO, Amenity, TargetGender } from '@urbanmate/shared';
 import AccommodationCard from './AccommodationCard';
@@ -113,22 +108,22 @@ export default function AccommodationExplorer({
   return (
     <div className="space-y-6">
       {/* Search & Filter Control Bar */}
-      <div className="editorial-card p-5 bg-white space-y-4">
+      <div className="serko-surface p-6 bg-white space-y-4">
         {/* Top Search & Gender Row */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-skyBrand-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by neighborhood, road, PG name, or landmark (e.g. SG Palya, Koramangala)..."
-              className="w-full pl-10 pr-4 py-2.5 text-xs bg-sand-50 border border-sand-300 rounded-lg focus:outline-none focus:border-terracotta text-ink placeholder:text-ink-400"
+              className="w-full pl-11 pr-4 py-3 text-xs bg-skyBrand-50/60 border border-skyBrand-100 rounded-2xl focus:outline-none focus:border-skyBrand-400 text-navyText placeholder:text-navyText-400 font-medium"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-navyText-400 hover:text-navyText"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -136,9 +131,9 @@ export default function AccommodationExplorer({
           </div>
 
           {/* Gender Tabs */}
-          <div className="flex items-center gap-1 p-1 bg-sand-100 rounded-lg border border-sand-200">
+          <div className="flex items-center gap-1 p-1 bg-skyBrand-50/80 rounded-2xl border border-skyBrand-100">
             {[
-              { id: 'all', label: 'All Housing' },
+              { id: 'all', label: 'All Stays' },
               { id: TargetGender.BOYS, label: 'Boys' },
               { id: TargetGender.GIRLS, label: 'Girls' },
               { id: TargetGender.CO_ED, label: 'Co-Living' },
@@ -146,10 +141,10 @@ export default function AccommodationExplorer({
               <button
                 key={tab.id}
                 onClick={() => setSelectedGender(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+                className={`px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
                   selectedGender === tab.id
-                    ? 'bg-ink text-sand-100 shadow-sm'
-                    : 'text-ink-600 hover:text-ink hover:bg-sand-200'
+                    ? 'bg-skyBrand-500 text-white shadow-sm'
+                    : 'text-navyText-600 hover:text-navyText hover:bg-white'
                 }`}
               >
                 {tab.label}
@@ -158,11 +153,11 @@ export default function AccommodationExplorer({
           </div>
 
           {/* View toggle */}
-          <div className="hidden sm:flex items-center gap-1 border-l border-sand-200 pl-3">
+          <div className="hidden sm:flex items-center gap-1 border-l border-skyBrand-100 pl-3">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-lg transition-colors ${
-                viewMode === 'grid' ? 'bg-sand-200 text-ink' : 'text-ink-400 hover:text-ink'
+              className={`p-2 rounded-xl transition-colors ${
+                viewMode === 'grid' ? 'bg-skyBrand-500 text-white' : 'text-navyText-400 hover:text-navyText'
               }`}
               title="Grid View"
             >
@@ -170,10 +165,10 @@ export default function AccommodationExplorer({
             </button>
             <button
               onClick={() => setViewMode('split')}
-              className={`p-2 rounded-lg transition-colors ${
-                viewMode === 'split' ? 'bg-sand-200 text-ink' : 'text-ink-400 hover:text-ink'
+              className={`p-2 rounded-xl transition-colors ${
+                viewMode === 'split' ? 'bg-skyBrand-500 text-white' : 'text-navyText-400 hover:text-navyText'
               }`}
-              title="Editorial Split View"
+              title="Split View"
             >
               <Layers className="w-4 h-4" />
             </button>
@@ -181,10 +176,10 @@ export default function AccommodationExplorer({
         </div>
 
         {/* Filters Row: Budget Slider & Amenity Chips */}
-        <div className="pt-3 border-t border-sand-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div className="pt-3 border-t border-skyBrand-50 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           {/* Budget slider */}
-          <div className="flex items-center gap-3 w-full lg:w-72">
-            <span className="text-xs font-semibold text-ink whitespace-nowrap">
+          <div className="flex items-center gap-3 w-full lg:w-80">
+            <span className="text-xs font-bold text-navyText whitespace-nowrap">
               Max Rent:
             </span>
             <input
@@ -196,7 +191,7 @@ export default function AccommodationExplorer({
               onChange={(e) => setMaxBudget(Number(e.target.value))}
               className="w-full cursor-pointer"
             />
-            <span className="text-xs font-serif font-bold text-terracotta whitespace-nowrap">
+            <span className="font-heading text-xs font-extrabold text-skyBrand-600 whitespace-nowrap">
               ₹{maxBudget.toLocaleString('en-IN')}
             </span>
           </div>
@@ -206,7 +201,7 @@ export default function AccommodationExplorer({
             {[
               { id: Amenity.WIFI, label: 'WiFi' },
               { id: Amenity.AC, label: 'AC' },
-              { id: Amenity.FOOD_INCLUDED, label: 'Food Mess' },
+              { id: Amenity.FOOD_INCLUDED, label: 'Mess Food' },
               { id: Amenity.ATTACHED_WASHROOM, label: 'Attached Bath' },
               { id: Amenity.LAUNDRY, label: 'Laundry' },
               { id: Amenity.BIOMETRIC, label: 'Biometric' },
@@ -216,29 +211,28 @@ export default function AccommodationExplorer({
                 <button
                   key={amenity.id}
                   onClick={() => toggleAmenity(amenity.id)}
-                  className={`px-2.5 py-1 text-xs rounded-md border transition-all flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 text-xs rounded-xl border transition-all flex items-center gap-1.5 font-semibold ${
                     active
-                      ? 'bg-terracotta-50 border-terracotta text-terracotta-700 font-medium'
-                      : 'bg-white border-sand-300 text-ink-600 hover:border-sand-400'
+                      ? 'bg-skyBrand-500 border-skyBrand-500 text-white shadow-sm'
+                      : 'bg-white border-skyBrand-100 text-navyText-600 hover:border-skyBrand-300'
                   }`}
                 >
-                  {active && <Check className="w-3 h-3 text-terracotta" />}
+                  {active && <Check className="w-3 h-3 text-white" />}
                   <span>{amenity.label}</span>
                 </button>
               );
             })}
 
-            {/* Verified stay toggle */}
             <button
               onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`px-2.5 py-1 text-xs rounded-md border transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 text-xs rounded-xl border transition-all flex items-center gap-1.5 font-semibold ${
                 verifiedOnly
-                  ? 'bg-sage-50 border-sage text-sage-700 font-medium'
-                  : 'bg-white border-sand-300 text-ink-600 hover:border-sand-400'
+                  ? 'bg-emerald-500 border-emerald-500 text-white shadow-sm'
+                  : 'bg-white border-skyBrand-100 text-navyText-600 hover:border-skyBrand-300'
               }`}
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-sage" />
-              <span>Verified Only</span>
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Verified Stays Only</span>
             </button>
           </div>
         </div>
@@ -247,18 +241,18 @@ export default function AccommodationExplorer({
       {/* Results Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-serif text-2xl font-bold text-ink">
-            Available Student Residences
+          <h2 className="font-heading text-2xl font-extrabold text-navyText">
+            Verified Student Accommodations
           </h2>
-          <p className="text-xs text-ink-500">
-            Showing {filteredListings.length} vetted properties near {selectedCollegeName}
+          <p className="text-xs text-navyText-500 font-medium">
+            Showing {filteredListings.length} vetted stays near {selectedCollegeName}
           </p>
         </div>
 
         {comparingListings.length > 0 && (
           <button
             onClick={() => setShowComparisonModal(true)}
-            className="flex items-center gap-2 px-3.5 py-1.5 bg-terracotta text-white rounded-lg text-xs font-semibold shadow-sm hover:bg-terracotta-600 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-skyBrand-500 text-white rounded-2xl text-xs font-bold shadow-sky-soft hover:bg-skyBrand-600 transition-colors"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Compare ({comparingListings.length}/3)</span>
@@ -268,13 +262,13 @@ export default function AccommodationExplorer({
 
       {/* Results Grid / Split */}
       {filteredListings.length === 0 ? (
-        <div className="editorial-card p-12 text-center bg-white">
-          <div className="w-12 h-12 rounded-full bg-sand-200 text-ink-500 flex items-center justify-center mx-auto mb-3">
+        <div className="serko-surface p-12 text-center bg-white">
+          <div className="w-12 h-12 rounded-2xl bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center mx-auto mb-3">
             <Search className="w-6 h-6" />
           </div>
-          <h3 className="font-serif text-lg font-bold text-ink mb-1">No residences match your criteria</h3>
-          <p className="text-xs text-ink-500 max-w-md mx-auto mb-4">
-            Try expanding your maximum rent slider or clearing some amenity filters to discover more properties.
+          <h3 className="font-heading text-lg font-bold text-navyText mb-1">No residences match your criteria</h3>
+          <p className="text-xs text-navyText-500 max-w-md mx-auto mb-4">
+            Try adjusting your maximum rent slider or clearing some amenity filters to discover more properties.
           </p>
           <button
             onClick={() => {
@@ -284,7 +278,7 @@ export default function AccommodationExplorer({
               setSelectedAmenities([]);
               setVerifiedOnly(false);
             }}
-            className="px-4 py-2 bg-ink text-sand-100 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors"
+            className="px-4 py-2 bg-skyBrand-500 text-white rounded-2xl text-xs font-bold hover:bg-skyBrand-600 transition-colors shadow-sm"
           >
             Reset All Filters
           </button>
@@ -314,25 +308,25 @@ export default function AccommodationExplorer({
         />
       )}
 
-      {/* Detailed Listing Modal / Drawer */}
+      {/* Detailed Listing Modal */}
       {inspectedListing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-sand-300 rounded-2xl shadow-modal max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navyText/60 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="bg-white border border-skyBrand-100 rounded-3xl shadow-modal-serko max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-sand-200 bg-sand-50">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-skyBrand-100 bg-skyBrand-50/50">
               <div className="flex items-center gap-3">
-                <span className="editorial-badge bg-sand-200 text-ink uppercase text-[10px]">
-                  {inspectedListing.targetGender} Residence
+                <span className="serko-pill bg-skyBrand-100 text-skyBrand-700 text-[10px] font-bold">
+                  {inspectedListing.targetGender.toUpperCase()} STAY
                 </span>
                 {inspectedListing.isVerified && (
-                  <span className="editorial-badge bg-sage-50 text-sage-700 border border-sage-200 text-[10px]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-sage" /> Vetted by UrbanMate
+                  <span className="serko-pill bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Verified by UrbanMate
                   </span>
                 )}
               </div>
               <button
                 onClick={() => setInspectedListing(null)}
-                className="p-1.5 text-ink-500 hover:text-ink hover:bg-sand-200 rounded-lg transition-colors"
+                className="p-1.5 text-navyText-400 hover:text-navyText hover:bg-skyBrand-100 rounded-xl transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -341,8 +335,8 @@ export default function AccommodationExplorer({
             {/* Scrollable Content */}
             <div className="overflow-y-auto p-6 space-y-6">
               {/* Photo Showcase */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-xl overflow-hidden">
-                <div className="md:col-span-2 h-64 md:h-80 bg-sand-200">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-2xl overflow-hidden">
+                <div className="md:col-span-2 h-64 md:h-80 bg-skyBrand-50">
                   <img
                     src={inspectedListing.images?.[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'}
                     alt={inspectedListing.title}
@@ -350,14 +344,14 @@ export default function AccommodationExplorer({
                   />
                 </div>
                 <div className="flex flex-col gap-3 h-64 md:h-80">
-                  <div className="h-1/2 bg-sand-200 rounded-lg overflow-hidden">
+                  <div className="h-1/2 bg-skyBrand-50 rounded-2xl overflow-hidden">
                     <img
                       src={inspectedListing.images?.[1]?.url || 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=600&q=80'}
                       alt="Room Interior"
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <div className="h-1/2 bg-sand-200 rounded-lg overflow-hidden">
+                  <div className="h-1/2 bg-skyBrand-50 rounded-2xl overflow-hidden">
                     <img
                       src={inspectedListing.images?.[2]?.url || 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=80'}
                       alt="Common Area"
@@ -369,70 +363,64 @@ export default function AccommodationExplorer({
 
               {/* Title & Location */}
               <div>
-                <div className="flex items-center gap-1.5 text-xs text-ink-500 mb-1">
-                  <MapPin className="w-3.5 h-3.5 text-terracotta" />
+                <div className="flex items-center gap-1.5 text-xs text-navyText-500 mb-1 font-semibold">
+                  <MapPin className="w-3.5 h-3.5 text-skyBrand-500" />
                   <span>{inspectedListing.address || inspectedListing.locality}</span>
                 </div>
-                <h1 className="font-serif text-2xl md:text-3xl font-bold text-ink mb-2">
+                <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-navyText mb-2">
                   {inspectedListing.title}
                 </h1>
-                <p className="text-xs text-ink-600 leading-relaxed">
+                <p className="text-xs text-navyText-600 leading-relaxed font-medium">
                   {inspectedListing.description}
                 </p>
               </div>
 
               {/* Tariff Matrix */}
-              <div className="editorial-card p-4 bg-sand-50/50">
-                <h3 className="font-serif font-bold text-sm text-ink mb-3">Room Options & Monthly Tariffs</h3>
+              <div className="p-5 bg-skyBrand-50/60 rounded-3xl border border-skyBrand-100 space-y-3">
+                <h3 className="font-heading font-bold text-sm text-navyText">Room Occupancy & Tariffs</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-3 bg-white rounded-lg border border-sand-200">
-                    <span className="text-[10px] uppercase font-semibold text-ink-400 block">Single Occupancy</span>
-                    <span className="font-serif text-lg font-bold text-ink">
+                  <div className="p-3.5 bg-white rounded-2xl border border-skyBrand-100">
+                    <span className="text-[10px] uppercase font-bold text-navyText-400 block">Single Occupancy</span>
+                    <span className="font-heading text-lg font-extrabold text-navyText">
                       ₹{inspectedListing.pricing?.singleOccupancyPrice?.toLocaleString('en-IN') || '14,500'}
                     </span>
-                    <span className="text-[11px] text-ink-500 block">/month</span>
+                    <span className="text-[11px] text-navyText-500 block">/month</span>
                   </div>
-                  <div className="p-3 bg-white rounded-lg border border-sand-200">
-                    <span className="text-[10px] uppercase font-semibold text-ink-400 block">Double Sharing</span>
-                    <span className="font-serif text-lg font-bold text-ink">
+                  <div className="p-3.5 bg-white rounded-2xl border border-skyBrand-100">
+                    <span className="text-[10px] uppercase font-bold text-navyText-400 block">Double Sharing</span>
+                    <span className="font-heading text-lg font-extrabold text-navyText">
                       ₹{inspectedListing.pricing?.doubleOccupancyPrice?.toLocaleString('en-IN') || '9,500'}
                     </span>
-                    <span className="text-[11px] text-ink-500 block">/month</span>
+                    <span className="text-[11px] text-navyText-500 block">/month</span>
                   </div>
-                  <div className="p-3 bg-white rounded-lg border border-sand-200">
-                    <span className="text-[10px] uppercase font-semibold text-ink-400 block">Triple Sharing</span>
-                    <span className="font-serif text-lg font-bold text-ink">
+                  <div className="p-3.5 bg-white rounded-2xl border border-skyBrand-100">
+                    <span className="text-[10px] uppercase font-bold text-navyText-400 block">Triple Sharing</span>
+                    <span className="font-heading text-lg font-extrabold text-navyText">
                       ₹{inspectedListing.pricing?.tripleOccupancyPrice?.toLocaleString('en-IN') || '7,500'}
                     </span>
-                    <span className="text-[11px] text-ink-500 block">/month</span>
+                    <span className="text-[11px] text-navyText-500 block">/month</span>
                   </div>
                 </div>
 
-                <div className="mt-3 pt-3 border-t border-sand-200 flex flex-wrap items-center gap-6 text-xs text-ink-600">
+                <div className="pt-3 border-t border-skyBrand-100 flex flex-wrap items-center gap-6 text-xs text-navyText-600">
                   <div>
-                    <span className="text-ink-400">Security Deposit:</span>{' '}
-                    <span className="font-semibold text-ink">₹{inspectedListing.pricing?.securityDeposit?.toLocaleString('en-IN') || '15,000'}</span>
+                    <span className="text-navyText-400 font-medium">Security Deposit:</span>{' '}
+                    <span className="font-bold text-navyText">₹{inspectedListing.pricing?.securityDeposit?.toLocaleString('en-IN') || '15,000'}</span>
                   </div>
                   <div>
-                    <span className="text-ink-400">Notice Period:</span>{' '}
-                    <span className="font-semibold text-ink">{inspectedListing.pricing?.noticePeriodDays || 30} Days</span>
-                  </div>
-                  <div>
-                    <span className="text-ink-400">Electricity:</span>{' '}
-                    <span className="font-semibold text-ink">
-                      {inspectedListing.pricing?.electricityChargesExtra ? 'As per sub-meter' : 'Included in rent'}
-                    </span>
+                    <span className="text-navyText-400 font-medium">Notice Period:</span>{' '}
+                    <span className="font-bold text-navyText">{inspectedListing.pricing?.noticePeriodDays || 30} Days</span>
                   </div>
                 </div>
               </div>
 
-              {/* Verified Amenities */}
+              {/* Verified Facilities */}
               <div>
-                <h3 className="font-serif font-bold text-sm text-ink mb-2">Verified Facilities & Inclusions</h3>
+                <h3 className="font-heading font-bold text-sm text-navyText mb-2">Verified Facilities</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {inspectedListing.amenities?.map((amenity) => (
-                    <div key={amenity} className="flex items-center gap-2 text-xs text-ink-700 p-2 bg-sand-50 rounded-lg border border-sand-200">
-                      <Check className="w-3.5 h-3.5 text-sage" />
+                    <div key={amenity} className="flex items-center gap-2 text-xs font-semibold text-navyText-700 p-2.5 bg-skyBrand-50/60 rounded-xl border border-skyBrand-100">
+                      <Check className="w-3.5 h-3.5 text-skyBrand-500" />
                       <span className="capitalize">{amenity.replace('_', ' ')}</span>
                     </div>
                   ))}
@@ -440,34 +428,34 @@ export default function AccommodationExplorer({
               </div>
             </div>
 
-            {/* Sticky Modal Footer */}
-            <div className="px-6 py-4 border-t border-sand-200 bg-sand-50 flex items-center justify-between">
+            {/* Modal Footer */}
+            <div className="px-6 py-4 border-t border-skyBrand-100 bg-skyBrand-50/50 flex items-center justify-between">
               <button
                 onClick={() => onToggleSave(inspectedListing.id)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold border transition-colors ${
                   savedIds.includes(inspectedListing.id)
-                    ? 'bg-terracotta text-white border-terracotta'
-                    : 'bg-white border-sand-300 text-ink-700 hover:border-sand-400'
+                    ? 'bg-skyBrand-500 text-white border-skyBrand-500'
+                    : 'bg-white border-skyBrand-200 text-navyText-700 hover:border-skyBrand-400'
                 }`}
               >
                 <Bookmark className="w-4 h-4" />
-                <span>{savedIds.includes(inspectedListing.id) ? 'Saved to Bookmarks' : 'Save for Later'}</span>
+                <span>{savedIds.includes(inspectedListing.id) ? 'Saved' : 'Save Stay'}</span>
               </button>
 
               <div className="flex items-center gap-2">
                 <a
                   href={`tel:+919876543210`}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-sand-300 text-ink-700 hover:bg-sand-100 text-xs font-semibold transition-colors"
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-skyBrand-200 text-navyText-700 hover:bg-skyBrand-50 text-xs font-bold transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5" />
                   <span>Call Warden</span>
                 </a>
 
                 <a
-                  href={`https://wa.me/919876543210?text=Hi%2C%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(inspectedListing.title)}%20via%20UrbanMate.`}
+                  href={`https://wa.me/919876543210?text=Hi%2C%20I%20am%20inquiring%20about%20${encodeURIComponent(inspectedListing.title)}%20via%20UrbanMate.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sage text-white text-xs font-semibold hover:bg-sage-600 transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition-colors shadow-sm"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>Chat on WhatsApp</span>

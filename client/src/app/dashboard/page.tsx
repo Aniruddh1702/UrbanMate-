@@ -10,18 +10,10 @@ import {
   UtensilsCrossed, 
   Navigation2, 
   Bookmark, 
-  ArrowRight, 
   ShieldCheck, 
-  Calendar, 
   Sun, 
-  Clock, 
-  MessageCircle, 
-  Users, 
-  ExternalLink,
-  ChevronRight,
-  TrendingUp,
-  AlertCircle,
-  Loader2
+  ChevronRight, 
+  Loader2 
 } from 'lucide-react';
 import { 
   UserDTO, 
@@ -39,28 +31,22 @@ import LocalServicesView from '@/components/services/LocalServicesView';
 import AIBuddyView from '@/components/ai/AIBuddyView';
 import SavedCollectionsView from '@/components/saved/SavedCollectionsView';
 import LivingCostCalculator from '@/components/dashboard/LivingCostCalculator';
-import CampusAstrolabe from '@/components/dashboard/CampusAstrolabe';
+import DottedCityGlobe from '@/components/discovery/DottedCityGlobe';
 import AccommodationCard from '@/components/accommodations/AccommodationCard';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
 
-  // Primary App State
   const [user, setUser] = useState<UserDTO | null>(null);
   const [profile, setProfile] = useState<StudentProfileDTO | null>(null);
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Data Stores
   const [accommodations, setAccommodations] = useState<AccommodationListingDTO[]>([]);
   const [services, setServices] = useState<ServiceListingDTO[]>([]);
   const [savedAccommodationIds, setSavedAccommodationIds] = useState<string[]>([]);
   const [savedServiceIds, setSavedServiceIds] = useState<string[]>([]);
 
-  // Selected Listing for detail view from Overview
-  const [inspectedListing, setInspectedListing] = useState<AccommodationListingDTO | null>(null);
-
-  // Load authenticated session & campus data
   useEffect(() => {
     let isMounted = true;
 
@@ -72,7 +58,6 @@ export default function StudentDashboardPage() {
           return;
         }
 
-        // Fetch User and Profile
         const [me, prof] = await Promise.allSettled([
           api.auth.getMe(),
           api.profile.get(),
@@ -83,7 +68,6 @@ export default function StudentDashboardPage() {
         if (me.status === 'fulfilled') {
           setUser(me.value);
         } else {
-          // Fallback guest scholar state if offline
           setUser({
             id: 'sch_local_88',
             email: 'student@urbanmate.app',
@@ -119,7 +103,6 @@ export default function StudentDashboardPage() {
           });
         }
 
-        // Fetch Accommodations, Services, Saved Items
         const [accRes, srvRes, savedRes] = await Promise.allSettled([
           api.accommodations.search(),
           api.services.search(),
@@ -131,13 +114,12 @@ export default function StudentDashboardPage() {
         if (accRes.status === 'fulfilled' && accRes.value?.length > 0) {
           setAccommodations(accRes.value);
         } else {
-          // High-grade fallback accommodations with real photos
           setAccommodations([
             {
               id: 'acc_1',
               ownerId: 'own_1',
               title: 'Stanza Living Montreal House',
-              description: 'Luxury student living 350m from Christ University Gate 2. Daily housekeeping, high-speed WiFi, gym access, biometric security, and 3-time chef-prepared buffet meals.',
+              description: 'Luxury student living 350m from Christ University Gate 2. Daily housekeeping, fiber WiFi, gym, biometric security, and 3-time chef-prepared buffet meals.',
               type: 'pg' as any,
               targetGender: 'co_ed' as any,
               cityId: 'bengaluru',
@@ -198,7 +180,7 @@ export default function StudentDashboardPage() {
               id: 'acc_3',
               ownerId: 'own_3',
               title: 'Sovereign Haven Girls Hostel',
-              description: 'Exclusive, highly secure residence for female scholars. 24/7 female warden on premise, biometric gate curfew at 10 PM, rooftop reading deck, and organic mess.',
+              description: 'Exclusive, secure residence for female scholars. 24/7 female warden on premise, biometric gate curfew, rooftop reading deck, and organic mess.',
               type: 'hostel' as any,
               targetGender: 'girls' as any,
               cityId: 'bengaluru',
@@ -255,7 +237,6 @@ export default function StudentDashboardPage() {
     };
   }, [router]);
 
-  // Handle Bookmarks Toggle
   const handleToggleSaveAccommodation = async (id: string) => {
     const isCurrentlySaved = savedAccommodationIds.includes(id);
     setSavedAccommodationIds((prev) =>
@@ -300,11 +281,11 @@ export default function StudentDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-sand-100 flex flex-col items-center justify-center p-4">
-        <div className="editorial-card p-6 bg-white flex items-center gap-3">
-          <Loader2 className="w-5 h-5 text-terracotta animate-spin" />
-          <span className="font-serif text-sm font-bold text-ink">
-            Authenticating Scholar Session...
+      <div className="min-h-screen bg-skyBrand-50/50 flex flex-col items-center justify-center p-4">
+        <div className="serko-surface p-6 bg-white flex items-center gap-3">
+          <Loader2 className="w-5 h-5 text-skyBrand-500 animate-spin" />
+          <span className="font-heading text-sm font-bold text-navyText">
+            Loading Your Student Workspace...
           </span>
         </div>
       </div>
@@ -314,8 +295,8 @@ export default function StudentDashboardPage() {
   const totalSavedCount = savedAccommodationIds.length + savedServiceIds.length;
 
   return (
-    <div className="min-h-screen bg-sand-100 flex flex-col">
-      {/* Editorial App Header */}
+    <div className="min-h-screen flex flex-col">
+      {/* Floating Pill Header */}
       <AppHeader
         user={user}
         profile={profile}
@@ -326,111 +307,109 @@ export default function StudentDashboardPage() {
       />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* VIEW 1: OVERVIEW (THE GRAND DASHBOARD) */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-8">
+        {/* VIEW 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <div className="space-y-8 animate-in fade-in duration-300">
-            {/* Editorial Welcome Banner */}
-            <div className="editorial-card p-6 sm:p-8 bg-white relative overflow-hidden">
+            {/* Serko-Inspired Sky Gradient Welcome Hero */}
+            <div className="serko-surface p-6 sm:p-10 bg-gradient-to-br from-white via-skyBrand-50/50 to-lavenderBrand-50/40 relative overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-8 space-y-3">
+                <div className="lg:col-span-8 space-y-4">
                   <div className="flex items-center gap-2">
-                    <span className="editorial-badge bg-terracotta-50 text-terracotta border border-terracotta-200">
-                      <Sparkles className="w-3.5 h-3.5 text-terracotta" /> Student Relocation Society
+                    <span className="serko-pill bg-skyBrand-100 text-skyBrand-700 font-bold border border-skyBrand-200">
+                      <Sparkles className="w-3.5 h-3.5 text-skyBrand-500" /> Welcome to Bengaluru
                     </span>
-                    <span className="text-xs text-ink-400">• Autumn Semester Active</span>
+                    <span className="text-xs text-navyText-400 font-semibold">• Autumn Semester Active</span>
                   </div>
 
-                  <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
-                    Welcome back, {user?.fullName || 'Scholar'}.
+                  <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-navyText leading-tight">
+                    Welcome back, <br className="hidden sm:inline" />
+                    <span className="bg-gradient-to-r from-skyBrand-600 via-lavenderBrand-600 to-roseBrand-500 bg-clip-text text-transparent">
+                      {user?.fullName || 'Scholar'}
+                    </span>
                   </h1>
 
-                  <p className="text-xs sm:text-sm text-ink-600 max-w-2xl leading-relaxed">
-                    Your relocation hub is synchronized with <span className="font-semibold text-ink">{profile?.collegeName || 'Christ University, SG Palya'}</span>. 
-                    Explore verified accommodations, simulate monthly living budgets, and access trusted student services.
+                  <p className="text-xs sm:text-sm text-navyText-600 max-w-xl leading-relaxed font-medium">
+                    Your relocation cockpit is synchronized with <span className="font-bold text-navyText">{profile?.collegeName || 'Christ University Central Campus'}</span>. Discover vetted PGs, simulate monthly costs, and explore your new city.
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <button
                       onClick={() => setActiveTab('housing')}
-                      className="flex items-center gap-2 px-4 py-2 bg-ink text-sand-100 rounded-lg text-xs font-semibold hover:bg-terracotta transition-colors shadow-sm"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-skyBrand-500 text-white rounded-2xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-sky-soft"
                     >
-                      <Home className="w-3.5 h-3.5" />
-                      <span>Discover Stays</span>
+                      <Home className="w-4 h-4" />
+                      <span>Find Stays</span>
                     </button>
 
                     <button
                       onClick={() => setActiveTab('transit')}
-                      className="flex items-center gap-2 px-4 py-2 bg-sand-100 hover:bg-sand-200 text-ink-700 rounded-lg text-xs font-semibold border border-sand-300 transition-colors"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-skyBrand-50 text-navyText rounded-2xl text-xs font-bold border border-skyBrand-100 transition-all shadow-sm"
                     >
-                      <Navigation2 className="w-3.5 h-3.5 text-sage" />
-                      <span>Campus Transit Matrix</span>
+                      <Navigation2 className="w-4 h-4 text-emerald-500" />
+                      <span>Transit Matrix</span>
                     </button>
 
                     <button
                       onClick={() => setActiveTab('ai')}
-                      className="flex items-center gap-2 px-4 py-2 bg-sand-100 hover:bg-sand-200 text-ink-700 rounded-lg text-xs font-semibold border border-sand-300 transition-colors"
+                      className="flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-skyBrand-50 text-navyText rounded-2xl text-xs font-bold border border-skyBrand-100 transition-all shadow-sm"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Ask AI Butler</span>
+                      <Sparkles className="w-4 h-4 text-skyBrand-500" />
+                      <span>Ask AI Buddy</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Campus Status Pill Box */}
-                <div className="lg:col-span-4 p-5 bg-sand-50 rounded-xl border border-sand-200 space-y-3">
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-sand-200">
-                    <span className="font-semibold text-ink flex items-center gap-1.5">
+                {/* Campus Status Box */}
+                <div className="lg:col-span-4 p-6 bg-white/95 backdrop-blur-md rounded-3xl border border-skyBrand-100 shadow-sky-soft space-y-4">
+                  <div className="flex items-center justify-between text-xs pb-3 border-b border-skyBrand-50">
+                    <span className="font-bold text-navyText flex items-center gap-1.5">
                       <Sun className="w-4 h-4 text-amber-500" /> Bengaluru Weather
                     </span>
-                    <span className="font-serif font-bold text-ink">24°C Pleasant</span>
+                    <span className="font-heading font-extrabold text-navyText">24°C Pleasant</span>
                   </div>
 
                   <div className="space-y-1.5 text-xs">
-                    <div className="flex justify-between text-ink-600">
-                      <span className="text-ink-400">Campus Readiness:</span>
-                      <span className="font-semibold text-sage-700">94% Complete</span>
+                    <div className="flex justify-between text-navyText-600 font-semibold">
+                      <span className="text-navyText-400">Campus Readiness:</span>
+                      <span className="text-emerald-600 font-bold">94% Prepared</span>
                     </div>
-                    <div className="w-full bg-sand-200 h-2 rounded-full overflow-hidden">
-                      <div className="bg-sage h-full w-[94%]" />
+                    <div className="w-full bg-skyBrand-100 h-2.5 rounded-full overflow-hidden">
+                      <div className="bg-gradient-to-r from-skyBrand-500 to-emerald-500 h-full w-[94%]" />
                     </div>
                   </div>
 
-                  <div className="pt-1 flex items-center justify-between text-[11px] text-ink-500">
-                    <span>Verified Residences: <strong className="text-ink">{accommodations.length} Near Gate</strong></span>
-                    <span>Saved: <strong className="text-terracotta">{totalSavedCount}</strong></span>
+                  <div className="pt-2 flex items-center justify-between text-[11px] text-navyText-500 font-medium">
+                    <span>Verified Stays: <strong className="text-navyText font-bold">{accommodations.length} Near Campus</strong></span>
+                    <span>Saved: <strong className="text-skyBrand-600 font-bold">{totalSavedCount}</strong></span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Living Cost Simulation & Radial Spatial Deck Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-12">
-                <LivingCostCalculator initialRent={10500} />
-              </div>
-              <div className="lg:col-span-12">
-                <CampusAstrolabe />
-              </div>
-            </div>
+            {/* SIGNATURE 3D DOTTED SPATIAL GLOBE & CITY VISUAL */}
+            <DottedCityGlobe />
 
-            {/* Spotlight Residences Carousel / Grid */}
+            {/* Living Cost Simulation */}
+            <LivingCostCalculator initialRent={10500} />
+
+            {/* Spotlight Residences */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="font-serif text-2xl font-bold text-ink">
+                  <h2 className="font-heading text-2xl font-extrabold text-navyText">
                     Curated Residences Around Campus
                   </h2>
-                  <p className="text-xs text-ink-500">
-                    Vetted student housing within walking distance of Christ University
+                  <p className="text-xs text-navyText-500 font-medium">
+                    Verified student accommodation within walking distance of Christ University
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveTab('housing')}
-                  className="flex items-center gap-1 text-xs font-semibold text-terracotta hover:underline"
+                  className="flex items-center gap-1 text-xs font-bold text-skyBrand-600 hover:text-skyBrand-700"
                 >
                   <span>View All ({accommodations.length})</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
@@ -441,80 +420,84 @@ export default function StudentDashboardPage() {
                     listing={item}
                     isSaved={savedAccommodationIds.includes(item.id)}
                     onToggleSave={handleToggleSaveAccommodation}
-                    onSelect={() => {
-                      setActiveTab('housing');
-                    }}
+                    onSelect={() => setActiveTab('housing')}
                   />
                 ))}
               </div>
             </div>
 
-            {/* Quick Dispatch: Daily Provisions Feed */}
-            <div className="editorial-card p-6 bg-white space-y-4">
-              <div className="flex items-center justify-between border-b border-sand-200 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                    <UtensilsCrossed className="w-4 h-4 text-amber-600" />
+            {/* Daily Provisions Feed */}
+            <div className="serko-surface p-6 sm:p-8 bg-white space-y-4">
+              <div className="flex items-center justify-between border-b border-skyBrand-50 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center font-bold">
+                    <UtensilsCrossed className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-serif text-lg font-bold text-ink">Daily Student Provisions</h2>
-                    <p className="text-[11px] text-ink-500">Fast doorstep essentials for hostel dwellers</p>
+                    <h2 className="font-heading text-lg font-extrabold text-navyText">Daily Campus Provisions</h2>
+                    <p className="text-xs text-navyText-500 font-medium">Fast doorstep essentials for hostel dwellers</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setActiveTab('services')}
-                  className="text-xs font-semibold text-terracotta hover:underline"
+                  className="text-xs font-bold text-skyBrand-600 hover:text-skyBrand-700"
                 >
                   All Provisions →
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 bg-sand-50 rounded-xl border border-sand-200 space-y-2">
-                  <span className="editorial-badge bg-white text-ink-700 text-[10px]">Tiffin Subscription</span>
-                  <h3 className="font-serif font-bold text-sm text-ink">Annapurna Homestyle Mess</h3>
-                  <p className="text-xs text-ink-500">Fresh pure-veg 2-meal daily thali delivered in hot thermal tiffins.</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div className="p-5 bg-skyBrand-50/50 rounded-3xl border border-skyBrand-100 space-y-2">
+                  <span className="serko-pill bg-white text-navyText text-[10px] font-bold border border-skyBrand-100">
+                    Tiffin Subscription
+                  </span>
+                  <h3 className="font-heading font-bold text-sm text-navyText">Annapurna Homestyle Mess</h3>
+                  <p className="text-xs text-navyText-500 font-medium">Fresh pure-veg 2-meal daily thali delivered in hot thermal tiffins.</p>
                   <div className="pt-2 flex items-center justify-between text-xs">
-                    <span className="font-serif font-bold text-ink">₹2,800/mo</span>
+                    <span className="font-heading font-extrabold text-navyText">₹2,800/mo</span>
                     <a
                       href="https://wa.me/919876501234?text=Hi%2C%20I%20want%20to%20subscribe%20to%20Annapurna%20Mess."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1 bg-sage text-white rounded text-[11px] font-semibold"
+                      className="px-3 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
                     >
                       Subscribe
                     </a>
                   </div>
                 </div>
 
-                <div className="p-4 bg-sand-50 rounded-xl border border-sand-200 space-y-2">
-                  <span className="editorial-badge bg-white text-ink-700 text-[10px]">Valet Laundry</span>
-                  <h3 className="font-serif font-bold text-sm text-ink">SpeedClean Student Wash</h3>
-                  <p className="text-xs text-ink-500">Per-kg wash & steam iron with same-day doorstep pickup from hostel gate.</p>
+                <div className="p-5 bg-skyBrand-50/50 rounded-3xl border border-skyBrand-100 space-y-2">
+                  <span className="serko-pill bg-white text-navyText text-[10px] font-bold border border-skyBrand-100">
+                    Valet Laundry
+                  </span>
+                  <h3 className="font-heading font-bold text-sm text-navyText">SpeedClean Student Wash</h3>
+                  <p className="text-xs text-navyText-500 font-medium">Per-kg wash & steam iron with same-day doorstep pickup from hostel gate.</p>
                   <div className="pt-2 flex items-center justify-between text-xs">
-                    <span className="font-serif font-bold text-ink">₹65/kg</span>
+                    <span className="font-heading font-extrabold text-navyText">₹65/kg</span>
                     <a
                       href="https://wa.me/919876505678?text=Hi%2C%20I%20need%20a%20laundry%20pickup."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1 bg-sage text-white rounded text-[11px] font-semibold"
+                      className="px-3 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
                     >
                       Book Pickup
                     </a>
                   </div>
                 </div>
 
-                <div className="p-4 bg-sand-50 rounded-xl border border-sand-200 space-y-2">
-                  <span className="editorial-badge bg-white text-ink-700 text-[10px]">Pure Water Can</span>
-                  <h3 className="font-serif font-bold text-sm text-ink">BlueDrop 20L Water Can</h3>
-                  <p className="text-xs text-ink-500">Sanitized ISI-certified 20L mineral water bottles delivered to room floors.</p>
+                <div className="p-5 bg-skyBrand-50/50 rounded-3xl border border-skyBrand-100 space-y-2">
+                  <span className="serko-pill bg-white text-navyText text-[10px] font-bold border border-skyBrand-100">
+                    Pure Water Can
+                  </span>
+                  <h3 className="font-heading font-bold text-sm text-navyText">BlueDrop 20L Water Can</h3>
+                  <p className="text-xs text-navyText-500 font-medium">Sanitized ISI-certified 20L mineral water bottles delivered to room floors.</p>
                   <div className="pt-2 flex items-center justify-between text-xs">
-                    <span className="font-serif font-bold text-ink">₹50/can</span>
+                    <span className="font-heading font-extrabold text-navyText">₹50/can</span>
                     <a
                       href="https://wa.me/919876509988?text=Hi%2C%20please%20deliver%20a%2020L%20water%20can."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1 bg-sage text-white rounded text-[11px] font-semibold"
+                      className="px-3 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
                     >
                       Order Can
                     </a>
@@ -525,7 +508,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 2: HOUSING EXPLORER */}
+        {/* VIEW 2: HOUSING */}
         {activeTab === 'housing' && (
           <div className="animate-in fade-in duration-300">
             <AccommodationExplorer
@@ -537,7 +520,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 3: LOCAL SERVICES & ESSENTIALS */}
+        {/* VIEW 3: SERVICES */}
         {activeTab === 'services' && (
           <div className="animate-in fade-in duration-300">
             <LocalServicesView
@@ -548,7 +531,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 4: CAMPUS TRANSIT & COMMUTE GUIDE */}
+        {/* VIEW 4: TRANSIT */}
         {activeTab === 'transit' && (
           <div className="animate-in fade-in duration-300">
             <CampusTransitView
@@ -558,7 +541,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 5: AI BUDDY CONCIERGE */}
+        {/* VIEW 5: AI BUDDY */}
         {activeTab === 'ai' && (
           <div className="animate-in fade-in duration-300">
             <AIBuddyView
@@ -571,7 +554,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 6: STUDENT PROFILE & DOSSIER */}
+        {/* VIEW 6: PROFILE */}
         {activeTab === 'profile' && (
           <div className="animate-in fade-in duration-300">
             <StudentProfileView
@@ -583,7 +566,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 7: SAVED BOOKMARKS */}
+        {/* VIEW 7: SAVED */}
         {activeTab === 'saved' && (
           <div className="animate-in fade-in duration-300">
             <SavedCollectionsView
@@ -599,22 +582,22 @@ export default function StudentDashboardPage() {
         )}
       </main>
 
-      {/* Editorial Footer */}
-      <footer className="border-t border-sand-300 bg-sand-100 py-8 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ink-500">
+      {/* Footer */}
+      <footer className="border-t border-skyBrand-100 bg-white/70 backdrop-blur-md py-8 mt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-navyText-500 font-medium">
           <div className="flex items-center gap-2">
-            <span className="font-serif font-bold text-ink">UrbanMate</span>
-            <span>— The Sovereign Collegiate Relocation Society</span>
+            <span className="font-heading font-extrabold text-navyText">UrbanMate</span>
+            <span>— Student Relocation & City Discovery Society</span>
           </div>
           <div className="flex items-center gap-6">
-            <button onClick={() => setActiveTab('transit')} className="hover:text-ink">
+            <button onClick={() => setActiveTab('transit')} className="hover:text-skyBrand-600 transition-colors">
               Campus Night Safety
             </button>
-            <button onClick={() => setActiveTab('housing')} className="hover:text-ink">
-              Hostel Vetting Standards
+            <button onClick={() => setActiveTab('housing')} className="hover:text-skyBrand-600 transition-colors">
+              Hostel Vetting Criteria
             </button>
-            <button onClick={() => setActiveTab('profile')} className="hover:text-ink">
-              Student Privacy Charter
+            <button onClick={() => setActiveTab('profile')} className="hover:text-skyBrand-600 transition-colors">
+              Student Privacy
             </button>
           </div>
         </div>
