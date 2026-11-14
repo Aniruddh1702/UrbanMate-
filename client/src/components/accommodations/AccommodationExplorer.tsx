@@ -1,586 +1,482 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  AccommodationListingDTO,
-  AccommodationType,
-  TargetGender,
-  Amenity,
-} from '@urbanmate/shared';
-import { api } from '../../lib/api';
+import React, { useState, useMemo } from 'react';
+import { 
+  Search, 
+  SlidersHorizontal, 
+  X, 
+  MapPin, 
+  ShieldCheck, 
+  Star, 
+  Phone, 
+  MessageCircle, 
+  Check, 
+  Bookmark, 
+  Layers, 
+  LayoutGrid, 
+  Map as MapIcon,
+  DollarSign,
+  ChevronRight,
+  Sparkles,
+  Share2
+} from 'lucide-react';
+import { AccommodationListingDTO, Amenity, TargetGender } from '@urbanmate/shared';
 import AccommodationCard from './AccommodationCard';
 import ComparisonModal from './ComparisonModal';
-import { Crown, Search, Scale, RefreshCw, AlertCircle, Building2, MapPin, X, Check, Award, SlidersHorizontal } from 'lucide-react';
 
-const SAMPLE_LISTINGS: AccommodationListingDTO[] = [
-  {
-    id: 'sample-pg-1',
-    ownerId: 'owner-1',
-    title: 'Stanza Living - Cambridge House (Opposite Portal Gate 2)',
-    description: 'Premier collegiate residence featuring 300 Mbps dedicated fiber internet, chef-curated north/south Indian dining, biometric security, and private silent oak study hall.',
-    type: AccommodationType.PG,
-    targetGender: TargetGender.CO_ED,
-    cityId: 'city-blr',
-    locality: 'Koramangala 4th Block',
-    address: '88, 7th Cross, Koramangala 4th Block, Bengaluru',
-    location: { type: 'Point', coordinates: [77.6245, 12.9352] },
-    pricing: {
-      singleOccupancyPrice: 16500,
-      doubleOccupancyPrice: 11000,
-      tripleOccupancyPrice: 8500,
-      securityDeposit: 15000,
-      noticePeriodDays: 30,
-      electricityChargesExtra: false,
-    },
-    amenities: [
-      Amenity.WIFI,
-      Amenity.POWER_BACKUP,
-      Amenity.FOOD_INCLUDED,
-      Amenity.AC,
-      Amenity.LAUNDRY,
-      Amenity.WATER_PURIFIER,
-      Amenity.CCTV,
-      Amenity.ROOM_CLEANING,
-    ],
-    images: [
-      {
-        url: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80',
-        isVerified: true,
-      },
-    ],
-    isVerified: true,
-    isActive: true,
-    averageRating: 4.8,
-    reviewCount: 32,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-pg-2',
-    ownerId: 'owner-2',
-    title: 'Zolo Scholar - Gentlemen Residency (5 Min stroll to Campus Portal 1)',
-    description: 'Bespoke estate designed exclusively for university scholars. High-speed LAN ports in every suite, gaming lounge, gymnasium access, and 24/7 security warden.',
-    type: AccommodationType.PG,
-    targetGender: TargetGender.BOYS,
-    cityId: 'city-blr',
-    locality: 'Hosur Road / SG Palya',
-    address: '14, Bhavani Nagar, SG Palya, Bengaluru',
-    location: { type: 'Point', coordinates: [77.6085, 12.9341] },
-    pricing: {
-      singleOccupancyPrice: 14000,
-      doubleOccupancyPrice: 9500,
-      tripleOccupancyPrice: 7500,
-      securityDeposit: 10000,
-      noticePeriodDays: 30,
-      electricityChargesExtra: false,
-    },
-    amenities: [
-      Amenity.WIFI,
-      Amenity.POWER_BACKUP,
-      Amenity.FOOD_INCLUDED,
-      Amenity.LAUNDRY,
-      Amenity.WATER_PURIFIER,
-      Amenity.CCTV,
-    ],
-    images: [
-      {
-        url: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80',
-        isVerified: true,
-      },
-    ],
-    isVerified: true,
-    isActive: true,
-    averageRating: 4.6,
-    reviewCount: 19,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: 'sample-pg-3',
-    ownerId: 'owner-3',
-    title: 'Oxford Elite Ladies Residence (Dedicated Study Chambers & High Security)',
-    description: 'Ladies-only luxury accommodation with biometric fingerprint entry, uninterrupted power generator, attached marble bathrooms, and nutritionist-curated gourmet dining.',
-    type: AccommodationType.HOSTEL,
-    targetGender: TargetGender.GIRLS,
-    cityId: 'city-blr',
-    locality: 'Tavarekere Main Road',
-    address: '22/3, Tavarekere Main Road, BTM 1st Stage, Bengaluru',
-    location: { type: 'Point', coordinates: [77.6152, 12.9288] },
-    pricing: {
-      singleOccupancyPrice: 15500,
-      doubleOccupancyPrice: 10500,
-      tripleOccupancyPrice: 8000,
-      securityDeposit: 12000,
-      noticePeriodDays: 30,
-      electricityChargesExtra: false,
-    },
-    amenities: [
-      Amenity.WIFI,
-      Amenity.POWER_BACKUP,
-      Amenity.FOOD_INCLUDED,
-      Amenity.AC,
-      Amenity.CCTV,
-      Amenity.WATER_PURIFIER,
-    ],
-    images: [
-      {
-        url: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80',
-        isVerified: true,
-      },
-    ],
-    isVerified: true,
-    isActive: true,
-    averageRating: 4.9,
-    reviewCount: 41,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
+interface AccommodationExplorerProps {
+  initialListings: AccommodationListingDTO[];
+  savedIds: string[];
+  onToggleSave: (id: string) => void;
+  selectedCollegeName?: string;
+}
 
-export default function AccommodationExplorer() {
-  const [listings, setListings] = useState<AccommodationListingDTO[]>(SAMPLE_LISTINGS);
-  const [loading, setLoading] = useState(false);
+export default function AccommodationExplorer({
+  initialListings,
+  savedIds,
+  onToggleSave,
+  selectedCollegeName = 'Christ University',
+}: AccommodationExplorerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGender, setSelectedGender] = useState<string>('all');
-  const [maxRent, setMaxRent] = useState<number>(35000);
-  const [filterMeals, setFilterMeals] = useState<boolean>(false);
-  const [filterAC, setFilterAC] = useState<boolean>(false);
-  const [filterPowerBackup, setFilterPowerBackup] = useState<boolean>(false);
+  const [maxBudget, setMaxBudget] = useState<number>(25000);
+  const [selectedAmenities, setSelectedAmenities] = useState<Amenity[]>([]);
+  const [verifiedOnly, setVerifiedOnly] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'split'>('grid');
 
-  // Compare & Saved States
-  const [comparedListings, setComparedListings] = useState<AccommodationListingDTO[]>([]);
-  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
-  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
-  const [selectedListingDetail, setSelectedListingDetail] = useState<AccommodationListingDTO | null>(null);
+  // Detail Modal State
+  const [inspectedListing, setInspectedListing] = useState<AccommodationListingDTO | null>(null);
 
-  const fetchBackendListings = async () => {
-    setLoading(true);
-    try {
-      const res = await api.accommodations.search({ limit: 20 });
-      if (res && res.length > 0) {
-        setListings(res);
+  // Comparison State
+  const [comparingListings, setComparingListings] = useState<AccommodationListingDTO[]>([]);
+  const [showComparisonModal, setShowComparisonModal] = useState<boolean>(false);
+
+  // Filter listings
+  const filteredListings = useMemo(() => {
+    return initialListings.filter((item) => {
+      // Search
+      if (searchQuery.trim()) {
+        const query = searchQuery.toLowerCase();
+        const matchTitle = item.title?.toLowerCase().includes(query);
+        const matchLocality = item.locality?.toLowerCase().includes(query);
+        const matchDesc = item.description?.toLowerCase().includes(query);
+        if (!matchTitle && !matchLocality && !matchDesc) return false;
       }
-    } catch (e) {
-      // Preserve sample listings
-    } finally {
-      setLoading(false);
-    }
+
+      // Gender
+      if (selectedGender !== 'all' && item.targetGender !== selectedGender) {
+        return false;
+      }
+
+      // Budget
+      const startingPrice = item.pricing?.tripleOccupancyPrice ||
+        item.pricing?.doubleOccupancyPrice ||
+        item.pricing?.singleOccupancyPrice ||
+        0;
+      if (startingPrice > maxBudget) return false;
+
+      // Verified
+      if (verifiedOnly && !item.isVerified) return false;
+
+      // Amenities
+      if (selectedAmenities.length > 0) {
+        const hasAllAmenities = selectedAmenities.every((amenity) =>
+          item.amenities?.includes(amenity)
+        );
+        if (!hasAllAmenities) return false;
+      }
+
+      return true;
+    });
+  }, [initialListings, searchQuery, selectedGender, maxBudget, selectedAmenities, verifiedOnly]);
+
+  const toggleAmenity = (amenity: Amenity) => {
+    setSelectedAmenities((prev) =>
+      prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity]
+    );
   };
 
-  useEffect(() => {
-    fetchBackendListings();
-  }, []);
-
-  const handleToggleCompare = (item: AccommodationListingDTO) => {
-    setComparedListings((prev) => {
-      const exists = prev.some((l) => l.id === item.id);
+  const handleToggleCompare = (listing: AccommodationListingDTO) => {
+    setComparingListings((prev) => {
+      const exists = prev.some((l) => l.id === listing.id);
       if (exists) {
-        return prev.filter((l) => l.id !== item.id);
+        return prev.filter((l) => l.id !== listing.id);
       }
-      if (prev.length >= 4) {
-        alert('A maximum of 4 estates may be compared simultaneously in the salon.');
+      if (prev.length >= 3) {
+        alert('You can compare a maximum of 3 student residences at once.');
         return prev;
       }
-      return [...prev, item];
+      return [...prev, listing];
     });
   };
-
-  const handleToggleSave = (listingId: string) => {
-    setSavedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(listingId)) {
-        next.delete(listingId);
-      } else {
-        next.add(listingId);
-      }
-      return next;
-    });
-  };
-
-  const filteredListings = listings.filter((item) => {
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const match =
-        item.title.toLowerCase().includes(q) ||
-        item.locality?.toLowerCase().includes(q) ||
-        item.address?.toLowerCase().includes(q);
-      if (!match) return false;
-    }
-
-    if (selectedGender !== 'all' && item.targetGender !== selectedGender) {
-      return false;
-    }
-
-    const lowestPrice =
-      item.pricing?.tripleOccupancyPrice ||
-      item.pricing?.doubleOccupancyPrice ||
-      item.pricing?.singleOccupancyPrice ||
-      0;
-    if (lowestPrice > maxRent) {
-      return false;
-    }
-
-    if (filterMeals && !item.amenities?.includes(Amenity.FOOD_INCLUDED)) {
-      return false;
-    }
-    if (filterAC && !item.amenities?.includes(Amenity.AC)) {
-      return false;
-    }
-    if (filterPowerBackup && !item.amenities?.includes(Amenity.POWER_BACKUP)) {
-      return false;
-    }
-
-    return true;
-  });
 
   return (
-    <section id="accommodations" className="py-6 bg-[#FAF8F5] text-oxford-DEFAULT font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Regal Header Banner */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 border-b border-gold-DEFAULT/25 pb-5">
-          <div>
-            <div className="flex items-center gap-2 font-display text-[11px] text-gold-DEFAULT mb-1 uppercase tracking-widest font-bold">
-              <Crown className="w-4 h-4" />
-              <span>THE GRAND RESIDENCE LEDGER // ZERO BROKERAGE</span>
-            </div>
-            <h2 className="text-3xl font-serif font-bold tracking-tight text-oxford-DEFAULT">
-              Sovereign Student Estates & PGs
-            </h2>
-            <p className="font-serif-italic text-sm text-stone-600 mt-1">
-              Hand-inspected collegiate residences with verified Single, Double, and Triple tariff schedules.
-            </p>
+    <div className="space-y-6">
+      {/* Search & Filter Control Bar */}
+      <div className="editorial-card p-5 bg-white space-y-4">
+        {/* Top Search & Gender Row */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by neighborhood, road, PG name, or landmark (e.g. SG Palya, Koramangala)..."
+              className="w-full pl-10 pr-4 py-2.5 text-xs bg-sand-50 border border-sand-300 rounded-lg focus:outline-none focus:border-terracotta text-ink placeholder:text-ink-400"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-3 font-display text-xs">
-            <span className="royal-crest-tag">
-              CURATED ESTATES: <strong className="text-oxford-DEFAULT">{filteredListings.length}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={fetchBackendListings}
-              disabled={loading}
-              className="p-2 border border-gold-DEFAULT/30 bg-white hover:border-gold-DEFAULT text-oxford-DEFAULT transition-colors rounded-sm shadow-xs"
-              title="Refresh ledger archive"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
-        </div>
-
-        {/* Refined Gilded Filter Ribbon */}
-        <div className="royal-card p-5 mb-8 rounded-sm bg-white">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center font-display text-xs">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-gold-DEFAULT" />
-              <input
-                type="text"
-                placeholder="SEARCH ESTATE, LOCALITY, OR PORTAL..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-parchment-50 border border-gold-DEFAULT/30 focus:border-gold-DEFAULT text-oxford-DEFAULT text-xs pl-9 pr-3 py-2 rounded-sm outline-none font-sans"
-              />
-            </div>
-
-            {/* Gender Toggle */}
-            <div className="flex items-center border border-gold-DEFAULT/25 bg-parchment-100 p-1 rounded-sm">
-              {[
-                { id: 'all', label: 'ALL RESIDENCES' },
-                { id: TargetGender.BOYS, label: 'GENTLEMEN' },
-                { id: TargetGender.GIRLS, label: 'LADIES' },
-                { id: TargetGender.CO_ED, label: 'CO-LIVING' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSelectedGender(tab.id)}
-                  className={`flex-1 py-1.5 text-[10px] transition-all rounded-sm ${
-                    selectedGender === tab.id
-                      ? 'btn-oxford shadow-xs font-bold'
-                      : 'text-stone-600 hover:text-oxford-DEFAULT'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Rent Range Slider */}
-            <div className="flex flex-col justify-center px-2">
-              <div className="flex justify-between items-center text-xs font-serif text-stone-700 mb-1">
-                <span>Maximum Tariff:</span>
-                <span className="text-oxford-DEFAULT font-bold font-tabular">₹{maxRent.toLocaleString('en-IN')}/mo</span>
-              </div>
-              <input
-                type="range"
-                min={6000}
-                max={35000}
-                step={1000}
-                value={maxRent}
-                onChange={(e) => setMaxRent(Number(e.target.value))}
-                className="w-full accent-[#0C1E36] cursor-pointer h-1.5 bg-parchment-200"
-              />
-            </div>
-
-            {/* Amenity Segment Buttons */}
-            <div className="flex items-center gap-2 justify-end text-[10px]">
+          {/* Gender Tabs */}
+          <div className="flex items-center gap-1 p-1 bg-sand-100 rounded-lg border border-sand-200">
+            {[
+              { id: 'all', label: 'All Housing' },
+              { id: TargetGender.BOYS, label: 'Boys' },
+              { id: TargetGender.GIRLS, label: 'Girls' },
+              { id: TargetGender.CO_ED, label: 'Co-Living' },
+            ].map((tab) => (
               <button
-                type="button"
-                onClick={() => setFilterMeals((p) => !p)}
-                className={`px-3 py-1.5 border transition-all rounded-sm ${
-                  filterMeals
-                    ? 'btn-oxford font-bold'
-                    : 'border-gold-DEFAULT/30 bg-parchment-50 text-stone-700 hover:text-oxford-DEFAULT'
+                key={tab.id}
+                onClick={() => setSelectedGender(tab.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+                  selectedGender === tab.id
+                    ? 'bg-ink text-sand-100 shadow-sm'
+                    : 'text-ink-600 hover:text-ink hover:bg-sand-200'
                 }`}
               >
-                GOURMET MEALS
+                {tab.label}
               </button>
-              <button
-                type="button"
-                onClick={() => setFilterAC((p) => !p)}
-                className={`px-3 py-1.5 border transition-all rounded-sm ${
-                  filterAC
-                    ? 'btn-oxford font-bold'
-                    : 'border-gold-DEFAULT/30 bg-parchment-50 text-stone-700 hover:text-oxford-DEFAULT'
-                }`}
-              >
-                CLIMATE AC
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterPowerBackup((p) => !p)}
-                className={`px-3 py-1.5 border transition-all rounded-sm ${
-                  filterPowerBackup
-                    ? 'btn-oxford font-bold'
-                    : 'border-gold-DEFAULT/30 bg-parchment-50 text-stone-700 hover:text-oxford-DEFAULT'
-                }`}
-              >
-                24/7 POWER
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Listings Grid */}
-        {filteredListings.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredListings.map((listing) => (
-              <AccommodationCard
-                key={listing.id}
-                listing={listing}
-                isCompared={comparedListings.some((l) => l.id === listing.id)}
-                isSaved={savedIds.has(listing.id)}
-                onToggleCompare={handleToggleCompare}
-                onToggleSave={handleToggleSave}
-                onViewDetails={(item) => setSelectedListingDetail(item)}
-              />
             ))}
           </div>
-        ) : (
-          <div className="royal-card p-12 text-center max-w-md mx-auto rounded-sm font-serif text-sm bg-white">
-            <Crown className="w-10 h-10 text-gold-DEFAULT mx-auto mb-3" />
-            <div className="text-oxford-DEFAULT font-bold text-base mb-1 font-display">NO ESTATES LOCATED</div>
-            <p className="text-stone-500 mb-4 text-xs font-serif-italic">
-              No collegiate properties matched your current tariff parameters. Kindly relax the ceiling budget.
-            </p>
+
+          {/* View toggle */}
+          <div className="hidden sm:flex items-center gap-1 border-l border-sand-200 pl-3">
             <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setSelectedGender('all');
-                setMaxRent(35000);
-                setFilterMeals(false);
-                setFilterAC(false);
-                setFilterPowerBackup(false);
-              }}
-              className="px-4 py-2 btn-oxford text-xs"
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'grid' ? 'bg-sand-200 text-ink' : 'text-ink-400 hover:text-ink'
+              }`}
+              title="Grid View"
             >
-              RESET PARAMETERS
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewMode('split')}
+              className={`p-2 rounded-lg transition-colors ${
+                viewMode === 'split' ? 'bg-sand-200 text-ink' : 'text-ink-400 hover:text-ink'
+              }`}
+              title="Editorial Split View"
+            >
+              <Layers className="w-4 h-4" />
             </button>
           </div>
-        )}
+        </div>
 
-        {/* Side-by-Side Comparison Dock */}
-        {comparedListings.length > 0 && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-oxford-DEFAULT text-white px-6 py-3.5 border border-gold-DEFAULT/40 shadow-2xl flex items-center gap-6 font-display text-xs rounded-sm">
-            <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-gold-DEFAULT" />
-              <span>
-                COMPARISON SALON: <strong className="text-gold-DEFAULT">{comparedListings.length} OF 4 SELECTED</strong>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setComparedListings([])}
-                className="text-stone-300 hover:text-white px-2 py-1 font-serif"
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsCompareModalOpen(true)}
-                className="btn-gold px-4 py-1.5 text-xs rounded-sm"
-              >
-                OPEN COMPARISON SALON &rarr;
-              </button>
-            </div>
+        {/* Filters Row: Budget Slider & Amenity Chips */}
+        <div className="pt-3 border-t border-sand-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          {/* Budget slider */}
+          <div className="flex items-center gap-3 w-full lg:w-72">
+            <span className="text-xs font-semibold text-ink whitespace-nowrap">
+              Max Rent:
+            </span>
+            <input
+              type="range"
+              min="6000"
+              max="35000"
+              step="1000"
+              value={maxBudget}
+              onChange={(e) => setMaxBudget(Number(e.target.value))}
+              className="w-full cursor-pointer"
+            />
+            <span className="text-xs font-serif font-bold text-terracotta whitespace-nowrap">
+              ₹{maxBudget.toLocaleString('en-IN')}
+            </span>
           </div>
-        )}
 
-        {/* Comparison Modal */}
-        <ComparisonModal
-          isOpen={isCompareModalOpen}
-          onClose={() => setIsCompareModalOpen(false)}
-          listings={comparedListings}
-          onRemoveListing={(id) =>
-            setComparedListings((prev) => prev.filter((l) => l.id !== id))
-          }
-          onContactListing={(item) => {
-            alert(`Concierge inquiry initiated for: ${item.title}`);
-          }}
-        />
-
-        {/* Comprehensive Estate Inspection Modal */}
-        {selectedListingDetail && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans text-xs">
-            <div className="bg-white border border-gold-DEFAULT/40 max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col rounded-sm">
-              <div className="relative h-56 w-full bg-stone-100 shrink-0 border-b border-gold-DEFAULT/30">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={selectedListingDetail.images?.[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5'}
-                  alt={selectedListingDetail.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+          {/* Amenity toggles */}
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: Amenity.WIFI, label: 'WiFi' },
+              { id: Amenity.AC, label: 'AC' },
+              { id: Amenity.FOOD_INCLUDED, label: 'Food Mess' },
+              { id: Amenity.ATTACHED_WASHROOM, label: 'Attached Bath' },
+              { id: Amenity.LAUNDRY, label: 'Laundry' },
+              { id: Amenity.BIOMETRIC, label: 'Biometric' },
+            ].map((amenity) => {
+              const active = selectedAmenities.includes(amenity.id);
+              return (
                 <button
-                  type="button"
-                  onClick={() => setSelectedListingDetail(null)}
-                  className="absolute top-4 right-4 p-2 bg-white/80 border border-gold-DEFAULT/40 text-oxford-DEFAULT hover:bg-white rounded-full transition-all"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-                <div className="absolute bottom-4 left-5 right-5 text-white">
-                  <span className="royal-crest-tag mb-1.5 inline-block text-[9px] bg-white text-oxford-DEFAULT font-bold">
-                    {selectedListingDetail.targetGender} // ZERO BROKERAGE
-                  </span>
-                  <h3 className="font-serif text-2xl font-bold text-white">
-                    {selectedListingDetail.title}
-                  </h3>
-                  <p className="font-serif-italic text-xs text-gold-200 mt-0.5">
-                    {selectedListingDetail.address}
-                  </p>
-                </div>
-              </div>
-
-              {/* Modal Body */}
-              <div className="p-6 overflow-y-auto space-y-5 text-stone-700 text-xs">
-                <div>
-                  <div className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest mb-1.5">
-                    ESTATE SPECIFICATION & HERITAGE
-                  </div>
-                  <p className="font-serif text-sm text-stone-700 leading-relaxed">
-                    {selectedListingDetail.description}
-                  </p>
-                </div>
-
-                {/* Tariff Matrix */}
-                <div className="border border-gold-DEFAULT/25 bg-parchment-50 p-4 rounded-sm">
-                  <div className="flex items-center justify-between font-display text-[10px] text-stone-500 mb-2 border-b border-gold-DEFAULT/20 pb-1.5">
-                    <span>AUTHENTICATED MONTHLY TARIFF</span>
-                    <span>NOTICE PERIOD: {selectedListingDetail.pricing?.noticePeriodDays || 30} DAYS</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="p-3 border border-gold-DEFAULT/25 bg-white rounded-sm shadow-xs">
-                      <span className="text-[10px] font-display text-stone-500 block">SINGLE SUITE</span>
-                      <span className="text-oxford-DEFAULT font-bold font-tabular text-sm">
-                        {selectedListingDetail.pricing?.singleOccupancyPrice
-                          ? `₹${selectedListingDetail.pricing.singleOccupancyPrice.toLocaleString('en-IN')}`
-                          : 'N/A'}
-                      </span>
-                    </div>
-                    <div className="p-3 border-2 border-gold-DEFAULT bg-white rounded-sm shadow-xs">
-                      <span className="text-[10px] font-display text-gold-DEFAULT block font-bold">PREMIER DOUBLE</span>
-                      <span className="text-oxford-DEFAULT font-bold font-tabular text-sm">
-                        {selectedListingDetail.pricing?.doubleOccupancyPrice
-                          ? `₹${selectedListingDetail.pricing.doubleOccupancyPrice.toLocaleString('en-IN')}`
-                          : 'N/A'}
-                      </span>
-                    </div>
-                    <div className="p-3 border border-gold-DEFAULT/25 bg-white rounded-sm shadow-xs">
-                      <span className="text-[10px] font-display text-stone-500 block">CLASSIC TRIPLE</span>
-                      <span className="text-oxford-DEFAULT font-bold font-tabular text-sm">
-                        {selectedListingDetail.pricing?.tripleOccupancyPrice
-                          ? `₹${selectedListingDetail.pricing.tripleOccupancyPrice.toLocaleString('en-IN')}`
-                          : 'N/A'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="mt-3 text-[11px] font-serif text-stone-600 flex justify-between">
-                    <span>Refundable Deposit: ₹{selectedListingDetail.pricing?.securityDeposit?.toLocaleString('en-IN') || '10,000'}</span>
-                    <span>Electricity Utility: {selectedListingDetail.pricing?.electricityChargesExtra ? 'As per sub-meter' : 'Included in Tariff'}</span>
-                  </div>
-                </div>
-
-                {/* Amenities */}
-                <div>
-                  <div className="font-display text-[10px] text-gold-DEFAULT font-bold uppercase tracking-widest mb-2">
-                    SOVEREIGN INCLUSIONS CHECK
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-serif text-xs">
-                    {selectedListingDetail.amenities?.map((am, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center gap-2 p-2 border border-gold-DEFAULT/25 bg-white text-stone-800 rounded-sm shadow-xs"
-                      >
-                        <Crown className="w-3 h-3 text-gold-DEFAULT shrink-0" />
-                        <span className="truncate">{am.replace(/_/g, ' ')}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Modal Footer Actions */}
-              <div className="p-4 border-t border-gold-DEFAULT/25 bg-parchment-100 flex items-center justify-between gap-3 font-display text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleToggleSave(selectedListingDetail.id)}
-                  className={`px-4 py-2 border rounded-sm transition ${
-                    savedIds.has(selectedListingDetail.id)
-                      ? 'bg-rose-50 border-rose-400 text-rose-700 font-bold'
-                      : 'border-gold-DEFAULT/40 text-stone-700 hover:text-black bg-white'
+                  key={amenity.id}
+                  onClick={() => toggleAmenity(amenity.id)}
+                  className={`px-2.5 py-1 text-xs rounded-md border transition-all flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-terracotta-50 border-terracotta text-terracotta-700 font-medium'
+                      : 'bg-white border-sand-300 text-ink-600 hover:border-sand-400'
                   }`}
                 >
-                  {savedIds.has(selectedListingDetail.id) ? '♥ IN SHORTLIST' : '♡ SHORTLIST'}
+                  {active && <Check className="w-3 h-3 text-terracotta" />}
+                  <span>{amenity.label}</span>
                 </button>
+              );
+            })}
 
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`https://wa.me/?text=Salutations,%20I%20am%20inquiring%20regarding%20scheduling%20a%20private%20inspection%20for%20${encodeURIComponent(selectedListingDetail.title)}%20via%20UrbanMate.`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-4 py-2 border border-gold-DEFAULT/40 text-oxford-DEFAULT hover:border-oxford-DEFAULT bg-white rounded-sm font-semibold"
-                  >
-                    WHATSAPP WARDEN
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      alert(`Private collegiate inspection appointment locked for ${selectedListingDetail.title}.`);
-                      setSelectedListingDetail(null);
-                    }}
-                    className="px-5 py-2 btn-oxford rounded-sm"
-                  >
-                    SCHEDULE FREE INSPECTION
-                  </button>
+            {/* Verified stay toggle */}
+            <button
+              onClick={() => setVerifiedOnly(!verifiedOnly)}
+              className={`px-2.5 py-1 text-xs rounded-md border transition-all flex items-center gap-1.5 ${
+                verifiedOnly
+                  ? 'bg-sage-50 border-sage text-sage-700 font-medium'
+                  : 'bg-white border-sand-300 text-ink-600 hover:border-sand-400'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-sage" />
+              <span>Verified Only</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Results Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="font-serif text-2xl font-bold text-ink">
+            Available Student Residences
+          </h2>
+          <p className="text-xs text-ink-500">
+            Showing {filteredListings.length} vetted properties near {selectedCollegeName}
+          </p>
+        </div>
+
+        {comparingListings.length > 0 && (
+          <button
+            onClick={() => setShowComparisonModal(true)}
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-terracotta text-white rounded-lg text-xs font-semibold shadow-sm hover:bg-terracotta-600 transition-colors"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Compare ({comparingListings.length}/3)</span>
+          </button>
+        )}
+      </div>
+
+      {/* Results Grid / Split */}
+      {filteredListings.length === 0 ? (
+        <div className="editorial-card p-12 text-center bg-white">
+          <div className="w-12 h-12 rounded-full bg-sand-200 text-ink-500 flex items-center justify-center mx-auto mb-3">
+            <Search className="w-6 h-6" />
+          </div>
+          <h3 className="font-serif text-lg font-bold text-ink mb-1">No residences match your criteria</h3>
+          <p className="text-xs text-ink-500 max-w-md mx-auto mb-4">
+            Try expanding your maximum rent slider or clearing some amenity filters to discover more properties.
+          </p>
+          <button
+            onClick={() => {
+              setSearchQuery('');
+              setSelectedGender('all');
+              setMaxBudget(35000);
+              setSelectedAmenities([]);
+              setVerifiedOnly(false);
+            }}
+            className="px-4 py-2 bg-ink text-sand-100 rounded-lg text-xs font-medium hover:bg-terracotta transition-colors"
+          >
+            Reset All Filters
+          </button>
+        </div>
+      ) : (
+        <div className={`grid gap-6 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 lg:grid-cols-2'}`}>
+          {filteredListings.map((listing) => (
+            <AccommodationCard
+              key={listing.id}
+              listing={listing}
+              isSaved={savedIds.includes(listing.id)}
+              onToggleSave={onToggleSave}
+              onSelect={setInspectedListing}
+              onCompareToggle={handleToggleCompare}
+              isComparing={comparingListings.some((c) => c.id === listing.id)}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Side-by-Side Comparison Modal */}
+      {showComparisonModal && (
+        <ComparisonModal
+          listings={comparingListings}
+          onClose={() => setShowComparisonModal(false)}
+          onRemove={(id) => setComparingListings((prev) => prev.filter((l) => l.id !== id))}
+        />
+      )}
+
+      {/* Detailed Listing Modal / Drawer */}
+      {inspectedListing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white border border-sand-300 rounded-2xl shadow-modal max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-sand-200 bg-sand-50">
+              <div className="flex items-center gap-3">
+                <span className="editorial-badge bg-sand-200 text-ink uppercase text-[10px]">
+                  {inspectedListing.targetGender} Residence
+                </span>
+                {inspectedListing.isVerified && (
+                  <span className="editorial-badge bg-sage-50 text-sage-700 border border-sage-200 text-[10px]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-sage" /> Vetted by UrbanMate
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => setInspectedListing(null)}
+                className="p-1.5 text-ink-500 hover:text-ink hover:bg-sand-200 rounded-lg transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable Content */}
+            <div className="overflow-y-auto p-6 space-y-6">
+              {/* Photo Showcase */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-xl overflow-hidden">
+                <div className="md:col-span-2 h-64 md:h-80 bg-sand-200">
+                  <img
+                    src={inspectedListing.images?.[0]?.url || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80'}
+                    alt={inspectedListing.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-col gap-3 h-64 md:h-80">
+                  <div className="h-1/2 bg-sand-200 rounded-lg overflow-hidden">
+                    <img
+                      src={inspectedListing.images?.[1]?.url || 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=600&q=80'}
+                      alt="Room Interior"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="h-1/2 bg-sand-200 rounded-lg overflow-hidden">
+                    <img
+                      src={inspectedListing.images?.[2]?.url || 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=600&q=80'}
+                      alt="Common Area"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Title & Location */}
+              <div>
+                <div className="flex items-center gap-1.5 text-xs text-ink-500 mb-1">
+                  <MapPin className="w-3.5 h-3.5 text-terracotta" />
+                  <span>{inspectedListing.address || inspectedListing.locality}</span>
+                </div>
+                <h1 className="font-serif text-2xl md:text-3xl font-bold text-ink mb-2">
+                  {inspectedListing.title}
+                </h1>
+                <p className="text-xs text-ink-600 leading-relaxed">
+                  {inspectedListing.description}
+                </p>
+              </div>
+
+              {/* Tariff Matrix */}
+              <div className="editorial-card p-4 bg-sand-50/50">
+                <h3 className="font-serif font-bold text-sm text-ink mb-3">Room Options & Monthly Tariffs</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-3 bg-white rounded-lg border border-sand-200">
+                    <span className="text-[10px] uppercase font-semibold text-ink-400 block">Single Occupancy</span>
+                    <span className="font-serif text-lg font-bold text-ink">
+                      ₹{inspectedListing.pricing?.singleOccupancyPrice?.toLocaleString('en-IN') || '14,500'}
+                    </span>
+                    <span className="text-[11px] text-ink-500 block">/month</span>
+                  </div>
+                  <div className="p-3 bg-white rounded-lg border border-sand-200">
+                    <span className="text-[10px] uppercase font-semibold text-ink-400 block">Double Sharing</span>
+                    <span className="font-serif text-lg font-bold text-ink">
+                      ₹{inspectedListing.pricing?.doubleOccupancyPrice?.toLocaleString('en-IN') || '9,500'}
+                    </span>
+                    <span className="text-[11px] text-ink-500 block">/month</span>
+                  </div>
+                  <div className="p-3 bg-white rounded-lg border border-sand-200">
+                    <span className="text-[10px] uppercase font-semibold text-ink-400 block">Triple Sharing</span>
+                    <span className="font-serif text-lg font-bold text-ink">
+                      ₹{inspectedListing.pricing?.tripleOccupancyPrice?.toLocaleString('en-IN') || '7,500'}
+                    </span>
+                    <span className="text-[11px] text-ink-500 block">/month</span>
+                  </div>
+                </div>
+
+                <div className="mt-3 pt-3 border-t border-sand-200 flex flex-wrap items-center gap-6 text-xs text-ink-600">
+                  <div>
+                    <span className="text-ink-400">Security Deposit:</span>{' '}
+                    <span className="font-semibold text-ink">₹{inspectedListing.pricing?.securityDeposit?.toLocaleString('en-IN') || '15,000'}</span>
+                  </div>
+                  <div>
+                    <span className="text-ink-400">Notice Period:</span>{' '}
+                    <span className="font-semibold text-ink">{inspectedListing.pricing?.noticePeriodDays || 30} Days</span>
+                  </div>
+                  <div>
+                    <span className="text-ink-400">Electricity:</span>{' '}
+                    <span className="font-semibold text-ink">
+                      {inspectedListing.pricing?.electricityChargesExtra ? 'As per sub-meter' : 'Included in rent'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Verified Amenities */}
+              <div>
+                <h3 className="font-serif font-bold text-sm text-ink mb-2">Verified Facilities & Inclusions</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {inspectedListing.amenities?.map((amenity) => (
+                    <div key={amenity} className="flex items-center gap-2 text-xs text-ink-700 p-2 bg-sand-50 rounded-lg border border-sand-200">
+                      <Check className="w-3.5 h-3.5 text-sage" />
+                      <span className="capitalize">{amenity.replace('_', ' ')}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
+
+            {/* Sticky Modal Footer */}
+            <div className="px-6 py-4 border-t border-sand-200 bg-sand-50 flex items-center justify-between">
+              <button
+                onClick={() => onToggleSave(inspectedListing.id)}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border transition-colors ${
+                  savedIds.includes(inspectedListing.id)
+                    ? 'bg-terracotta text-white border-terracotta'
+                    : 'bg-white border-sand-300 text-ink-700 hover:border-sand-400'
+                }`}
+              >
+                <Bookmark className="w-4 h-4" />
+                <span>{savedIds.includes(inspectedListing.id) ? 'Saved to Bookmarks' : 'Save for Later'}</span>
+              </button>
+
+              <div className="flex items-center gap-2">
+                <a
+                  href={`tel:+919876543210`}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-sand-300 text-ink-700 hover:bg-sand-100 text-xs font-semibold transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Call Warden</span>
+                </a>
+
+                <a
+                  href={`https://wa.me/919876543210?text=Hi%2C%20I%20am%20a%20student%20inquiring%20about%20${encodeURIComponent(inspectedListing.title)}%20via%20UrbanMate.`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sage text-white text-xs font-semibold hover:bg-sage-600 transition-colors shadow-sm"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+              </div>
+            </div>
           </div>
-        )}
-      </div>
-    </section>
+        </div>
+      )}
+    </div>
   );
 }
