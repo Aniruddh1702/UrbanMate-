@@ -164,9 +164,9 @@ export async function runSeeder(): Promise<void> {
     const accommodations = await Promise.all([
       AccommodationListing.create({
         ownerId: owner._id,
-        title: 'Stanza Living - Cambridge House (Opposite Campus Gate 2)',
+        title: 'The Lumina Pavilion — Boutique Co-Living (Opposite Campus Gate 2)',
         description:
-          'Premium student co-living with 300 Mbps fiber internet, chef-prepared north/south Indian meals, biometric access security, and dedicated silent study hall.',
+          'Ultra-modern scholar residence directly opposite Christ Gate 2. Features soundproof private study pods, 300 Mbps fiber WiFi, biometric corridor security, and 3-time chef-prepared buffet meals.',
         type: AccommodationType.PG,
         targetGender: TargetGender.CO_ED,
         cityId: bengaluru._id,
@@ -206,9 +206,9 @@ export async function runSeeder(): Promise<void> {
       }),
       AccommodationListing.create({
         ownerId: owner._id,
-        title: 'Zolo Scholar - Boys Residency (5 Min walk to Christ University)',
+        title: 'Aura Lofts & Atelier — Designer Scholar Suites (5 Min to Christ Gate 1)',
         description:
-          'Designed exclusively for university scholars. High-speed LAN ports in every room, gaming area, gym access, and 24/7 security warden.',
+          'Executive student suites with attached private balconies, ergonomic Herman Miller study desks, 100 Mbps fiber LAN, power backup, and hygienic home-style North/South food.',
         type: AccommodationType.PG,
         targetGender: TargetGender.BOYS,
         cityId: bengaluru._id,
@@ -246,9 +246,9 @@ export async function runSeeder(): Promise<void> {
       }),
       AccommodationListing.create({
         ownerId: owner._id,
-        title: 'Ivy Haven - Girls Luxury PG & Co-Living',
+        title: 'The Cambridge Guild Manor — Girls Luxury Sanctuary',
         description:
-          'Safe, biometric-access gated community with night security, female warden, in-house cafeteria offering home-style thali, and library.',
+          'Exclusive, highly secure residence for female scholars. 24/7 female warden on premise, biometric gate curfew, rooftop stargazing and reading deck, and pure organic kitchen mess.',
         type: AccommodationType.PG,
         targetGender: TargetGender.GIRLS,
         cityId: bengaluru._id,
@@ -332,9 +332,9 @@ export async function runSeeder(): Promise<void> {
     const services = await Promise.all([
       ServiceListing.create({
         providerId: owner._id,
-        name: 'Annapurna Ghar Ka Khana (Student Dabba)',
+        name: 'Annapurna Royal Thali & Student Mess',
         description:
-          'Freshly prepared home-style 4-compartment lunch and dinner thalis (4 rotis, seasonal sabzi, dal, rice, salad). Monthly subscriptions & single trial meals available.',
+          'Hygienic pure-veg North & South Indian scholar meal plans. Fresh phulkas, seasonal sabzi, dal tadka, aromatic jeera rice & buttermilk delivered twice daily in insulated thermal carriers.',
         category: ServiceCategory.TIFFIN_MEALS,
         cityId: bengaluru._id,
         location: { type: 'Point', coordinates: [77.6245, 12.9352] },
@@ -348,9 +348,9 @@ export async function runSeeder(): Promise<void> {
       }),
       ServiceListing.create({
         providerId: owner._id,
-        name: 'CampusWash Student Express Laundry',
+        name: 'EcoPress Student Valet Laundry',
         description:
-          'Weight-based student laundry (₹59/kg wash + steam iron). Free hostel doorstep pick-up & next-day delivery. Special delicate fabric care.',
+          'Smart student laundry pickup with 24-hour guaranteed turnaround. Weight-based wash, steam press, and hygienic fold with hypoallergenic anti-bacterial detergent.',
         category: ServiceCategory.LAUNDRY,
         cityId: bengaluru._id,
         location: { type: 'Point', coordinates: [77.6085, 12.9341] },
@@ -364,9 +364,9 @@ export async function runSeeder(): Promise<void> {
       }),
       ServiceListing.create({
         providerId: owner._id,
-        name: 'Bisleri & AquaPure 20L Water Can Express',
+        name: 'Himalayan AquaPure 20L Certified Mineral Water',
         description:
-          'Hygienic sealed 20-litre RO purified drinking water cans delivered right inside your PG/flat up to 4th floor without lift charges.',
+          'Scheduled weekly delivery of sanitized 20-Litre ISI-certified drinking water cans directly to hostel rooms and PG floors without staircase surcharges.',
         category: ServiceCategory.WATER_CAN,
         cityId: bengaluru._id,
         location: { type: 'Point', coordinates: [77.6412, 12.9121] },

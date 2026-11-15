@@ -10,7 +10,17 @@ import {
   Save, 
   Sparkles, 
   CheckCircle2, 
-  AlertCircle 
+  AlertCircle,
+  QrCode,
+  Compass,
+  Clock,
+  Sparkle,
+  Phone,
+  Moon,
+  Sun,
+  Volume2,
+  VolumeX,
+  HeartHandshake
 } from 'lucide-react';
 import { 
   UserDTO, 
@@ -35,10 +45,10 @@ export default function StudentProfileView({
   onNavigateToSaved,
 }: StudentProfileViewProps) {
   const [collegeName, setCollegeName] = useState(profile?.collegeName || 'Christ University, SG Palya');
-  const [course, setCourse] = useState(profile?.course || 'Computer Science & Engineering');
+  const [course, setCourse] = useState(profile?.course || 'B.Tech Computer Science & Engineering');
   const [graduationYear, setGraduationYear] = useState<number>(profile?.graduationYear || 2026);
   const [minRent, setMinRent] = useState<number>(profile?.budget?.minRent || 8000);
-  const [maxRent, setMaxRent] = useState<number>(profile?.budget?.maxRent || 18000);
+  const [maxRent, setMaxRent] = useState<number>(profile?.budget?.maxRent || 16000);
   const [diet, setDiet] = useState<DietaryPreference>(profile?.lifestyle?.diet || DietaryPreference.VEGETARIAN);
   const [sleepSchedule, setSleepSchedule] = useState<SleepSchedule>(profile?.lifestyle?.sleepSchedule || SleepSchedule.FLEXIBLE);
   const [cleanliness, setCleanliness] = useState<CleanlinessStandard>(profile?.lifestyle?.cleanliness || CleanlinessStandard.STRICT);
@@ -46,7 +56,7 @@ export default function StudentProfileView({
   const [drinking, setDrinking] = useState<boolean>(profile?.lifestyle?.drinking || false);
 
   const [hometown, setHometown] = useState('New Delhi, NCR');
-  const [currentLocality, setCurrentLocality] = useState('Koramangala 5th Block');
+  const [preferredGate, setPreferredGate] = useState('Gate 2 (SG Palya Main)');
 
   const [isSaving, setIsSaving] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -70,7 +80,7 @@ export default function StudentProfileView({
     }
   }, [profile]);
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     setFeedbackMsg(null);
@@ -79,10 +89,10 @@ export default function StudentProfileView({
       const payload: Partial<StudentProfileDTO> = {
         collegeName,
         course,
-        graduationYear,
+        graduationYear: Number(graduationYear),
         budget: {
-          minRent,
-          maxRent,
+          minRent: Number(minRent),
+          maxRent: Number(maxRent),
         },
         lifestyle: {
           diet,
@@ -93,16 +103,18 @@ export default function StudentProfileView({
         },
       };
 
-      const updated = await api.profile.update(payload);
-      onProfileUpdated(updated);
-      setFeedbackMsg({
-        type: 'success',
-        text: 'Your profile has been saved successfully.',
-      });
+      const res = await api.profile.update(payload);
+      if (res) {
+        onProfileUpdated(res);
+        setFeedbackMsg({
+          type: 'success',
+          text: 'Scholar Passport & Relocation Matrix successfully updated!',
+        });
+      }
     } catch (err: any) {
       setFeedbackMsg({
         type: 'error',
-        text: err?.message || 'Failed to update profile. Please try again.',
+        text: err?.message || 'Failed to save profile changes. Please try again.',
       });
     } finally {
       setIsSaving(false);
@@ -110,273 +122,313 @@ export default function StudentProfileView({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
-      {/* Profile Header Card */}
+    <div className="space-y-6 max-w-5xl mx-auto">
+      {/* 1. DIGITAL SCHOLAR PASSPORT / ID CARD FORMAT */}
       <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm overflow-hidden">
-        {/* Sky-Blue Gradient Banner */}
-        <div className="h-28 sm:h-32 bg-gradient-to-r from-skyBrand-500 via-skyBrand-600 to-lavenderBrand-500 relative px-6 py-4 flex items-start justify-end">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-navyText text-[10px] font-bold shadow-xs">
-            <ShieldCheck className="w-3 h-3 text-skyBrand-500" /> ID: #{user?.id?.slice(0, 8) || 'UM-8821'}
-          </span>
+        {/* Passport Card Header Banner */}
+        <div className="h-32 sm:h-36 bg-gradient-to-r from-navyText via-skyBrand-800 to-skyBrand-600 relative p-6 flex flex-col justify-between text-white">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center font-bold text-xs">
+                U
+              </div>
+              <span className="font-heading font-extrabold text-sm tracking-wider uppercase">
+                UrbanMate Scholar Passport
+              </span>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/90 text-white backdrop-blur-md flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3" /> Matriculated Scholar
+            </span>
+          </div>
+
+          <div className="flex items-end justify-between">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-skyBrand-200 tracking-wider">Institution</p>
+              <p className="font-heading font-extrabold text-sm sm:text-base text-white">{collegeName}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase font-bold text-skyBrand-200 tracking-wider">Scholar ID</p>
+              <p className="font-mono font-bold text-xs sm:text-sm text-white">#UM-2026-CS88</p>
+            </div>
+          </div>
         </div>
 
-        {/* Identity & Actions Bar */}
-        <div className="px-5 pb-5 pt-0 relative">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 sm:-mt-12 mb-4">
-            {/* Avatar & Name */}
-            <div className="flex items-end gap-3.5">
-              <div className="w-20 h-20 rounded-2xl bg-white p-1 shadow-md border border-skyBrand-100 flex-shrink-0 relative">
-                <div className="w-full h-full rounded-xl bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white flex items-center justify-center font-heading text-2xl font-extrabold">
-                  {user?.fullName?.charAt(0) || 'S'}
-                </div>
-                <div className="absolute -bottom-1 -right-1 p-0.5 bg-emerald-500 text-white rounded-full border-2 border-white">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                </div>
-              </div>
-              <div className="pt-2">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-navyText">
-                    {user?.fullName || 'Scholar'}
-                  </h1>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-skyBrand-100 text-skyBrand-700">
-                    Verified
-                  </span>
-                </div>
-                <p className="text-xs text-navyText-400 font-medium truncate">
-                  {user?.email}
-                </p>
-              </div>
+        {/* Passport Card Body Strip */}
+        <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-skyBrand-100">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white font-heading font-extrabold text-2xl flex items-center justify-center shadow-md border-2 border-white">
+              {user?.fullName?.charAt(0) || 'S'}
             </div>
-
-            {/* Top Action Buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onNavigateToSaved}
-                className="px-3.5 py-2 bg-skyBrand-50 border border-skyBrand-100 text-navyText-700 rounded-xl text-xs font-bold hover:bg-skyBrand-100 transition-colors"
-              >
-                Saved Places
-              </button>
-              <button
-                onClick={handleSaveProfile}
-                disabled={isSaving}
-                className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-500 text-white rounded-xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-xs disabled:opacity-50"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>{isSaving ? 'Saving...' : 'Save Profile'}</span>
-              </button>
+            <div>
+              <h2 className="font-heading text-xl font-bold text-navyText">
+                {user?.fullName || 'Scholar'}
+              </h2>
+              <p className="text-xs text-navyText-500 font-medium">
+                {course} • Class of {graduationYear}
+              </p>
+              <p className="text-[11px] text-skyBrand-600 font-semibold mt-0.5">
+                {user?.email || 'student@urbanmate.app'}
+              </p>
             </div>
           </div>
 
-          {/* Feedback message toast */}
-          {feedbackMsg && (
-            <div
-              className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 mb-3 ${
-                feedbackMsg.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                  : 'bg-roseBrand-50 text-roseBrand-500 border border-roseBrand-200'
-              }`}
-            >
-              {feedbackMsg.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 text-roseBrand-500 flex-shrink-0" />
-              )}
-              <span>{feedbackMsg.text}</span>
-            </div>
-          )}
-
-          {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-skyBrand-50 text-xs">
-            <div className="p-2.5 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70">
-              <span className="text-[9px] uppercase font-bold text-navyText-400 block">Institution</span>
-              <span className="font-bold text-navyText truncate block">{collegeName}</span>
-            </div>
-            <div className="p-2.5 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70">
-              <span className="text-[9px] uppercase font-bold text-navyText-400 block">Course</span>
-              <span className="font-bold text-navyText truncate block">{course}</span>
-            </div>
-            <div className="p-2.5 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70">
-              <span className="text-[9px] uppercase font-bold text-navyText-400 block">Target Budget</span>
-              <span className="font-bold text-navyText block font-mono">₹{minRent.toLocaleString('en-IN')} - ₹{maxRent.toLocaleString('en-IN')}</span>
-            </div>
-            <div className="p-2.5 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70">
-              <span className="text-[9px] uppercase font-bold text-navyText-400 block">Locality</span>
-              <span className="font-bold text-navyText truncate block">{currentLocality}</span>
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-skyBrand-50 rounded-xl border border-skyBrand-100 flex items-center gap-2">
+              <QrCode className="w-8 h-8 text-skyBrand-600" />
+              <div className="text-[10px] leading-tight text-navyText-500 font-medium">
+                <span className="font-bold text-navyText block">Digital ID Pass</span>
+                <span>Gate 1 & 2 Access</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Profile Form */}
-      <form onSubmit={handleSaveProfile} className="space-y-4">
-        {/* Academic Details */}
-        <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 space-y-3.5">
-          <div className="flex items-center gap-2.5 border-b border-skyBrand-50 pb-2.5">
-            <div className="w-7 h-7 rounded-lg bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center font-bold">
-              <GraduationCap className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="font-heading text-base font-bold text-navyText">Academic Credentials</h2>
-              <p className="text-[11px] text-navyText-400 font-medium">Your educational institution and degree details.</p>
-            </div>
+      {/* 2. SCHOLAR PREFERENCES & ROOMMATE COMPATIBILITY FORM */}
+      <form onSubmit={handleSave} className="space-y-6">
+        {/* Feedback Alert */}
+        {feedbackMsg && (
+          <div
+            className={`p-4 rounded-xl border flex items-center gap-3 text-xs font-bold animate-in fade-in duration-200 ${
+              feedbackMsg.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-roseBrand-50 border-roseBrand-200 text-roseBrand-800'
+            }`}
+          >
+            {feedbackMsg.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-roseBrand-600 shrink-0" />
+            )}
+            <span>{feedbackMsg.text}</span>
           </div>
+        )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="md:col-span-2 space-y-1">
-              <label className="text-xs font-bold text-navyText block">College / University</label>
-              <input
-                type="text"
-                value={collegeName}
-                onChange={(e) => setCollegeName(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-skyBrand-50/50 border border-skyBrand-100 rounded-xl text-navyText focus:border-skyBrand-400 focus:outline-none font-medium"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-navyText block">Graduation Year</label>
-              <input
-                type="number"
-                value={graduationYear}
-                onChange={(e) => setGraduationYear(Number(e.target.value))}
-                min="2024"
-                max="2032"
-                className="w-full px-3.5 py-2 text-xs bg-skyBrand-50/50 border border-skyBrand-100 rounded-xl text-navyText focus:border-skyBrand-400 focus:outline-none font-medium"
-              />
+        {/* 2-Column Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Section A: Academic & Campus Anchors */}
+          <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b border-skyBrand-50">
+              <GraduationCap className="w-4 h-4 text-skyBrand-500" />
+              <h3 className="font-heading font-bold text-sm text-navyText">
+                Campus & Relocation Details
+              </h3>
             </div>
 
-            <div className="md:col-span-3 space-y-1">
-              <label className="text-xs font-bold text-navyText block">Degree / Major</label>
-              <input
-                type="text"
-                value={course}
-                onChange={(e) => setCourse(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-skyBrand-50/50 border border-skyBrand-100 rounded-xl text-navyText focus:border-skyBrand-400 focus:outline-none font-medium"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Relocation & City Hubs */}
-        <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 space-y-3.5">
-          <div className="flex items-center gap-2.5 border-b border-skyBrand-50 pb-2.5">
-            <div className="w-7 h-7 rounded-lg bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center font-bold">
-              <MapPin className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="font-heading text-base font-bold text-navyText">Relocation & City Hubs</h2>
-              <p className="text-[11px] text-navyText-400 font-medium">Connect with scholars migrating from similar regions.</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-navyText block">Hometown / State</label>
-              <input
-                type="text"
-                value={hometown}
-                onChange={(e) => setHometown(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-skyBrand-50/50 border border-skyBrand-100 rounded-xl text-navyText focus:border-skyBrand-400 focus:outline-none font-medium"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-navyText block">Current Living Locality</label>
-              <input
-                type="text"
-                value={currentLocality}
-                onChange={(e) => setCurrentLocality(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs bg-skyBrand-50/50 border border-skyBrand-100 rounded-xl text-navyText focus:border-skyBrand-400 focus:outline-none font-medium"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Accommodation Preferences */}
-        <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 space-y-4">
-          <div className="flex items-center gap-2.5 border-b border-skyBrand-50 pb-2.5">
-            <div className="w-7 h-7 rounded-lg bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center font-bold">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="font-heading text-base font-bold text-navyText">Living Preferences</h2>
-              <p className="text-[11px] text-navyText-400 font-medium">Flatmate compatibility and dietary preferences.</p>
-            </div>
-          </div>
-
-          {/* Budget Range Slider */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-navyText">
-              <span>Monthly Budget Allocation</span>
-              <span className="font-heading text-skyBrand-600 font-extrabold font-mono">
-                ₹{minRent.toLocaleString('en-IN')} — ₹{maxRent.toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-3 text-xs">
               <div>
-                <span className="text-[10px] text-navyText-400 font-semibold block mb-0.5">Min Rent</span>
+                <label className="font-bold text-navyText mb-1 block">University / Campus</label>
                 <input
-                  type="range"
-                  min="5000"
-                  max="20000"
-                  step="500"
-                  value={minRent}
-                  onChange={(e) => setMinRent(Number(e.target.value))}
-                  className="w-full cursor-pointer h-1.5 bg-skyBrand-100 rounded-lg"
+                  type="text"
+                  value={collegeName}
+                  onChange={(e) => setCollegeName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
                 />
               </div>
+
               <div>
-                <span className="text-[10px] text-navyText-400 font-semibold block mb-0.5">Max Rent</span>
+                <label className="font-bold text-navyText mb-1 block">Course / Degree Program</label>
                 <input
-                  type="range"
-                  min="10000"
-                  max="40000"
-                  step="1000"
-                  value={maxRent}
-                  onChange={(e) => setMaxRent(Number(e.target.value))}
-                  className="w-full cursor-pointer h-1.5 bg-skyBrand-100 rounded-lg"
+                  type="text"
+                  value={course}
+                  onChange={(e) => setCourse(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-navyText mb-1 block">Graduation Year</label>
+                  <input
+                    type="number"
+                    value={graduationYear}
+                    onChange={(e) => setGraduationYear(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-navyText mb-1 block">Preferred Gate</label>
+                  <input
+                    type="text"
+                    value={preferredGate}
+                    onChange={(e) => setPreferredGate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-navyText mb-1 block">Monthly Rental Target (INR)</label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-navyText-400 font-bold">₹</span>
+                    <input
+                      type="number"
+                      value={minRent}
+                      onChange={(e) => setMinRent(Number(e.target.value))}
+                      placeholder="Min"
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-navyText-400 font-bold">₹</span>
+                    <input
+                      type="number"
+                      value={maxRent}
+                      onChange={(e) => setMaxRent(Number(e.target.value))}
+                      placeholder="Max"
+                      className="w-full pl-7 pr-3 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Diet Preferences */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-navyText block">Dietary Inclusions</label>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {[
-                { id: DietaryPreference.VEGETARIAN, label: 'Vegetarian' },
-                { id: DietaryPreference.NON_VEGETARIAN, label: 'Non-Veg' },
-                { id: DietaryPreference.JAIN, label: 'Jain' },
-                { id: DietaryPreference.VEGAN, label: 'Vegan' },
-                { id: DietaryPreference.ANY, label: 'Any Diet' },
-              ].map((opt) => (
-                <button
-                  type="button"
-                  key={opt.id}
-                  onClick={() => setDiet(opt.id)}
-                  className={`py-2 px-2 text-xs rounded-xl border text-center font-bold transition-all ${
-                    diet === opt.id
-                      ? 'bg-skyBrand-500 text-white border-skyBrand-500 shadow-xs'
-                      : 'bg-skyBrand-50/50 border-skyBrand-100 text-navyText-600 hover:border-skyBrand-300'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+          {/* Section B: Roommate Compatibility Radar */}
+          <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-6 space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b border-skyBrand-50">
+              <HeartHandshake className="w-4 h-4 text-skyBrand-500" />
+              <h3 className="font-heading font-bold text-sm text-navyText">
+                Roommate Compatibility Matrix
+              </h3>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              {/* Chronotype / Sleep */}
+              <div>
+                <label className="font-bold text-navyText mb-1.5 flex items-center justify-between">
+                  <span>Sleep & Study Chronotype</span>
+                  <span className="text-[11px] text-skyBrand-600 font-semibold">{sleepSchedule}</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSleepSchedule(SleepSchedule.EARLY_BIRD)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      sleepSchedule === SleepSchedule.EARLY_BIRD
+                        ? 'border-skyBrand-500 bg-skyBrand-50 font-bold text-navyText shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5 mx-auto mb-1 text-amber-500" />
+                    <span>Early Bird</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSleepSchedule(SleepSchedule.NIGHT_OWL)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      sleepSchedule === SleepSchedule.NIGHT_OWL
+                        ? 'border-skyBrand-500 bg-skyBrand-50 font-bold text-navyText shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5 mx-auto mb-1 text-indigo-500" />
+                    <span>Night Owl</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSleepSchedule(SleepSchedule.FLEXIBLE)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      sleepSchedule === SleepSchedule.FLEXIBLE
+                        ? 'border-skyBrand-500 bg-skyBrand-50 font-bold text-navyText shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    <Clock className="w-3.5 h-3.5 mx-auto mb-1 text-skyBrand-500" />
+                    <span>Flexible</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Dietary preference */}
+              <div>
+                <label className="font-bold text-navyText mb-1.5 block">Dietary Lifestyle</label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDiet(DietaryPreference.VEGETARIAN)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      diet === DietaryPreference.VEGETARIAN
+                        ? 'border-skyBrand-500 bg-skyBrand-50 font-bold text-navyText shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    🌱 Pure Veg
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDiet(DietaryPreference.NON_VEGETARIAN)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      diet === DietaryPreference.NON_VEGETARIAN
+                        ? 'border-skyBrand-500 bg-skyBrand-50 font-bold text-navyText shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    🍗 Non-Veg
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDiet(DietaryPreference.VEGAN)}
+                    className={`p-2 rounded-xl border text-center transition-all ${
+                      diet === DietaryPreference.VEGAN
+                        ? 'border-skyBrand-500 bg-skyBrand-50 font-bold text-navyText shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    🥑 Vegan / Jain
+                  </button>
+                </div>
+              </div>
+
+              {/* Cleanliness Standard */}
+              <div>
+                <label className="font-bold text-navyText mb-1.5 block">Cleanliness Standard</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCleanliness(CleanlinessStandard.STRICT)}
+                    className={`p-2.5 rounded-xl border text-left transition-all ${
+                      cleanliness === CleanlinessStandard.STRICT
+                        ? 'border-skyBrand-500 bg-skyBrand-50 text-navyText font-bold shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    <div className="text-xs">✨ Strict / Immaculate</div>
+                    <div className="text-[10px] text-navyText-400 font-normal">Daily tidy room & desk</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setCleanliness(CleanlinessStandard.MODERATE)}
+                    className={`p-2.5 rounded-xl border text-left transition-all ${
+                      cleanliness === CleanlinessStandard.MODERATE
+                        ? 'border-skyBrand-500 bg-skyBrand-50 text-navyText font-bold shadow-xs'
+                        : 'border-skyBrand-100 text-navyText-600'
+                    }`}
+                  >
+                    <div className="text-xs">🛋️ Moderate / Relaxed</div>
+                    <div className="text-[10px] text-navyText-400 font-normal">Weekend cleaning cycles</div>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Submit */}
-        <div className="flex justify-end pt-1">
+        {/* Submit Actions */}
+        <div className="flex items-center justify-end gap-3 pt-2">
           <button
             type="submit"
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-6 py-2.5 bg-skyBrand-500 text-white rounded-xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-xs disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 bg-skyBrand-500 hover:bg-skyBrand-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm disabled:opacity-50"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>{isSaving ? 'Saving...' : 'Save Profile Changes'}</span>
+            <Save className="w-4 h-4" />
+            <span>{isSaving ? 'Synchronizing Passport...' : 'Save Scholar Passport'}</span>
           </button>
         </div>
       </form>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   ShieldCheck, 
   MapPin, 
@@ -12,7 +12,10 @@ import {
   Bookmark, 
   MessageCircle, 
   Eye, 
-  SlidersHorizontal 
+  SlidersHorizontal,
+  Clock,
+  Sparkles,
+  Zap
 } from 'lucide-react';
 import { AccommodationListingDTO, Amenity, TargetGender } from '@urbanmate/shared';
 
@@ -44,25 +47,25 @@ export default function AccommodationCard({
       case Amenity.WIFI:
         return (
           <span key={amenity} className="inline-flex items-center gap-1 text-[10px] font-semibold text-navyText-600 bg-skyBrand-50 px-2 py-0.5 rounded-md border border-skyBrand-100">
-            <Wifi className="w-2.5 h-2.5 text-skyBrand-500" /> WiFi
+            <Wifi className="w-2.5 h-2.5 text-skyBrand-500" /> Gigabit WiFi
           </span>
         );
       case Amenity.AC:
         return (
           <span key={amenity} className="inline-flex items-center gap-1 text-[10px] font-semibold text-navyText-600 bg-skyBrand-50 px-2 py-0.5 rounded-md border border-skyBrand-100">
-            <Wind className="w-2.5 h-2.5 text-skyBrand-500" /> AC
+            <Wind className="w-2.5 h-2.5 text-skyBrand-500" /> Inverter AC
           </span>
         );
       case Amenity.FOOD_INCLUDED:
         return (
           <span key={amenity} className="inline-flex items-center gap-1 text-[10px] font-semibold text-navyText-600 bg-skyBrand-50 px-2 py-0.5 rounded-md border border-skyBrand-100">
-            <Utensils className="w-2.5 h-2.5 text-skyBrand-500" /> Meals
+            <Utensils className="w-2.5 h-2.5 text-skyBrand-500" /> Chef Mess
           </span>
         );
       case Amenity.ATTACHED_WASHROOM:
         return (
           <span key={amenity} className="inline-flex items-center gap-1 text-[10px] font-semibold text-navyText-600 bg-skyBrand-50 px-2 py-0.5 rounded-md border border-skyBrand-100">
-            <Check className="w-2.5 h-2.5 text-skyBrand-500" /> Bath
+            <Check className="w-2.5 h-2.5 text-skyBrand-500" /> Attached Bath
           </span>
         );
       default:
@@ -73,11 +76,11 @@ export default function AccommodationCard({
   const getGenderBadge = (gender: TargetGender) => {
     switch (gender) {
       case TargetGender.BOYS:
-        return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">Boys</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">Boys Manor</span>;
       case TargetGender.GIRLS:
-        return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-roseBrand-50 text-roseBrand-600 border border-roseBrand-200">Girls</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-roseBrand-50 text-roseBrand-600 border border-roseBrand-200">Girls Sanctuary</span>;
       default:
-        return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-lavenderBrand-50 text-lavenderBrand-600 border border-lavenderBrand-200">Co-Living</span>;
+        return <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase bg-lavenderBrand-50 text-lavenderBrand-600 border border-lavenderBrand-200">Co-Living Hub</span>;
     }
   };
 
@@ -85,6 +88,13 @@ export default function AccommodationCard({
     listing.pricing?.doubleOccupancyPrice ||
     listing.pricing?.singleOccupancyPrice ||
     8500;
+
+  // Extract walk time or display standard campus proximity
+  const walkTime = listing.locality?.toLowerCase().includes('sg palya') 
+    ? '3 min walk to Gate 2' 
+    : listing.locality?.toLowerCase().includes('tavarekere')
+    ? '6 min walk to Gate 1'
+    : '8 min to Campus';
 
   return (
     <article className="group relative flex flex-col bg-white rounded-2xl border border-skyBrand-100 shadow-sm hover:shadow-sky-soft hover:border-skyBrand-300 transition-all duration-200 overflow-hidden">
@@ -97,16 +107,16 @@ export default function AccommodationCard({
         />
 
         {/* Top Badges */}
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
           {getGenderBadge(listing.targetGender)}
           {listing.isVerified && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-white/95 text-emerald-600 backdrop-blur-md border border-emerald-100 shadow-xs">
-              <ShieldCheck className="w-2.5 h-2.5 text-emerald-500" /> Vetted
+              <ShieldCheck className="w-2.5 h-2.5 text-emerald-500" /> Vetted Stay
             </span>
           )}
         </div>
 
-        {/* Top Right Quick Actions */}
+        {/* Top Right Floating Controls */}
         <div className="absolute top-2.5 right-2.5 flex items-center gap-1">
           {onCompareToggle && (
             <button
@@ -119,7 +129,7 @@ export default function AccommodationCard({
                   ? 'bg-skyBrand-500 text-white'
                   : 'bg-white/90 text-navyText-700 hover:bg-white hover:text-skyBrand-500 shadow-xs'
               }`}
-              title={isComparing ? 'Remove from comparison' : 'Compare stay'}
+              title={isComparing ? 'Remove from comparison' : 'Compare residence'}
             >
               <SlidersHorizontal className="w-3 h-3" />
             </button>
@@ -138,69 +148,90 @@ export default function AccommodationCard({
               }`}
               title={isSaved ? 'Remove bookmark' : 'Save bookmark'}
             >
-              <Bookmark className={`w-3 h-3 ${isSaved ? 'fill-current' : ''}`} />
+              <Bookmark className={`w-3 h-3 ${isSaved ? 'fill-current text-white' : 'text-navyText-600'}`} />
             </button>
           )}
         </div>
+
+        {/* Proximity / Walk Pill */}
+        <div className="absolute bottom-2.5 left-2.5 bg-black/60 backdrop-blur-md text-white px-2 py-0.5 rounded-md text-[10px] font-semibold flex items-center gap-1">
+          <Clock className="w-2.5 h-2.5 text-skyBrand-300" />
+          <span>{walkTime}</span>
+        </div>
+
+        {/* Quick Vacancy Chip */}
+        <div className="absolute bottom-2.5 right-2.5 bg-emerald-500/90 backdrop-blur-md text-white px-2 py-0.5 rounded-md text-[9px] font-bold flex items-center gap-1">
+          <Zap className="w-2.5 h-2.5" />
+          <span>Verified Beds</span>
+        </div>
       </div>
 
-      {/* Property Details Content - Compact & Clean */}
-      <div className="flex flex-col flex-1 p-3.5 sm:p-4">
-        {/* Locality & Rating Row */}
-        <div className="flex items-center justify-between gap-1 mb-1 text-[11px]">
-          <div className="flex items-center gap-1 text-navyText-500 font-medium truncate">
-            <MapPin className="w-3 h-3 text-skyBrand-500 flex-shrink-0" />
+      {/* Content Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+        <div className="space-y-1.5">
+          {/* Title and Rating */}
+          <div className="flex items-start justify-between gap-2">
+            <h3 
+              onClick={() => onSelect && onSelect(listing)}
+              className="font-heading font-bold text-sm text-navyText hover:text-skyBrand-600 transition-colors line-clamp-1 cursor-pointer"
+              title={listing.title}
+            >
+              {listing.title}
+            </h3>
+            <div className="flex items-center gap-1 bg-amber-50 px-1.5 py-0.5 rounded text-[10px] font-extrabold text-amber-700 shrink-0 border border-amber-200">
+              <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+              <span>{listing.averageRating || 4.8}</span>
+            </div>
+          </div>
+
+          {/* Location line */}
+          <p className="text-xs text-navyText-400 flex items-center gap-1 font-medium truncate">
+            <MapPin className="w-3 h-3 text-skyBrand-500 shrink-0" />
             <span className="truncate">{listing.locality || 'SG Palya, Bengaluru'}</span>
-          </div>
-          <div className="flex items-center gap-0.5 font-bold text-navyText flex-shrink-0">
-            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-            <span>{listing.averageRating ? listing.averageRating.toFixed(1) : '4.9'}</span>
+          </p>
+
+          {/* Amenity Chips Row */}
+          <div className="flex flex-wrap items-center gap-1 pt-1">
+            {listing.amenities?.slice(0, 3).map((amenity) => renderAmenity(amenity))}
+            {listing.amenities && listing.amenities.length > 3 && (
+              <span className="text-[9px] font-bold text-navyText-400 bg-skyBrand-50/50 px-1.5 py-0.5 rounded border border-skyBrand-100">
+                +{listing.amenities.length - 3} more
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Title */}
-        <h3 className="font-heading text-sm font-bold text-navyText leading-tight truncate mb-1" title={listing.title}>
-          {listing.title}
-        </h3>
-
-        {/* Description */}
-        <p className="text-[11px] text-navyText-400 line-clamp-1 leading-snug mb-2 font-normal">
-          {listing.description || 'Verified student accommodation with mess, wifi & security.'}
-        </p>
-
-        {/* Amenity tags */}
-        <div className="flex flex-wrap gap-1 mb-3">
-          {listing.amenities?.slice(0, 3).map(renderAmenity)}
-        </div>
-
-        {/* Pricing & Footer Actions - Unified Heights */}
-        <div className="mt-auto pt-2.5 border-t border-skyBrand-50 flex items-center justify-between">
+        {/* Pricing & Footer Actions */}
+        <div className="pt-2 border-t border-skyBrand-50 flex items-center justify-between gap-2">
           <div>
-            <span className="text-[9px] uppercase font-bold text-navyText-400 block tracking-tight">
-              Starts from
-            </span>
-            <div className="flex items-baseline gap-0.5">
-              <span className="font-heading text-base font-extrabold text-navyText">
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-sm sm:text-base font-extrabold text-navyText">
                 ₹{startingPrice.toLocaleString('en-IN')}
               </span>
               <span className="text-[10px] text-navyText-400 font-medium">/mo</span>
             </div>
+            <p className="text-[9px] text-emerald-600 font-bold">Zero Brokerage</p>
           </div>
 
+          {/* Action Buttons */}
           <div className="flex items-center gap-1.5">
             <a
-              href={`https://wa.me/919876543210?text=Hello%2C%20inquiry%20regarding%20${encodeURIComponent(listing.title)}%20via%20UrbanMate.`}
+              href={`https://wa.me/919876501234?text=${encodeURIComponent(
+                `Hi UrbanMate, I am interested in inquiring about ${listing.title} located at ${listing.locality}. Is a bed currently available?`
+              )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-8 h-8 rounded-lg border border-skyBrand-100 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200 flex items-center justify-center transition-colors shadow-xs"
-              title="Chat with Warden on WhatsApp"
+              className="h-8 px-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-colors shadow-xs"
+              title="Chat with property concierge on WhatsApp"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
+              <MessageCircle className="w-3 h-3" />
+              <span className="hidden sm:inline">WhatsApp</span>
             </a>
 
             <button
-              onClick={() => onSelect?.(listing)}
-              className="h-8 px-3 rounded-lg bg-skyBrand-500 text-white text-xs font-bold hover:bg-skyBrand-600 flex items-center gap-1 transition-all shadow-xs"
+              onClick={() => onSelect && onSelect(listing)}
+              className="h-8 px-2.5 bg-skyBrand-50 hover:bg-skyBrand-100 text-skyBrand-700 border border-skyBrand-100 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"
+              title="View room configurations and photos"
             >
               <Eye className="w-3 h-3" />
               <span>Details</span>

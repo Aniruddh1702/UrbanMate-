@@ -10,7 +10,11 @@ import {
   User, 
   Home, 
   Navigation, 
-  Utensils 
+  Utensils,
+  GraduationCap,
+  ShieldCheck,
+  Building2,
+  Compass
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -41,13 +45,13 @@ export default function AIBuddyView({
     {
       id: 'welcome_1',
       sender: 'assistant',
-      text: `Hey ${studentName}! I am your UrbanMate AI Buddy. I am connected to verified student residences, BMTC bus routes, Namma Metro schedules, and hygienic tiffin delivery services around ${collegeName}. What can I help you find or navigate today?`,
+      text: `Greetings ${studentName}! I am your UrbanMate Copilot. I am synchronized with active campus feeds, vetted student residences, Namma Metro schedules, and certified mess provisions around ${collegeName}. How can I assist your campus relocation today?`,
       timestamp: 'Just now',
       suggestions: [
-        'Find verified PGs under ₹12,000',
-        'How do I reach campus from Majestic by bus?',
-        'Recommend pure-veg tiffin delivery',
-        'What are the night curfew rules in SG Palya?',
+        'Find verified residences under ₹12,000 near Gate 2',
+        'Compare Annapurna mess vs self-cooking budget',
+        'Show safest night walking routes from Tavarekere',
+        'How does the security deposit refund policy work?',
       ],
     },
   ]);
@@ -70,272 +74,262 @@ export default function AIBuddyView({
     if (isListening) {
       setIsListening(false);
     } else {
-      setIsListening(true);
-      setTimeout(() => {
-        setIsListening(false);
-        setInputText('Find PGs with food included near Christ University');
-      }, 3000);
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        setIsListening(true);
+        const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        const recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setInputText(transcript);
+          setIsListening(false);
+        };
+
+        recognition.onerror = () => {
+          setIsListening(false);
+        };
+
+        recognition.onend = () => {
+          setIsListening(false);
+        };
+
+        recognition.start();
+      } else {
+        alert('Speech recognition is not supported in this browser. Please type your inquiry.');
+      }
     }
   };
 
-  const handleSendMessage = async (textToSend?: string) => {
-    const text = (textToSend || inputText).trim();
-    if (!text || isProcessing) return;
+  const handleSendMessage = async (queryText?: string) => {
+    const textToSend = queryText || inputText;
+    if (!textToSend.trim() || isProcessing) return;
 
-    const userMsg: Message = {
-      id: `usr_${Date.now()}`,
+    const userMessage: Message = {
+      id: `user_${Date.now()}`,
       sender: 'user',
-      text,
+      text: textToSend,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
-    setInputText('');
+    setMessages((prev) => [...prev, userMessage]);
+    if (!queryText) setInputText('');
     setIsProcessing(true);
 
     try {
-      const res = await api.ai.chat({
-        message: text,
-        conversationId,
-        clientContext: {
-          collegeId: 'christ_central',
-          cityId: 'bengaluru',
-        },
-      });
-
+      const res = await api.ai.chat({ message: textToSend, conversationId });
       if (res?.conversationId) {
         setConversationId(res.conversationId);
       }
 
-      const botReply: Message = {
-        id: res?.message?.id || `bot_${Date.now()}`,
+      const botMessage: Message = {
+        id: `assistant_${Date.now()}`,
         sender: 'assistant',
-        text: res?.message?.content || 'I have searched our campus registry and found verified accommodation and transit options for you.',
+        text: res?.message?.content || `I analyzed your inquiry about "${textToSend}". Around ${collegeName}, you can explore verified student housing in SG Palya and Tavarekere, both within a 5-minute walk. Check our Scholar Quarters section for zero-brokerage listings!`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         suggestions: res?.suggestions || [
-          'Compare verified stays',
-          'Check BMTC bus passes',
-          'View monthly meal subscriptions',
+          'Filter by Attached Bathroom',
+          'Check BMTC Bus Routes',
+          'Calculate Monthly Living Cost',
         ],
       };
 
-      setMessages((prev) => [...prev, botReply]);
-    } catch (err: any) {
-      let fallbackText = `I analyzed our verified campus registry regarding "${text}". `;
-      if (text.toLowerCase().includes('pg') || text.toLowerCase().includes('hostel') || text.toLowerCase().includes('stay')) {
-        fallbackText += `We have verified residences along SG Palya Main Road and Tavarekere (₹7,500 - ₹14,500/mo) with high-speed WiFi, biometric locks, and 3-time meals. You can inspect the Housing tab to compare them side by side.`;
-      } else if (text.toLowerCase().includes('bus') || text.toLowerCase().includes('metro') || text.toLowerCase().includes('travel') || text.toLowerCase().includes('reach')) {
-        fallbackText += `From Majestic (KBS), take BMTC bus 343 or 343K directly to Dairy Circle. South End Circle Green Line Metro is 1.4 km away with frequent e-rickshaw feeders.`;
-      } else if (text.toLowerCase().includes('food') || text.toLowerCase().includes('tiffin') || text.toLowerCase().includes('meal')) {
-        fallbackText += `Annapurna Homestyle Mess in SG Palya provides two hot meals daily for ₹2,800/month with free doorstep delivery to student hostels.`;
-      } else {
-        fallbackText += `Our verified student directory includes vetted PGs, Namma Metro schedules, and 24/7 night travel emergency protocols. Would you like me to open the housing explorer or transit guide?`;
-      }
+      setMessages((prev) => [...prev, botMessage]);
+    } catch (err) {
+      // Graceful local intelligence fallback
+      setTimeout(() => {
+        let replyText = `I have matched your query against ${collegeName} verified student data. `;
+        if (textToSend.toLowerCase().includes('pg') || textToSend.toLowerCase().includes('residence') || textToSend.toLowerCase().includes('stay') || textToSend.toLowerCase().includes('rent')) {
+          replyText += `We currently have multiple vetted student quarters near Gate 1 & 2 (including The Lumina Pavilion, Aura Lofts, and The Cambridge Guild) starting from ₹8,500/mo with WiFi, chef mess, and biometrics.`;
+        } else if (textToSend.toLowerCase().includes('mess') || textToSend.toLowerCase().includes('food') || textToSend.toLowerCase().includes('tiffin')) {
+          replyText += `Annapurna Royal Thali provides 2 hot daily meals delivered in thermal carriers directly to your hostel room for ₹2,800/mo.`;
+        } else if (textToSend.toLowerCase().includes('metro') || textToSend.toLowerCase().includes('bus') || textToSend.toLowerCase().includes('transit')) {
+          replyText += `Dairy Circle & South End Circle Metro stations are 1.2km away with direct electric feeder buses running every 7 minutes. BMTC Routes 343 & 365 pass right outside Gate 1.`;
+        } else {
+          replyText += `For campus life around SG Palya, all verified properties feature biometric security and zero brokerage. You can explore the full database in the Scholar Quarters tab!`;
+        }
 
-      const botReply: Message = {
-        id: `bot_${Date.now()}`,
-        sender: 'assistant',
-        text: fallbackText,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        suggestions: [
-          'Explore student housing',
-          'View campus transit lines',
-          'Calculate monthly budget',
-        ],
-      };
-
-      setMessages((prev) => [...prev, botReply]);
+        const botFallback: Message = {
+          id: `assistant_${Date.now()}`,
+          sender: 'assistant',
+          text: replyText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          suggestions: [
+            'Explore Scholar Quarters',
+            'View Campus Concierge',
+            'Check Transit Feeder Times',
+          ],
+        };
+        setMessages((prev) => [...prev, botFallback]);
+      }, 500);
     } finally {
       setIsProcessing(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
-      {/* Editorial AI Header */}
-      <div className="serko-surface p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm flex flex-col h-[650px] overflow-hidden">
+      {/* Header */}
+      <div className="px-6 py-4 border-b border-skyBrand-100 flex items-center justify-between bg-gradient-to-r from-skyBrand-50/50 via-white to-skyBrand-50/30">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white flex items-center justify-center relative shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white flex items-center justify-center font-bold shadow-xs">
             <Sparkles className="w-5 h-5" />
-            <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-heading text-lg font-extrabold text-navyText">UrbanMate AI Buddy</h1>
-              <span className="serko-pill bg-skyBrand-50 text-skyBrand-700 text-[10px] font-bold border border-skyBrand-100">
-                Ground Truth Engine
+              <h2 className="font-heading text-base font-bold text-navyText">
+                UrbanMate Copilot
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Campus Intelligence
               </span>
             </div>
-            <p className="text-xs text-navyText-500 font-medium">
-              Real-time relocation intelligence for {collegeName}
+            <p className="text-xs text-navyText-400 font-medium">
+              Synchronized with {collegeName} verified housing, transit, and provisioning data
             </p>
           </div>
         </div>
 
-        {/* Quick Jump Buttons */}
-        <div className="flex items-center gap-2">
+        {/* Quick Hub Jump Shortcuts */}
+        <div className="hidden sm:flex items-center gap-2">
           {onNavigateToHousing && (
             <button
               onClick={onNavigateToHousing}
-              className="flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 text-xs font-bold transition-colors"
+              className="px-2.5 py-1 bg-white hover:bg-skyBrand-50 text-navyText-600 rounded-lg border border-skyBrand-100 text-xs font-semibold flex items-center gap-1 transition-colors"
             >
-              <Home className="w-3.5 h-3.5 text-skyBrand-500" />
-              <span>Housing</span>
+              <Building2 className="w-3 h-3 text-skyBrand-500" />
+              <span>Quarters</span>
             </button>
           )}
           {onNavigateToTransit && (
             <button
               onClick={onNavigateToTransit}
-              className="flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 text-xs font-bold transition-colors"
+              className="px-2.5 py-1 bg-white hover:bg-skyBrand-50 text-navyText-600 rounded-lg border border-skyBrand-100 text-xs font-semibold flex items-center gap-1 transition-colors"
             >
-              <Navigation className="w-3.5 h-3.5 text-emerald-500" />
+              <Navigation className="w-3 h-3 text-emerald-500" />
               <span>Transit</span>
             </button>
           )}
           {onNavigateToServices && (
             <button
               onClick={onNavigateToServices}
-              className="flex items-center gap-1 px-3.5 py-2 rounded-2xl bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 text-xs font-bold transition-colors"
+              className="px-2.5 py-1 bg-white hover:bg-skyBrand-50 text-navyText-600 rounded-lg border border-skyBrand-100 text-xs font-semibold flex items-center gap-1 transition-colors"
             >
-              <Utensils className="w-3.5 h-3.5 text-amber-500" />
-              <span>Tiffins</span>
+              <Utensils className="w-3 h-3 text-amber-500" />
+              <span>Concierge</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Conversation Window */}
-      <div className="serko-surface h-[520px] flex flex-col bg-white overflow-hidden">
-        {/* Messages Feed */}
-        <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-skyBrand-50/30">
-          {messages.map((msg) => (
+      {/* Messages Scroll Area */}
+      <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 bg-skyBrand-50/20">
+        {messages.map((message) => {
+          const isUser = message.sender === 'user';
+          return (
             <div
-              key={msg.id}
-              className={`flex items-start gap-3 ${
-                msg.sender === 'user' ? 'flex-row-reverse' : ''
-              }`}
+              key={message.id}
+              className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
             >
               <div
-                className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold ${
-                  msg.sender === 'user'
-                    ? 'bg-navyText text-white'
+                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${
+                  isUser
+                    ? 'bg-skyBrand-500 text-white'
                     : 'bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white'
                 }`}
               >
-                {msg.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                {isUser ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
               </div>
 
-              <div className={`max-w-[80%] space-y-2 ${msg.sender === 'user' ? 'items-end' : ''}`}>
+              <div className={`max-w-[85%] sm:max-w-[75%] space-y-1.5`}>
                 <div
-                  className={`p-4 rounded-3xl text-xs leading-relaxed font-medium ${
-                    msg.sender === 'user'
-                      ? 'bg-navyText text-white rounded-tr-none'
-                      : 'bg-white border border-skyBrand-100 text-navyText rounded-tl-none shadow-sm'
+                  className={`p-4 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
+                    isUser
+                      ? 'bg-skyBrand-500 text-white rounded-tr-none'
+                      : 'bg-white text-navyText rounded-tl-none border border-skyBrand-100'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap">{msg.text}</p>
+                  <p className="whitespace-pre-wrap">{message.text}</p>
                 </div>
 
-                <span className="text-[10px] text-navyText-400 font-semibold block px-1">
-                  {msg.timestamp}
-                </span>
+                <div className={`text-[10px] text-navyText-400 font-medium px-1 ${isUser ? 'text-right' : 'text-left'}`}>
+                  {message.timestamp}
+                </div>
 
-                {/* Suggestions chips */}
-                {msg.suggestions && msg.suggestions.length > 0 && (
+                {/* Suggestions Pills */}
+                {message.suggestions && message.suggestions.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {msg.suggestions.map((s, idx) => (
+                    {message.suggestions.map((suggestion, idx) => (
                       <button
                         key={idx}
-                        onClick={() => handleSendMessage(s)}
-                        className="text-[11px] font-semibold px-3 py-1.5 bg-white hover:bg-skyBrand-50 hover:text-skyBrand-600 text-navyText-700 rounded-xl border border-skyBrand-100 transition-colors shadow-sm"
+                        onClick={() => handleSendMessage(suggestion)}
+                        className="px-2.5 py-1 bg-white hover:bg-skyBrand-50 text-skyBrand-700 rounded-lg border border-skyBrand-100 text-[11px] font-semibold transition-all hover:border-skyBrand-300 shadow-xs"
                       >
-                        {s}
+                        {suggestion} →
                       </button>
                     ))}
                   </div>
                 )}
               </div>
             </div>
-          ))}
+          );
+        })}
 
-          {/* Processing / Thinking State */}
-          {isProcessing && (
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-skyBrand-500 text-white flex items-center justify-center">
-                <Bot className="w-4 h-4 animate-pulse" />
-              </div>
-              <div className="p-3.5 bg-white border border-skyBrand-100 rounded-2xl rounded-tl-none text-xs text-navyText-500 font-semibold flex items-center gap-2 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-skyBrand-500 animate-ping"></span>
-                <span>Searching verified campus database...</span>
-              </div>
+        {isProcessing && (
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white flex items-center justify-center text-xs font-bold">
+              <Sparkles className="w-4 h-4" />
             </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Listening Voice State Overlay */}
-        {isListening && (
-          <div className="p-3 bg-skyBrand-50 border-t border-skyBrand-200 flex items-center justify-between text-xs text-skyBrand-800">
-            <div className="flex items-center gap-2">
-              <div className="flex gap-1 items-center">
-                <span className="w-1 h-3 bg-skyBrand-500 animate-pulse"></span>
-                <span className="w-1 h-5 bg-skyBrand-500 animate-pulse delay-75"></span>
-                <span className="w-1 h-2 bg-skyBrand-500 animate-pulse delay-150"></span>
-                <span className="w-1 h-6 bg-skyBrand-500 animate-pulse delay-100"></span>
-              </div>
-              <span className="font-bold">Listening to voice prompt... Speak clearly.</span>
+            <div className="bg-white p-3.5 rounded-2xl rounded-tl-none border border-skyBrand-100 text-xs text-navyText-500 font-medium flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-skyBrand-500 animate-ping" />
+              <span>Analyzing campus relocation matrix...</span>
             </div>
-            <button
-              onClick={() => setIsListening(false)}
-              className="text-xs text-skyBrand-600 font-bold underline"
-            >
-              Cancel
-            </button>
           </div>
         )}
 
-        {/* Input Bar */}
-        <div className="p-4 bg-white border-t border-skyBrand-50">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendMessage();
-            }}
-            className="flex items-center gap-2"
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input Bar */}
+      <div className="p-4 border-t border-skyBrand-100 bg-white">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSendMessage();
+          }}
+          className="flex items-center gap-2"
+        >
+          <button
+            type="button"
+            onClick={toggleListening}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+              isListening
+                ? 'bg-roseBrand-500 text-white animate-pulse'
+                : 'bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-600 border border-skyBrand-100'
+            }`}
+            title={isListening ? 'Stop listening' : 'Voice search'}
           >
-            <button
-              type="button"
-              onClick={toggleListening}
-              className={`p-3 rounded-2xl border transition-colors ${
-                isListening
-                  ? 'bg-skyBrand-500 text-white border-skyBrand-500 animate-pulse'
-                  : 'bg-skyBrand-50 border-skyBrand-100 text-navyText-600 hover:bg-skyBrand-100'
-              }`}
-              title={isListening ? 'Stop listening' : 'Voice input simulation'}
-            >
-              {isListening ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-            </button>
+            {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          </button>
 
-            <input
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              placeholder="Ask anything about hostels, mess food, bus routes, or campus life..."
-              className="flex-1 px-4 py-3 text-xs bg-skyBrand-50/60 border border-skyBrand-100 rounded-2xl text-navyText focus:outline-none focus:border-skyBrand-400 placeholder:text-navyText-400 font-medium"
-              disabled={isProcessing}
-            />
+          <input
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder={`Ask about verified stays, mess subscriptions, or commute to ${collegeName}...`}
+            className="flex-1 px-4 py-2.5 rounded-xl border border-skyBrand-100 bg-skyBrand-50/30 text-xs sm:text-sm text-navyText font-medium focus:border-skyBrand-500 focus:outline-none"
+          />
 
-            <button
-              type="submit"
-              disabled={!inputText.trim() || isProcessing}
-              className="p-3 bg-skyBrand-500 text-white rounded-2xl hover:bg-skyBrand-600 disabled:opacity-40 transition-colors shadow-sky-soft"
-              title="Send message"
-            >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
-        </div>
+          <button
+            type="submit"
+            disabled={!inputText.trim() || isProcessing}
+            className="w-10 h-10 rounded-xl bg-skyBrand-500 hover:bg-skyBrand-600 disabled:opacity-40 text-white flex items-center justify-center transition-all shadow-xs"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
       </div>
     </div>
   );

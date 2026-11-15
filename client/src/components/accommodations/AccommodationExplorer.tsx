@@ -117,7 +117,7 @@ export default function AccommodationExplorer({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by neighborhood, road, PG name, or landmark (e.g. SG Palya, Koramangala)..."
+              placeholder="Search by quarter name, road, gate, or locality (e.g. SG Palya, Gate 2, Koramangala)..."
               className="w-full pl-11 pr-4 py-3 text-xs bg-skyBrand-50/60 border border-skyBrand-100 rounded-2xl focus:outline-none focus:border-skyBrand-400 text-navyText placeholder:text-navyText-400 font-medium"
             />
             {searchQuery && (
@@ -242,10 +242,10 @@ export default function AccommodationExplorer({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-heading text-2xl font-extrabold text-navyText">
-            Verified Student Accommodations
+            Curated Scholar Quarters & Verified Residences
           </h2>
           <p className="text-xs text-navyText-500 font-medium">
-            Showing {filteredListings.length} vetted stays near {selectedCollegeName}
+            Showing {filteredListings.length} zero-brokerage residences within walking distance of {selectedCollegeName}
           </p>
         </div>
 

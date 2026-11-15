@@ -6,7 +6,7 @@ import {
   Sparkles, 
   MapPin, 
   Compass, 
-  Home, 
+  Building2, 
   UtensilsCrossed, 
   Navigation2, 
   Bookmark, 
@@ -17,13 +17,24 @@ import {
   TrendingUp,
   MessageCircle,
   Phone,
-  CheckCircle2
+  CheckCircle2,
+  Radar,
+  GraduationCap,
+  Clock,
+  Zap,
+  ShieldAlert,
+  Flame,
+  ArrowRight
 } from 'lucide-react';
 import { 
   UserDTO, 
   StudentProfileDTO, 
   AccommodationListingDTO, 
-  ServiceListingDTO 
+  ServiceListingDTO,
+  AccommodationType,
+  TargetGender,
+  Amenity,
+  ServiceCategory
 } from '@urbanmate/shared';
 import { api } from '@/lib/api';
 
@@ -90,7 +101,7 @@ export default function StudentDashboardPage() {
           setProfile({
             id: 'prof_local_88',
             userId: 'sch_local_88',
-            collegeName: 'Christ University, SG Palya',
+            collegeName: 'Christ University, SG Palya Central Campus',
             course: 'B.Tech Computer Science & Engineering',
             graduationYear: 2026,
             verificationStatus: 'verified' as any,
@@ -115,102 +126,233 @@ export default function StudentDashboardPage() {
 
         if (!isMounted) return;
 
+        // Fallback creative accommodation listings
+        const creativeAccommodations: AccommodationListingDTO[] = [
+          {
+            id: 'acc_1',
+            ownerId: 'own_1',
+            title: 'The Lumina Pavilion — Boutique Co-Living',
+            description: 'Ultra-modern scholar residence directly opposite Christ Gate 2. Features soundproof private study pods, 300 Mbps fiber WiFi, biometric corridor security, and 3-time chef-prepared buffet meals.',
+            type: AccommodationType.PG,
+            targetGender: TargetGender.CO_ED,
+            cityId: 'bengaluru',
+            address: '42, 5th Cross, SG Palya Main Road',
+            locality: 'SG Palya (Opp Gate 2), Bengaluru',
+            location: { type: 'Point', coordinates: [77.6062, 12.9345] },
+            pricing: {
+              singleOccupancyPrice: 16500,
+              doubleOccupancyPrice: 11000,
+              tripleOccupancyPrice: 8500,
+              securityDeposit: 15000,
+              noticePeriodDays: 30,
+              electricityChargesExtra: false,
+            },
+            amenities: [
+              Amenity.WIFI,
+              Amenity.AC,
+              Amenity.FOOD_INCLUDED,
+              Amenity.ATTACHED_WASHROOM,
+              Amenity.BIOMETRIC,
+              Amenity.LAUNDRY,
+              Amenity.POWER_BACKUP,
+            ],
+            images: [
+              { url: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80', isVerified: true },
+              { url: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80', isVerified: true },
+            ],
+            isVerified: true,
+            averageRating: 4.9,
+            reviewCount: 48,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          {
+            id: 'acc_2',
+            ownerId: 'own_2',
+            title: 'Aura Lofts & Atelier — Designer Scholar Suites',
+            description: 'Executive student suites with attached private balconies, ergonomic Herman Miller study desks, 100 Mbps fiber LAN, power backup, and hygienic home-style North/South food.',
+            type: AccommodationType.PG,
+            targetGender: TargetGender.BOYS,
+            cityId: 'bengaluru',
+            address: '18, 1st Main, Tavarekere, Koramangala 1st Block',
+            locality: 'Tavarekere Hub, Bengaluru',
+            location: { type: 'Point', coordinates: [77.6145, 12.9288] },
+            pricing: {
+              singleOccupancyPrice: 14500,
+              doubleOccupancyPrice: 9800,
+              tripleOccupancyPrice: 7800,
+              securityDeposit: 12000,
+              noticePeriodDays: 30,
+              electricityChargesExtra: false,
+            },
+            amenities: [
+              Amenity.WIFI,
+              Amenity.AC,
+              Amenity.FOOD_INCLUDED,
+              Amenity.ATTACHED_WASHROOM,
+              Amenity.CCTV,
+              Amenity.POWER_BACKUP,
+            ],
+            images: [
+              { url: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80', isVerified: true },
+            ],
+            isVerified: true,
+            averageRating: 4.8,
+            reviewCount: 36,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          {
+            id: 'acc_3',
+            ownerId: 'own_3',
+            title: 'The Cambridge Guild Manor — Girls Luxury Sanctuary',
+            description: 'Exclusive, highly secure residence for female scholars. 24/7 female warden on premise, biometric gate curfew, rooftop stargazing and reading deck, and pure organic kitchen mess.',
+            type: AccommodationType.HOSTEL,
+            targetGender: TargetGender.GIRLS,
+            cityId: 'bengaluru',
+            address: 'Opposite Christ Back Gate, SG Palya',
+            locality: 'SG Palya (Near Gate 1), Bengaluru',
+            location: { type: 'Point', coordinates: [77.6055, 12.9351] },
+            pricing: {
+              singleOccupancyPrice: 15500,
+              doubleOccupancyPrice: 10500,
+              tripleOccupancyPrice: 8200,
+              securityDeposit: 15000,
+              noticePeriodDays: 30,
+              electricityChargesExtra: false,
+            },
+            amenities: [
+              Amenity.WIFI,
+              Amenity.FOOD_INCLUDED,
+              Amenity.ATTACHED_WASHROOM,
+              Amenity.BIOMETRIC,
+              Amenity.CCTV,
+              Amenity.ROOM_CLEANING,
+            ],
+            images: [
+              { url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80', isVerified: true },
+            ],
+            isVerified: true,
+            averageRating: 4.9,
+            reviewCount: 52,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          {
+            id: 'acc_4',
+            ownerId: 'own_4',
+            title: 'Vanguard Scholastic House — Men’s Executive Manor',
+            description: 'Tech-enabled boys residency in Koramangala 1st Block. Gigabit LAN ports in each cubicle, in-house gym access, power backup, and complimentary laundry valet.',
+            type: AccommodationType.PG,
+            targetGender: TargetGender.BOYS,
+            cityId: 'bengaluru',
+            address: '88, 7th Cross, Koramangala 1st Block',
+            locality: 'Koramangala 1st Block, Bengaluru',
+            location: { type: 'Point', coordinates: [77.6245, 12.9352] },
+            pricing: {
+              singleOccupancyPrice: 15000,
+              doubleOccupancyPrice: 10200,
+              tripleOccupancyPrice: 8000,
+              securityDeposit: 14000,
+              noticePeriodDays: 30,
+              electricityChargesExtra: false,
+            },
+            amenities: [
+              Amenity.WIFI,
+              Amenity.AC,
+              Amenity.FOOD_INCLUDED,
+              Amenity.POWER_BACKUP,
+              Amenity.LAUNDRY,
+            ],
+            images: [
+              { url: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80', isVerified: true },
+            ],
+            isVerified: true,
+            averageRating: 4.7,
+            reviewCount: 29,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          {
+            id: 'acc_5',
+            ownerId: 'own_5',
+            title: 'Solstice Studio Suites — Dual Academic Studios',
+            description: 'Modern studio apartments with integrated kitchenettes, private attached balconies, ergonomic study corners, and high-speed fiber for senior scholars.',
+            type: AccommodationType.SHARED_FLAT,
+            targetGender: TargetGender.CO_ED,
+            cityId: 'bengaluru',
+            address: '12, Bhavani Nagar Main Road',
+            locality: 'SG Palya / Bhavani Nagar',
+            location: { type: 'Point', coordinates: [77.6085, 12.9341] },
+            pricing: {
+              singleOccupancyPrice: 18000,
+              doubleOccupancyPrice: 12000,
+              tripleOccupancyPrice: 9000,
+              securityDeposit: 20000,
+              noticePeriodDays: 30,
+              electricityChargesExtra: false,
+            },
+            amenities: [
+              Amenity.WIFI,
+              Amenity.AC,
+              Amenity.ATTACHED_WASHROOM,
+              Amenity.POWER_BACKUP,
+            ],
+            images: [
+              { url: 'https://images.unsplash.com/photo-1540518614846-7ede433c4ef3?auto=format&fit=crop&w=800&q=80', isVerified: true },
+            ],
+            isVerified: true,
+            averageRating: 4.8,
+            reviewCount: 31,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          {
+            id: 'acc_6',
+            ownerId: 'own_6',
+            title: 'The Ivy Haven Quarters — Academic Scholar Co-Living',
+            description: 'Calm academic living with a silent library annex, tutor rooms, organic daily tiffins, and doorstep transit feeder to Dairy Circle metro.',
+            type: AccommodationType.PG,
+            targetGender: TargetGender.CO_ED,
+            cityId: 'bengaluru',
+            address: '22, 3rd Cross, SG Palya',
+            locality: 'SG Palya, Bengaluru',
+            location: { type: 'Point', coordinates: [77.6075, 12.9348] },
+            pricing: {
+              singleOccupancyPrice: 16000,
+              doubleOccupancyPrice: 10800,
+              tripleOccupancyPrice: 8400,
+              securityDeposit: 15000,
+              noticePeriodDays: 30,
+              electricityChargesExtra: false,
+            },
+            amenities: [
+              Amenity.WIFI,
+              Amenity.FOOD_INCLUDED,
+              Amenity.ATTACHED_WASHROOM,
+              Amenity.BIOMETRIC,
+            ],
+            images: [
+              { url: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80', isVerified: true },
+            ],
+            isVerified: true,
+            averageRating: 4.9,
+            reviewCount: 42,
+            isActive: true,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        ];
+
         if (accRes.status === 'fulfilled' && accRes.value?.length > 0) {
           setAccommodations(accRes.value);
         } else {
-          setAccommodations([
-            {
-              id: 'acc_1',
-              ownerId: 'own_1',
-              title: 'Stanza Living Montreal House',
-              description: 'Luxury student living 350m from Christ University Gate 2. Daily housekeeping, fiber WiFi, gym, biometric security, and 3-time chef-prepared buffet meals.',
-              type: 'pg' as any,
-              targetGender: 'co_ed' as any,
-              cityId: 'bengaluru',
-              address: '5th Cross, SG Palya Main Road',
-              locality: 'SG Palya, Bengaluru',
-              location: { type: 'Point', coordinates: [77.6062, 12.9345] },
-              pricing: {
-                singleOccupancyPrice: 16500,
-                doubleOccupancyPrice: 11000,
-                tripleOccupancyPrice: 8500,
-                securityDeposit: 15000,
-                noticePeriodDays: 30,
-                electricityChargesExtra: false,
-              },
-              amenities: ['wifi', 'ac', 'food_included', 'attached_washroom', 'biometric', 'laundry'] as any,
-              images: [
-                { url: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=800&q=80', isVerified: true },
-                { url: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=800&q=80', isVerified: true },
-              ],
-              isVerified: true,
-              averageRating: 4.9,
-              reviewCount: 38,
-              isActive: true,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            },
-            {
-              id: 'acc_2',
-              ownerId: 'own_2',
-              title: 'Zolo Amber Premier Boys Stay',
-              description: 'Executive boys PG with attached balconies, 100 Mbps fiber internet, study tables, power backup, and hygienic home-style North/South food.',
-              type: 'pg' as any,
-              targetGender: 'boys' as any,
-              cityId: 'bengaluru',
-              address: '1st Main, Tavarekere, Koramangala 1st Block',
-              locality: 'Tavarekere, Koramangala',
-              location: { type: 'Point', coordinates: [77.6145, 12.9288] },
-              pricing: {
-                singleOccupancyPrice: 14000,
-                doubleOccupancyPrice: 9500,
-                tripleOccupancyPrice: 7500,
-                securityDeposit: 12000,
-                noticePeriodDays: 30,
-                electricityChargesExtra: false,
-              },
-              amenities: ['wifi', 'ac', 'food_included', 'attached_washroom', 'cctv', 'power_backup'] as any,
-              images: [
-                { url: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80', isVerified: true },
-              ],
-              isVerified: true,
-              averageRating: 4.8,
-              reviewCount: 24,
-              isActive: true,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            },
-            {
-              id: 'acc_3',
-              ownerId: 'own_3',
-              title: 'Sovereign Haven Girls Hostel',
-              description: 'Exclusive, secure residence for female scholars. 24/7 female warden on premise, biometric gate curfew, rooftop reading deck, and organic mess.',
-              type: 'hostel' as any,
-              targetGender: 'girls' as any,
-              cityId: 'bengaluru',
-              address: 'Opposite Christ Back Gate, SG Palya',
-              locality: 'SG Palya, Bengaluru',
-              location: { type: 'Point', coordinates: [77.6055, 12.9351] },
-              pricing: {
-                singleOccupancyPrice: 15500,
-                doubleOccupancyPrice: 10500,
-                tripleOccupancyPrice: 8000,
-                securityDeposit: 15000,
-                noticePeriodDays: 30,
-                electricityChargesExtra: false,
-              },
-              amenities: ['wifi', 'food_included', 'attached_washroom', 'biometric', 'cctv', 'room_cleaning'] as any,
-              images: [
-                { url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80', isVerified: true },
-              ],
-              isVerified: true,
-              averageRating: 4.9,
-              reviewCount: 42,
-              isActive: true,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            },
-          ]);
+          setAccommodations(creativeAccommodations);
         }
 
         if (srvRes.status === 'fulfilled' && srvRes.value?.length > 0) {
@@ -289,7 +431,7 @@ export default function StudentDashboardPage() {
         <div className="bg-white p-5 rounded-2xl border border-skyBrand-100 shadow-sm flex items-center gap-3">
           <Loader2 className="w-5 h-5 text-skyBrand-500 animate-spin" />
           <span className="font-heading text-xs font-bold text-navyText">
-            Loading Student Workspace...
+            Synchronizing Campus Habitat OS...
           </span>
         </div>
       </div>
@@ -312,30 +454,57 @@ export default function StudentDashboardPage() {
 
       {/* Main Page Body */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
-        {/* VIEW 1: OVERVIEW DASHBOARD */}
+        {/* VIEW 1: CAMPUS RADAR (OVERVIEW) */}
         {activeTab === 'overview' && (
           <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Clean Executive Welcome Hero */}
+            {/* Live Campus Pulse Ticker Strip */}
+            <div className="bg-white rounded-xl border border-skyBrand-100 shadow-xs px-4 py-2.5 flex items-center justify-between gap-4 overflow-x-auto text-[11px] font-bold text-navyText-600 no-scrollbar">
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-navyText font-extrabold">{profile?.collegeName?.split(',')[0] || 'Christ University'}</span>
+                <span className="text-skyBrand-300">•</span>
+                <span>SG Palya Corridor</span>
+              </div>
+
+              <div className="flex items-center gap-4 shrink-0">
+                <span className="flex items-center gap-1 text-navyText">
+                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                  <span>24°C Pleasant</span>
+                </span>
+                <span className="text-skyBrand-300">•</span>
+                <span className="flex items-center gap-1 text-navyText">
+                  <Clock className="w-3.5 h-3.5 text-skyBrand-500" />
+                  <span>Walk to Gate 2: 3 mins</span>
+                </span>
+                <span className="text-skyBrand-300">•</span>
+                <span className="flex items-center gap-1 text-emerald-600 font-extrabold">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Night Safety Patrolled</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Campus Command Centre Hero */}
             <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-7 relative overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 {/* Left Welcome Copy */}
                 <div className="lg:col-span-8 space-y-3">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-skyBrand-100 text-skyBrand-700">
-                      <Sparkles className="w-3 h-3 text-skyBrand-500" /> Bengaluru Campus Society
+                      <Sparkles className="w-3 h-3 text-skyBrand-500" /> Bengaluru Scholar Habitat
                     </span>
-                    <span className="text-xs text-navyText-400 font-medium hidden sm:inline">• Active Semester</span>
+                    <span className="text-xs text-navyText-400 font-medium hidden sm:inline">• Active Academic Term</span>
                   </div>
 
                   <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-navyText tracking-tight">
-                    Welcome back,{' '}
+                    Welcome to your Urban Habitat,{' '}
                     <span className="bg-gradient-to-r from-skyBrand-600 to-lavenderBrand-600 bg-clip-text text-transparent">
                       {user?.fullName?.split(' ')[0] || 'Scholar'}
                     </span>
                   </h1>
 
                   <p className="text-xs sm:text-sm text-navyText-500 max-w-xl leading-relaxed font-medium">
-                    Your relocation hub is synchronized with <strong className="text-navyText font-bold">{profile?.collegeName?.split(',')[0] || 'Christ University'}</strong>. Browse vetted student housing, simulate your monthly budget, and explore campus transit.
+                    Your student workstation is synchronized with <strong className="text-navyText font-bold">{profile?.collegeName?.split(',')[0] || 'Christ University'}</strong>. Discover verified scholar residences, calculate living outlays, and explore campus transit.
                   </p>
 
                   {/* Clean Action Pills */}
@@ -344,8 +513,16 @@ export default function StudentDashboardPage() {
                       onClick={() => setActiveTab('housing')}
                       className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-500 text-white rounded-xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-xs"
                     >
-                      <Home className="w-3.5 h-3.5" />
-                      <span>Find Accommodations</span>
+                      <Building2 className="w-3.5 h-3.5" />
+                      <span>Explore Scholar Quarters</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveTab('services')}
+                      className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 rounded-xl text-xs font-bold border border-skyBrand-100 transition-all"
+                    >
+                      <UtensilsCrossed className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Campus Concierge</span>
                     </button>
 
                     <button
@@ -353,7 +530,7 @@ export default function StudentDashboardPage() {
                       className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 rounded-xl text-xs font-bold border border-skyBrand-100 transition-all"
                     >
                       <Navigation2 className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Campus Transit</span>
+                      <span>Transit & Safety</span>
                     </button>
 
                     <button
@@ -361,33 +538,35 @@ export default function StudentDashboardPage() {
                       className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 rounded-xl text-xs font-bold border border-skyBrand-100 transition-all"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-skyBrand-500" />
-                      <span>Ask AI Buddy</span>
+                      <span>Ask Copilot</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Right Compact Status Strip */}
-                <div className="lg:col-span-4 bg-gradient-to-br from-skyBrand-50/70 to-white p-4 sm:p-5 rounded-2xl border border-skyBrand-100 space-y-3.5">
+                <div className="lg:col-span-4 bg-gradient-to-br from-skyBrand-50/70 via-white to-skyBrand-50/30 p-5 rounded-2xl border border-skyBrand-100 space-y-3.5">
                   <div className="flex items-center justify-between text-xs pb-2 border-b border-skyBrand-100">
                     <span className="font-bold text-navyText flex items-center gap-1.5">
-                      <Sun className="w-4 h-4 text-amber-500" /> Bengaluru Weather
+                      <GraduationCap className="w-4 h-4 text-skyBrand-500" /> Scholar Relocation Index
                     </span>
-                    <span className="font-heading font-extrabold text-navyText">24°C Pleasant</span>
+                    <span className="font-heading font-extrabold text-emerald-600">95% Ready</span>
                   </div>
 
                   <div className="space-y-1.5 text-xs">
-                    <div className="flex justify-between text-navyText-600 font-semibold">
-                      <span className="text-navyText-400">Campus Readiness:</span>
-                      <span className="text-emerald-600 font-bold">94% Complete</span>
-                    </div>
                     <div className="w-full bg-skyBrand-100 h-2 rounded-full overflow-hidden">
-                      <div className="bg-gradient-to-r from-skyBrand-500 to-emerald-500 h-full w-[94%]" />
+                      <div className="bg-gradient-to-r from-skyBrand-500 to-emerald-500 h-full w-[95%]" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1 text-[10px] text-navyText-500 font-semibold pt-1">
+                      <span className="text-emerald-700">✓ Housing Vetted</span>
+                      <span className="text-emerald-700">✓ Mess Active</span>
+                      <span className="text-emerald-700">✓ BMTC Pass</span>
+                      <span className="text-emerald-700">✓ SOS Corridor</span>
                     </div>
                   </div>
 
                   <div className="pt-1 flex items-center justify-between text-[11px] text-navyText-500 font-medium">
-                    <span>Verified Stays: <strong className="text-navyText font-bold">{accommodations.length} Nearby</strong></span>
-                    <span>Saved: <strong className="text-skyBrand-600 font-bold">{totalSavedCount}</strong></span>
+                    <span>Verified Residences: <strong className="text-navyText font-bold">{accommodations.length} Near Campus</strong></span>
+                    <span>Shortlisted: <strong className="text-skyBrand-600 font-bold">{totalSavedCount}</strong></span>
                   </div>
                 </div>
               </div>
@@ -399,15 +578,15 @@ export default function StudentDashboardPage() {
             {/* ORGANIZED MONTHLY BUDGET CALCULATOR */}
             <LivingCostCalculator initialRent={10500} />
 
-            {/* CURATED RESIDENCES SECTION - SMALLER, CONSISTENT CARDS */}
+            {/* CURATED RESIDENCES SECTION - FRESH CREATIVE FORMAT */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-heading text-lg sm:text-xl font-bold text-navyText">
-                    Curated Student Residences
+                    Curated Scholar Quarters & Verified Residences
                   </h2>
                   <p className="text-xs text-navyText-400 font-medium">
-                    Verified PGs and hostels within walking distance of campus
+                    Zero-brokerage student housing within direct walking distance of campus gates
                   </p>
                 </div>
                 <button
@@ -433,7 +612,7 @@ export default function StudentDashboardPage() {
               </div>
             </div>
 
-            {/* DAILY STUDENT ESSENTIALS FEED */}
+            {/* CAMPUS CONCIERGE PROVISIONS FEED */}
             <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-skyBrand-50 pb-3">
                 <div className="flex items-center gap-2.5">
@@ -441,15 +620,15 @@ export default function StudentDashboardPage() {
                     <UtensilsCrossed className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="font-heading text-base font-bold text-navyText">Daily Student Services</h2>
-                    <p className="text-xs text-navyText-400 font-medium">Verified local provisions with hostel doorstep delivery</p>
+                    <h2 className="font-heading text-base font-bold text-navyText">Campus Concierge & Daily Provisions</h2>
+                    <p className="text-xs text-navyText-400 font-medium">Hygienic tiffin subscriptions, valet eco-wash, and purified aqua supply</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setActiveTab('services')}
                   className="text-xs font-bold text-skyBrand-600 hover:text-skyBrand-700"
                 >
-                  All Services →
+                  All Provisions →
                 </button>
               </div>
 
@@ -458,10 +637,10 @@ export default function StudentDashboardPage() {
                 <div className="p-4 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70 flex flex-col justify-between">
                   <div className="space-y-1 mb-2">
                     <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white text-navyText border border-skyBrand-100">
-                      Tiffin Subscription
+                      Meal Subscription
                     </span>
-                    <h3 className="font-heading font-bold text-sm text-navyText">Annapurna Homestyle Mess</h3>
-                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Fresh pure-veg 2-meal daily thali in insulated hot carriers.</p>
+                    <h3 className="font-heading font-bold text-sm text-navyText">Annapurna Royal Thali Mess</h3>
+                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Fresh pure-veg 2-meal daily thali delivered in hot insulated carriers.</p>
                   </div>
                   <div className="pt-2 border-t border-skyBrand-100/60 flex items-center justify-between text-xs">
                     <span className="font-heading font-extrabold text-navyText">₹2,800/mo</span>
@@ -480,10 +659,10 @@ export default function StudentDashboardPage() {
                 <div className="p-4 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70 flex flex-col justify-between">
                   <div className="space-y-1 mb-2">
                     <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white text-navyText border border-skyBrand-100">
-                      Valet Laundry
+                      Eco Valet Wash
                     </span>
-                    <h3 className="font-heading font-bold text-sm text-navyText">SpeedClean Student Wash</h3>
-                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Wash & steam iron with 24hr doorstep pickup from hostel gate.</p>
+                    <h3 className="font-heading font-bold text-sm text-navyText">EcoPress Student Laundry</h3>
+                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Wash, steam press & fold with 24hr doorstep pickup from hostel rooms.</p>
                   </div>
                   <div className="pt-2 border-t border-skyBrand-100/60 flex items-center justify-between text-xs">
                     <span className="font-heading font-extrabold text-navyText">₹65/kg</span>
@@ -502,10 +681,10 @@ export default function StudentDashboardPage() {
                 <div className="p-4 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70 flex flex-col justify-between">
                   <div className="space-y-1 mb-2">
                     <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white text-navyText border border-skyBrand-100">
-                      Pure Water Can
+                      Mineral Aqua 20L
                     </span>
-                    <h3 className="font-heading font-bold text-sm text-navyText">BlueDrop 20L Water Supply</h3>
-                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Sanitized ISI-certified 20L mineral water delivered to room floors.</p>
+                    <h3 className="font-heading font-bold text-sm text-navyText">Himalayan AquaPure Supply</h3>
+                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Sanitized ISI-certified 20L mineral water delivered directly to room floors.</p>
                   </div>
                   <div className="pt-2 border-t border-skyBrand-100/60 flex items-center justify-between text-xs">
                     <span className="font-heading font-extrabold text-navyText">₹50/can</span>
@@ -524,7 +703,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 2: HOUSING EXPLORER */}
+        {/* VIEW 2: SCHOLAR QUARTERS (HOUSING EXPLORER) */}
         {activeTab === 'housing' && (
           <div className="animate-in fade-in duration-200">
             <AccommodationExplorer
@@ -536,7 +715,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 3: DAILY SERVICES */}
+        {/* VIEW 3: CAMPUS CONCIERGE (DAILY SERVICES) */}
         {activeTab === 'services' && (
           <div className="animate-in fade-in duration-200">
             <LocalServicesView
@@ -547,7 +726,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 4: CAMPUS TRANSIT */}
+        {/* VIEW 4: TRANSIT & NIGHT SAFETY */}
         {activeTab === 'transit' && (
           <div className="animate-in fade-in duration-200">
             <CampusTransitView
@@ -557,7 +736,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 5: AI BUDDY */}
+        {/* VIEW 5: MATEAI COPILOT */}
         {activeTab === 'ai' && (
           <div className="animate-in fade-in duration-200">
             <AIBuddyView
@@ -570,7 +749,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 6: STUDENT PROFILE */}
+        {/* VIEW 6: SCHOLAR ID & PASSPORT */}
         {activeTab === 'profile' && (
           <div className="animate-in fade-in duration-200">
             <StudentProfileView
@@ -582,7 +761,7 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 7: SAVED PLACES */}
+        {/* VIEW 7: SAVED HUB */}
         {activeTab === 'saved' && (
           <div className="animate-in fade-in duration-200">
             <SavedCollectionsView
@@ -603,17 +782,17 @@ export default function StudentDashboardPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-navyText-400 font-medium">
           <div className="flex items-center gap-2">
             <span className="font-heading font-extrabold text-navyText">UrbanMate</span>
-            <span>• Bengaluru Student Relocation Society</span>
+            <span>• Bengaluru Campus Habitat OS</span>
           </div>
           <div className="flex items-center gap-5">
             <button onClick={() => setActiveTab('transit')} className="hover:text-skyBrand-600 transition-colors">
-              Night Safety
+              Night Safety Corridor
             </button>
             <button onClick={() => setActiveTab('housing')} className="hover:text-skyBrand-600 transition-colors">
               Vetting Standards
             </button>
             <button onClick={() => setActiveTab('profile')} className="hover:text-skyBrand-600 transition-colors">
-              Student Privacy
+              Scholar Passport
             </button>
           </div>
         </div>
