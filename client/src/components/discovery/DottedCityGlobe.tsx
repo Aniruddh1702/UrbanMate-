@@ -11,18 +11,15 @@ import {
   Train, 
   ShieldCheck, 
   RotateCw, 
-  ZoomIn, 
   Sparkles,
-  Layers,
-  ArrowUpRight,
-  Eye
+  ArrowUpRight
 } from 'lucide-react';
 
 interface CityNode {
   id: string;
   name: string;
   category: 'campus' | 'housing' | 'transit' | 'food';
-  coords: { x: number; y: number; z: number }; // 3D coordinates on unit sphere
+  coords: { x: number; y: number; z: number };
   title: string;
   subtitle: string;
   stats: string;
@@ -37,7 +34,6 @@ export default function DottedCityGlobe() {
   const isDraggingRef = useRef(false);
   const lastMousePos = useRef({ x: 0, y: 0 });
 
-  // Key Student Geographic Nodes in Bengaluru (projected onto spatial coordinates)
   const nodes: CityNode[] = [
     {
       id: 'node_1',
@@ -91,14 +87,13 @@ export default function DottedCityGlobe() {
     },
   ];
 
-  // Generate mathematical 3D Dotted Globe Matrix (fibonacci sphere dots)
   const sphereDots = useMemo(() => {
     const dots: { x: number; y: number; z: number; id: number }[] = [];
-    const numDots = 380;
-    const phi = Math.PI * (3 - Math.sqrt(5)); // Golden ratio angle
+    const numDots = 320;
+    const phi = Math.PI * (3 - Math.sqrt(5));
 
     for (let i = 0; i < numDots; i++) {
-      const y = 1 - (i / (numDots - 1)) * 2; // y goes from 1 to -1
+      const y = 1 - (i / (numDots - 1)) * 2;
       const radius = Math.sqrt(1 - y * y);
       const theta = phi * i;
 
@@ -110,33 +105,28 @@ export default function DottedCityGlobe() {
     return dots;
   }, []);
 
-  // Auto-rotation loop
   useEffect(() => {
     if (!isAutoRotate) return;
     const interval = setInterval(() => {
       setRotation((prev) => ({
         x: prev.x,
-        y: prev.y + 0.004,
+        y: prev.y + 0.0035,
       }));
     }, 30);
     return () => clearInterval(interval);
   }, [isAutoRotate]);
 
-  // Project 3D Point to 2D Screen Coordinates with Perspective
   const project = (point: { x: number; y: number; z: number }, radius: number, center: number) => {
-    // Rotate around Y-axis
     const cosY = Math.cos(rotation.y);
     const sinY = Math.sin(rotation.y);
     const x1 = point.x * cosY + point.z * sinY;
     const z1 = -point.x * sinY + point.z * cosY;
 
-    // Rotate around X-axis
     const cosX = Math.cos(rotation.x);
     const sinX = Math.sin(rotation.x);
     const y2 = point.y * cosX - z1 * sinX;
     const z2 = point.y * sinX + z1 * cosX;
 
-    // Perspective projection
     const fov = 3.5;
     const scale = fov / (fov + z2);
 
@@ -148,7 +138,6 @@ export default function DottedCityGlobe() {
     };
   };
 
-  // Mouse drag handlers for manual 3D rotation
   const handleMouseDown = (e: React.MouseEvent) => {
     isDraggingRef.current = true;
     lastMousePos.current = { x: e.clientX, y: e.clientY };
@@ -172,46 +161,43 @@ export default function DottedCityGlobe() {
   };
 
   const activeNode = nodes.find((n) => n.id === selectedNodeId) || nodes[0];
-  const globeRadius = 145;
-  const globeCenter = 175;
+  const globeRadius = 120;
+  const globeCenter = 150;
 
   const filteredNodes = nodes.filter((n) => activeCategory === 'all' || n.category === activeCategory);
 
   return (
-    <div className="serko-surface p-6 sm:p-8 bg-gradient-to-br from-white via-skyBrand-50/40 to-lavenderBrand-50/30 overflow-hidden relative">
+    <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-6 space-y-4">
       {/* Top Banner Row */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 relative z-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-skyBrand-50 pb-3.5">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="serko-pill bg-skyBrand-100 text-skyBrand-700 font-semibold border border-skyBrand-200">
-              <Sparkles className="w-3.5 h-3.5 text-skyBrand-500" /> Bengaluru Campus Spatial Matrix
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-skyBrand-100 text-skyBrand-700 border border-skyBrand-200">
+              <Sparkles className="w-3 h-3 text-skyBrand-500" /> Interactive Spatial Matrix
             </span>
-            <span className="text-xs text-navyText-400 font-medium hidden sm:inline">• Live 3D Geographical Mesh</span>
+            <span className="text-[11px] text-navyText-400 font-medium hidden sm:inline">• Bengaluru Hotspots</span>
           </div>
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-navyText">
-            Explore Your New Campus World
+          <h2 className="font-heading text-lg sm:text-xl font-bold text-navyText">
+            Campus Geographical Discovery
           </h2>
-          <p className="text-xs sm:text-sm text-navyText-500 max-w-xl">
-            Interactive spatial visualization connecting Christ University with verified student hostels, Namma Metro transit links, and dining corridors.
-          </p>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/90 backdrop-blur-md rounded-2xl border border-skyBrand-100 shadow-sm">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-skyBrand-50/70 rounded-xl border border-skyBrand-100 w-fit">
           {[
-            { id: 'all', label: 'All Hotspots' },
+            { id: 'all', label: 'All' },
             { id: 'campus', label: 'University' },
-            { id: 'housing', label: 'Residences' },
-            { id: 'transit', label: 'Transit' },
-            { id: 'food', label: 'Food & Cafes' },
+            { id: 'housing', label: 'Hostels' },
+            { id: 'transit', label: 'Metro' },
+            { id: 'food', label: 'Food' },
           ].map((cat) => (
             <button
               key={cat.id}
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-all ${
+              className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-all ${
                 activeCategory === cat.id
-                  ? 'bg-skyBrand-500 text-white shadow-sm'
-                  : 'text-navyText-600 hover:text-navyText hover:bg-skyBrand-50'
+                  ? 'bg-skyBrand-500 text-white shadow-xs'
+                  : 'text-navyText-600 hover:text-navyText hover:bg-white'
               }`}
             >
               {cat.label}
@@ -221,70 +207,61 @@ export default function DottedCityGlobe() {
       </div>
 
       {/* Main Spatial Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* 3D Dotted Interactive Globe Visualizer */}
-        <div className="lg:col-span-7 flex flex-col items-center justify-center relative select-none">
-          {/* Subtle Ambient Radial Glow */}
-          <div className="absolute w-80 h-80 rounded-full bg-gradient-to-tr from-skyBrand-200/50 via-lavenderBrand-200/40 to-roseBrand-100/30 blur-3xl pointer-events-none" />
-
-          {/* SVG Canvas for Dotted Sphere & Arcs */}
+        <div className="lg:col-span-7 flex flex-col items-center justify-center relative select-none py-2">
           <div 
-            className="relative w-[350px] h-[350px] cursor-grab active:cursor-grabbing flex items-center justify-center"
+            className="relative w-full max-w-[300px] aspect-square cursor-grab active:cursor-grabbing flex items-center justify-center"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
           >
-            <svg width="350" height="350" className="overflow-visible">
+            <svg viewBox="0 0 300 300" className="w-full h-full overflow-visible">
               <defs>
-                {/* Radial Glow Gradient */}
                 <radialGradient id="globeGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#0066F5" stopOpacity="0.12" />
-                  <stop offset="70%" stopColor="#7B7EF6" stopOpacity="0.04" />
+                  <stop offset="0%" stopColor="#0066F5" stopOpacity="0.10" />
+                  <stop offset="70%" stopColor="#7B7EF6" stopOpacity="0.03" />
                   <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
                 </radialGradient>
 
-                {/* Connection Arc Gradient */}
                 <linearGradient id="arcLine" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#0066F5" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#7B7EF6" stopOpacity="0.3" />
+                  <stop offset="0%" stopColor="#0066F5" stopOpacity="0.85" />
+                  <stop offset="100%" stopColor="#7B7EF6" stopOpacity="0.2" />
                 </linearGradient>
               </defs>
 
-              {/* Back Sphere Atmosphere */}
               <circle cx={globeCenter} cy={globeCenter} r={globeRadius} fill="url(#globeGlow)" />
-              <circle cx={globeCenter} cy={globeCenter} r={globeRadius} stroke="#E2EEFD" strokeWidth="1.5" fill="none" opacity="0.8" />
+              <circle cx={globeCenter} cy={globeCenter} r={globeRadius} stroke="#E2EEFD" strokeWidth="1" fill="none" opacity="0.8" />
 
-              {/* Mathematical Dotted Grid Matrix */}
+              {/* Dotted Grid Matrix */}
               {sphereDots.map((dot) => {
                 const proj = project(dot, globeRadius, globeCenter);
-                if (!proj.isFront) return null; // cull back-facing dots
+                if (!proj.isFront) return null;
                 return (
                   <circle
                     key={dot.id}
                     cx={proj.screenX}
                     cy={proj.screenY}
-                    r={Math.max(0.8, 1.8 * proj.depthScale)}
+                    r={Math.max(0.7, 1.5 * proj.depthScale)}
                     fill="#3B82F6"
                     opacity={0.15 + 0.65 * proj.depthScale}
                   />
                 );
               })}
 
-              {/* Connecting Flight/Commute Arcs between Nodes */}
+              {/* Connecting Arcs */}
               {(() => {
                 const campusNode = nodes[0];
                 const campusProj = project(campusNode.coords, globeRadius, globeCenter);
-
                 if (!campusProj.isFront) return null;
 
                 return nodes.slice(1).map((targetNode) => {
                   const targetProj = project(targetNode.coords, globeRadius, globeCenter);
                   if (!targetProj.isFront) return null;
 
-                  // Curved quadratic bezier arc
                   const midX = (campusProj.screenX + targetProj.screenX) / 2;
-                  const midY = (campusProj.screenY + targetProj.screenY) / 2 - 25;
+                  const midY = (campusProj.screenY + targetProj.screenY) / 2 - 20;
 
                   return (
                     <path
@@ -292,15 +269,14 @@ export default function DottedCityGlobe() {
                       d={`M ${campusProj.screenX} ${campusProj.screenY} Q ${midX} ${midY} ${targetProj.screenX} ${targetProj.screenY}`}
                       fill="none"
                       stroke="url(#arcLine)"
-                      strokeWidth="2"
-                      strokeDasharray="4 4"
-                      className="animate-pulse"
+                      strokeWidth="1.5"
+                      strokeDasharray="3 3"
                     />
                   );
                 });
               })()}
 
-              {/* Floating Illuminated Location Node Pins */}
+              {/* Node Pins */}
               {filteredNodes.map((node) => {
                 const proj = project(node.coords, globeRadius, globeCenter);
                 if (!proj.isFront) return null;
@@ -317,35 +293,32 @@ export default function DottedCityGlobe() {
                       setSelectedNodeId(node.id);
                     }}
                   >
-                    {/* Animated Pulsing Ring */}
                     {isSelected && (
                       <circle
-                        r="18"
+                        r="14"
                         fill={node.color}
                         opacity="0.25"
                         className="pulse-ring-active"
                       />
                     )}
 
-                    {/* Outer Pin Halo */}
                     <circle
-                      r={isSelected ? 11 : 8}
+                      r={isSelected ? 9 : 6}
                       fill={node.color}
                       className="transition-all duration-200"
                     />
                     <circle
-                      r={isSelected ? 6 : 4}
+                      r={isSelected ? 4.5 : 3}
                       fill="#FFFFFF"
                     />
 
-                    {/* Node Hover Label */}
                     <text
-                      y={-14}
+                      y={-11}
                       textAnchor="middle"
                       fill="#0A1A2F"
-                      fontSize="10"
+                      fontSize="9"
                       fontWeight="700"
-                      className="pointer-events-none drop-shadow-sm"
+                      className="pointer-events-none drop-shadow-xs"
                     >
                       {node.name.split(' ')[0]}
                     </text>
@@ -354,35 +327,35 @@ export default function DottedCityGlobe() {
               })}
             </svg>
 
-            {/* Rotation Control Pill */}
-            <div className="absolute bottom-1 right-2 flex items-center gap-1.5 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-skyBrand-200 shadow-sm text-[11px] text-navyText-600 font-semibold">
+            {/* Rotation Toggle */}
+            <div className="absolute bottom-0 right-0 flex items-center gap-1 bg-white/95 px-2.5 py-1 rounded-full border border-skyBrand-200 shadow-xs text-[10px] text-navyText-600 font-bold">
               <button
                 onClick={() => setIsAutoRotate(!isAutoRotate)}
                 className="flex items-center gap-1 hover:text-skyBrand-500"
               >
-                <RotateCw className={`w-3.5 h-3.5 ${isAutoRotate ? 'animate-spin' : ''}`} />
+                <RotateCw className={`w-3 h-3 ${isAutoRotate ? 'animate-spin' : ''}`} />
                 <span>{isAutoRotate ? 'Rotating' : 'Paused'}</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Selected Node Inspection Dossier */}
-        <div className="lg:col-span-5 bg-white/95 backdrop-blur-md p-6 rounded-3xl border border-skyBrand-100 shadow-sky-soft space-y-4">
+        {/* Selected Node Details Card */}
+        <div className="lg:col-span-5 bg-gradient-to-br from-skyBrand-50/60 to-white p-4 sm:p-5 rounded-2xl border border-skyBrand-100 space-y-3">
           <div className="flex items-center justify-between">
             <span 
-              className="serko-pill text-[11px] text-white font-bold"
+              className="px-2 py-0.5 rounded-full text-[9px] text-white font-extrabold uppercase tracking-wide"
               style={{ backgroundColor: activeNode.color }}
             >
-              {activeNode.category.toUpperCase()} NODE
+              {activeNode.category}
             </span>
-            <span className="text-xs font-bold text-skyBrand-500 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> Verified Zone
+            <span className="text-[11px] font-bold text-skyBrand-600 flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5" /> Verified Landmark
             </span>
           </div>
 
           <div>
-            <h3 className="font-heading text-xl font-bold text-navyText mb-1">
+            <h3 className="font-heading text-base font-bold text-navyText leading-snug">
               {activeNode.name}
             </h3>
             <p className="text-xs text-navyText-500 font-medium">
@@ -390,25 +363,24 @@ export default function DottedCityGlobe() {
             </p>
           </div>
 
-          <div className="p-3.5 bg-skyBrand-50/70 rounded-2xl border border-skyBrand-100 space-y-1">
-            <span className="text-[10px] uppercase font-bold text-skyBrand-700 tracking-wider block">
+          <div className="p-3 bg-white rounded-xl border border-skyBrand-100/80 space-y-0.5 shadow-xs">
+            <span className="text-[9px] uppercase font-bold text-skyBrand-600 tracking-wider block">
               {activeNode.title}
             </span>
-            <span className="text-xs font-semibold text-navyText block">
+            <span className="text-xs font-semibold text-navyText block font-mono">
               {activeNode.stats}
             </span>
           </div>
 
-          {/* Quick Action Matrix for Selected Node */}
-          <div className="pt-2 flex items-center gap-3">
+          <div className="pt-1">
             <a
               href={`https://maps.google.com/?q=${encodeURIComponent(activeNode.name + ' Bengaluru')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-skyBrand-500 text-white rounded-2xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-sm hover:shadow-sky-soft"
+              className="w-full flex items-center justify-center gap-1.5 py-2 bg-skyBrand-500 text-white rounded-xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-xs"
             >
-              <span>Explore on Google Maps</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span>View Location on Map</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>

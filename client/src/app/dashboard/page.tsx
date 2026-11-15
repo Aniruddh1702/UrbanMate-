@@ -13,7 +13,11 @@ import {
   ShieldCheck, 
   Sun, 
   ChevronRight, 
-  Loader2 
+  Loader2,
+  TrendingUp,
+  MessageCircle,
+  Phone,
+  CheckCircle2
 } from 'lucide-react';
 import { 
   UserDTO, 
@@ -282,10 +286,10 @@ export default function StudentDashboardPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-skyBrand-50/50 flex flex-col items-center justify-center p-4">
-        <div className="serko-surface p-6 bg-white flex items-center gap-3">
+        <div className="bg-white p-5 rounded-2xl border border-skyBrand-100 shadow-sm flex items-center gap-3">
           <Loader2 className="w-5 h-5 text-skyBrand-500 animate-spin" />
-          <span className="font-heading text-sm font-bold text-navyText">
-            Loading Your Student Workspace...
+          <span className="font-heading text-xs font-bold text-navyText">
+            Loading Student Workspace...
           </span>
         </div>
       </div>
@@ -295,8 +299,8 @@ export default function StudentDashboardPage() {
   const totalSavedCount = savedAccommodationIds.length + savedServiceIds.length;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Floating Pill Header */}
+    <div className="min-h-screen flex flex-col bg-[#F4F8FD]">
+      {/* Sleek Compact Header */}
       <AppHeader
         user={user}
         profile={profile}
@@ -306,63 +310,65 @@ export default function StudentDashboardPage() {
         onLogout={handleLogout}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-8">
-        {/* VIEW 1: OVERVIEW */}
+      {/* Main Page Body */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+        {/* VIEW 1: OVERVIEW DASHBOARD */}
         {activeTab === 'overview' && (
-          <div className="space-y-8 animate-in fade-in duration-300">
-            {/* Serko-Inspired Sky Gradient Welcome Hero */}
-            <div className="serko-surface p-6 sm:p-10 bg-gradient-to-br from-white via-skyBrand-50/50 to-lavenderBrand-50/40 relative overflow-hidden">
+          <div className="space-y-6 animate-in fade-in duration-200">
+            {/* Clean Executive Welcome Hero */}
+            <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-7 relative overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-8 space-y-4">
+                {/* Left Welcome Copy */}
+                <div className="lg:col-span-8 space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="serko-pill bg-skyBrand-100 text-skyBrand-700 font-bold border border-skyBrand-200">
-                      <Sparkles className="w-3.5 h-3.5 text-skyBrand-500" /> Welcome to Bengaluru
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-skyBrand-100 text-skyBrand-700">
+                      <Sparkles className="w-3 h-3 text-skyBrand-500" /> Bengaluru Campus Society
                     </span>
-                    <span className="text-xs text-navyText-400 font-semibold">• Autumn Semester Active</span>
+                    <span className="text-xs text-navyText-400 font-medium hidden sm:inline">• Active Semester</span>
                   </div>
 
-                  <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-navyText leading-tight">
-                    Welcome back, <br className="hidden sm:inline" />
-                    <span className="bg-gradient-to-r from-skyBrand-600 via-lavenderBrand-600 to-roseBrand-500 bg-clip-text text-transparent">
-                      {user?.fullName || 'Scholar'}
+                  <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-navyText tracking-tight">
+                    Welcome back,{' '}
+                    <span className="bg-gradient-to-r from-skyBrand-600 to-lavenderBrand-600 bg-clip-text text-transparent">
+                      {user?.fullName?.split(' ')[0] || 'Scholar'}
                     </span>
                   </h1>
 
-                  <p className="text-xs sm:text-sm text-navyText-600 max-w-xl leading-relaxed font-medium">
-                    Your relocation cockpit is synchronized with <span className="font-bold text-navyText">{profile?.collegeName || 'Christ University Central Campus'}</span>. Discover vetted PGs, simulate monthly costs, and explore your new city.
+                  <p className="text-xs sm:text-sm text-navyText-500 max-w-xl leading-relaxed font-medium">
+                    Your relocation hub is synchronized with <strong className="text-navyText font-bold">{profile?.collegeName?.split(',')[0] || 'Christ University'}</strong>. Browse vetted student housing, simulate your monthly budget, and explore campus transit.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                  {/* Clean Action Pills */}
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <button
                       onClick={() => setActiveTab('housing')}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-skyBrand-500 text-white rounded-2xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-sky-soft"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-500 text-white rounded-xl text-xs font-bold hover:bg-skyBrand-600 transition-all shadow-xs"
                     >
-                      <Home className="w-4 h-4" />
-                      <span>Find Stays</span>
+                      <Home className="w-3.5 h-3.5" />
+                      <span>Find Accommodations</span>
                     </button>
 
                     <button
                       onClick={() => setActiveTab('transit')}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-skyBrand-50 text-navyText rounded-2xl text-xs font-bold border border-skyBrand-100 transition-all shadow-sm"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 rounded-xl text-xs font-bold border border-skyBrand-100 transition-all"
                     >
-                      <Navigation2 className="w-4 h-4 text-emerald-500" />
-                      <span>Transit Matrix</span>
+                      <Navigation2 className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Campus Transit</span>
                     </button>
 
                     <button
                       onClick={() => setActiveTab('ai')}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-skyBrand-50 text-navyText rounded-2xl text-xs font-bold border border-skyBrand-100 transition-all shadow-sm"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-skyBrand-50 hover:bg-skyBrand-100 text-navyText-700 rounded-xl text-xs font-bold border border-skyBrand-100 transition-all"
                     >
-                      <Sparkles className="w-4 h-4 text-skyBrand-500" />
+                      <Sparkles className="w-3.5 h-3.5 text-skyBrand-500" />
                       <span>Ask AI Buddy</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Campus Status Box */}
-                <div className="lg:col-span-4 p-6 bg-white/95 backdrop-blur-md rounded-3xl border border-skyBrand-100 shadow-sky-soft space-y-4">
-                  <div className="flex items-center justify-between text-xs pb-3 border-b border-skyBrand-50">
+                {/* Right Compact Status Strip */}
+                <div className="lg:col-span-4 bg-gradient-to-br from-skyBrand-50/70 to-white p-4 sm:p-5 rounded-2xl border border-skyBrand-100 space-y-3.5">
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-skyBrand-100">
                     <span className="font-bold text-navyText flex items-center gap-1.5">
                       <Sun className="w-4 h-4 text-amber-500" /> Bengaluru Weather
                     </span>
@@ -372,48 +378,49 @@ export default function StudentDashboardPage() {
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between text-navyText-600 font-semibold">
                       <span className="text-navyText-400">Campus Readiness:</span>
-                      <span className="text-emerald-600 font-bold">94% Prepared</span>
+                      <span className="text-emerald-600 font-bold">94% Complete</span>
                     </div>
-                    <div className="w-full bg-skyBrand-100 h-2.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-skyBrand-100 h-2 rounded-full overflow-hidden">
                       <div className="bg-gradient-to-r from-skyBrand-500 to-emerald-500 h-full w-[94%]" />
                     </div>
                   </div>
 
-                  <div className="pt-2 flex items-center justify-between text-[11px] text-navyText-500 font-medium">
-                    <span>Verified Stays: <strong className="text-navyText font-bold">{accommodations.length} Near Campus</strong></span>
+                  <div className="pt-1 flex items-center justify-between text-[11px] text-navyText-500 font-medium">
+                    <span>Verified Stays: <strong className="text-navyText font-bold">{accommodations.length} Nearby</strong></span>
                     <span>Saved: <strong className="text-skyBrand-600 font-bold">{totalSavedCount}</strong></span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* SIGNATURE 3D DOTTED SPATIAL GLOBE & CITY VISUAL */}
+            {/* SIGNATURE 3D DOTTED SPATIAL MAP */}
             <DottedCityGlobe />
 
-            {/* Living Cost Simulation */}
+            {/* ORGANIZED MONTHLY BUDGET CALCULATOR */}
             <LivingCostCalculator initialRent={10500} />
 
-            {/* Spotlight Residences */}
-            <div className="space-y-4">
+            {/* CURATED RESIDENCES SECTION - SMALLER, CONSISTENT CARDS */}
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="font-heading text-2xl font-extrabold text-navyText">
-                    Curated Residences Around Campus
+                  <h2 className="font-heading text-lg sm:text-xl font-bold text-navyText">
+                    Curated Student Residences
                   </h2>
-                  <p className="text-xs text-navyText-500 font-medium">
-                    Verified student accommodation within walking distance of Christ University
+                  <p className="text-xs text-navyText-400 font-medium">
+                    Verified PGs and hostels within walking distance of campus
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveTab('housing')}
-                  className="flex items-center gap-1 text-xs font-bold text-skyBrand-600 hover:text-skyBrand-700"
+                  className="flex items-center gap-1 text-xs font-bold text-skyBrand-600 hover:text-skyBrand-700 transition-colors"
                 >
                   <span>View All ({accommodations.length})</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* 3-Column Compact Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {accommodations.slice(0, 3).map((item) => (
                   <AccommodationCard
                     key={item.id}
@@ -426,78 +433,87 @@ export default function StudentDashboardPage() {
               </div>
             </div>
 
-            {/* Daily Provisions Feed */}
-            <div className="serko-surface p-6 sm:p-8 bg-white space-y-4">
-              <div className="flex items-center justify-between border-b border-skyBrand-50 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center font-bold">
-                    <UtensilsCrossed className="w-5 h-5" />
+            {/* DAILY STUDENT ESSENTIALS FEED */}
+            <div className="bg-white rounded-2xl border border-skyBrand-100 shadow-sm p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-skyBrand-50 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-skyBrand-50 text-skyBrand-500 flex items-center justify-center font-bold">
+                    <UtensilsCrossed className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="font-heading text-lg font-extrabold text-navyText">Daily Campus Provisions</h2>
-                    <p className="text-xs text-navyText-500 font-medium">Fast doorstep essentials for hostel dwellers</p>
+                    <h2 className="font-heading text-base font-bold text-navyText">Daily Student Services</h2>
+                    <p className="text-xs text-navyText-400 font-medium">Verified local provisions with hostel doorstep delivery</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setActiveTab('services')}
                   className="text-xs font-bold text-skyBrand-600 hover:text-skyBrand-700"
                 >
-                  All Provisions →
+                  All Services →
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="p-5 bg-skyBrand-50/50 rounded-3xl border border-skyBrand-100 space-y-2">
-                  <span className="serko-pill bg-white text-navyText text-[10px] font-bold border border-skyBrand-100">
-                    Tiffin Subscription
-                  </span>
-                  <h3 className="font-heading font-bold text-sm text-navyText">Annapurna Homestyle Mess</h3>
-                  <p className="text-xs text-navyText-500 font-medium">Fresh pure-veg 2-meal daily thali delivered in hot thermal tiffins.</p>
-                  <div className="pt-2 flex items-center justify-between text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Tiffin */}
+                <div className="p-4 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70 flex flex-col justify-between">
+                  <div className="space-y-1 mb-2">
+                    <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white text-navyText border border-skyBrand-100">
+                      Tiffin Subscription
+                    </span>
+                    <h3 className="font-heading font-bold text-sm text-navyText">Annapurna Homestyle Mess</h3>
+                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Fresh pure-veg 2-meal daily thali in insulated hot carriers.</p>
+                  </div>
+                  <div className="pt-2 border-t border-skyBrand-100/60 flex items-center justify-between text-xs">
                     <span className="font-heading font-extrabold text-navyText">₹2,800/mo</span>
                     <a
                       href="https://wa.me/919876501234?text=Hi%2C%20I%20want%20to%20subscribe%20to%20Annapurna%20Mess."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
+                      className="px-2.5 py-1 bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-emerald-600 transition-colors"
                     >
                       Subscribe
                     </a>
                   </div>
                 </div>
 
-                <div className="p-5 bg-skyBrand-50/50 rounded-3xl border border-skyBrand-100 space-y-2">
-                  <span className="serko-pill bg-white text-navyText text-[10px] font-bold border border-skyBrand-100">
-                    Valet Laundry
-                  </span>
-                  <h3 className="font-heading font-bold text-sm text-navyText">SpeedClean Student Wash</h3>
-                  <p className="text-xs text-navyText-500 font-medium">Per-kg wash & steam iron with same-day doorstep pickup from hostel gate.</p>
-                  <div className="pt-2 flex items-center justify-between text-xs">
+                {/* Laundry */}
+                <div className="p-4 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70 flex flex-col justify-between">
+                  <div className="space-y-1 mb-2">
+                    <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white text-navyText border border-skyBrand-100">
+                      Valet Laundry
+                    </span>
+                    <h3 className="font-heading font-bold text-sm text-navyText">SpeedClean Student Wash</h3>
+                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Wash & steam iron with 24hr doorstep pickup from hostel gate.</p>
+                  </div>
+                  <div className="pt-2 border-t border-skyBrand-100/60 flex items-center justify-between text-xs">
                     <span className="font-heading font-extrabold text-navyText">₹65/kg</span>
                     <a
                       href="https://wa.me/919876505678?text=Hi%2C%20I%20need%20a%20laundry%20pickup."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
+                      className="px-2.5 py-1 bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-emerald-600 transition-colors"
                     >
                       Book Pickup
                     </a>
                   </div>
                 </div>
 
-                <div className="p-5 bg-skyBrand-50/50 rounded-3xl border border-skyBrand-100 space-y-2">
-                  <span className="serko-pill bg-white text-navyText text-[10px] font-bold border border-skyBrand-100">
-                    Pure Water Can
-                  </span>
-                  <h3 className="font-heading font-bold text-sm text-navyText">BlueDrop 20L Water Can</h3>
-                  <p className="text-xs text-navyText-500 font-medium">Sanitized ISI-certified 20L mineral water bottles delivered to room floors.</p>
-                  <div className="pt-2 flex items-center justify-between text-xs">
+                {/* Water Can */}
+                <div className="p-4 bg-skyBrand-50/50 rounded-xl border border-skyBrand-100/70 flex flex-col justify-between">
+                  <div className="space-y-1 mb-2">
+                    <span className="inline-block px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-white text-navyText border border-skyBrand-100">
+                      Pure Water Can
+                    </span>
+                    <h3 className="font-heading font-bold text-sm text-navyText">BlueDrop 20L Water Supply</h3>
+                    <p className="text-xs text-navyText-500 font-medium line-clamp-2">Sanitized ISI-certified 20L mineral water delivered to room floors.</p>
+                  </div>
+                  <div className="pt-2 border-t border-skyBrand-100/60 flex items-center justify-between text-xs">
                     <span className="font-heading font-extrabold text-navyText">₹50/can</span>
                     <a
                       href="https://wa.me/919876509988?text=Hi%2C%20please%20deliver%20a%2020L%20water%20can."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
+                      className="px-2.5 py-1 bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-emerald-600 transition-colors"
                     >
                       Order Can
                     </a>
@@ -508,9 +524,9 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 2: HOUSING */}
+        {/* VIEW 2: HOUSING EXPLORER */}
         {activeTab === 'housing' && (
-          <div className="animate-in fade-in duration-300">
+          <div className="animate-in fade-in duration-200">
             <AccommodationExplorer
               initialListings={accommodations}
               savedIds={savedAccommodationIds}
@@ -520,9 +536,9 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 3: SERVICES */}
+        {/* VIEW 3: DAILY SERVICES */}
         {activeTab === 'services' && (
-          <div className="animate-in fade-in duration-300">
+          <div className="animate-in fade-in duration-200">
             <LocalServicesView
               initialServices={services}
               savedIds={savedServiceIds}
@@ -531,9 +547,9 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 4: TRANSIT */}
+        {/* VIEW 4: CAMPUS TRANSIT */}
         {activeTab === 'transit' && (
-          <div className="animate-in fade-in duration-300">
+          <div className="animate-in fade-in duration-200">
             <CampusTransitView
               collegeName={profile?.collegeName || 'Christ University Central Campus, SG Palya'}
               collegeId={profile?.collegeId}
@@ -543,7 +559,7 @@ export default function StudentDashboardPage() {
 
         {/* VIEW 5: AI BUDDY */}
         {activeTab === 'ai' && (
-          <div className="animate-in fade-in duration-300">
+          <div className="animate-in fade-in duration-200">
             <AIBuddyView
               studentName={user?.fullName || 'Scholar'}
               collegeName={profile?.collegeName || 'Christ University'}
@@ -554,9 +570,9 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 6: PROFILE */}
+        {/* VIEW 6: STUDENT PROFILE */}
         {activeTab === 'profile' && (
-          <div className="animate-in fade-in duration-300">
+          <div className="animate-in fade-in duration-200">
             <StudentProfileView
               user={user}
               profile={profile}
@@ -566,9 +582,9 @@ export default function StudentDashboardPage() {
           </div>
         )}
 
-        {/* VIEW 7: SAVED */}
+        {/* VIEW 7: SAVED PLACES */}
         {activeTab === 'saved' && (
-          <div className="animate-in fade-in duration-300">
+          <div className="animate-in fade-in duration-200">
             <SavedCollectionsView
               savedAccommodationIds={savedAccommodationIds}
               savedServiceIds={savedServiceIds}
@@ -582,19 +598,19 @@ export default function StudentDashboardPage() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-skyBrand-100 bg-white/70 backdrop-blur-md py-8 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-navyText-500 font-medium">
+      {/* Clean Compact Footer */}
+      <footer className="border-t border-skyBrand-100 bg-white/90 py-4 mt-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-navyText-400 font-medium">
           <div className="flex items-center gap-2">
             <span className="font-heading font-extrabold text-navyText">UrbanMate</span>
-            <span>— Student Relocation & City Discovery Society</span>
+            <span>• Bengaluru Student Relocation Society</span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5">
             <button onClick={() => setActiveTab('transit')} className="hover:text-skyBrand-600 transition-colors">
-              Campus Night Safety
+              Night Safety
             </button>
             <button onClick={() => setActiveTab('housing')} className="hover:text-skyBrand-600 transition-colors">
-              Hostel Vetting Criteria
+              Vetting Standards
             </button>
             <button onClick={() => setActiveTab('profile')} className="hover:text-skyBrand-600 transition-colors">
               Student Privacy
