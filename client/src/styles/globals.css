@@ -83,3 +83,61 @@
 input[type="range"] {
   accent-color: #0066F5;
 }
+
+/* Welcome Page Interactive Animations */
+@keyframes waveHand {
+  0% { transform: rotate(0deg); }
+  12% { transform: rotate(18deg); }
+  24% { transform: rotate(-10deg); }
+  36% { transform: rotate(16deg); }
+  48% { transform: rotate(-4deg); }
+  60% { transform: rotate(10deg); }
+  72% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.animate-wave {
+  display: inline-block;
+  transform-origin: 75% 75%;
+  animation: waveHand 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes welcomeFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float {
+  animation: welcomeFloat 4s ease-in-out infinite;
+}
+
+@keyframes welcomeGlow {
+  0%, 100% { opacity: 0.35; transform: scale(0.96); }
+  50% { opacity: 0.75; transform: scale(1.08); }
+}
+
+.animate-glow {
+  animation: welcomeGlow 3.5s ease-in-out infinite;
+}
+
+@keyframes shimmerGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-shimmer-text {
+  background-size: 200% 200%;
+  animation: shimmerGradient 4s ease infinite;
+}
+
+@keyframes popInGreeting {
+  0% { opacity: 0; transform: scale(0.88) translateY(20px); filter: blur(4px); }
+  60% { opacity: 1; transform: scale(1.02) translateY(-2px); filter: blur(0px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+}
+
+.animate-pop-greeting {
+  animation: popInGreeting 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+

@@ -56,6 +56,36 @@ export default function StudentDashboardPage() {
   const [profile, setProfile] = useState<StudentProfileDTO | null>(null);
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [welcomeKey, setWelcomeKey] = useState<number>(0);
+
+  // Re-trigger animation whenever activeTab switches back to 'overview'
+  useEffect(() => {
+    if (activeTab === 'overview') {
+      setWelcomeKey((prev) => prev + 1);
+    }
+  }, [activeTab]);
+
+  // Re-trigger animation whenever user returns/focuses back on this browser window or tab
+  useEffect(() => {
+    const handleReturnToPage = () => {
+      if (document.visibilityState === 'visible') {
+        setWelcomeKey((prev) => prev + 1);
+      }
+    };
+    window.addEventListener('focus', handleReturnToPage);
+    document.addEventListener('visibilitychange', handleReturnToPage);
+    return () => {
+      window.removeEventListener('focus', handleReturnToPage);
+      document.removeEventListener('visibilitychange', handleReturnToPage);
+    };
+  }, []);
+
+  const getTimeGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour >= 4 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  };
 
   const [accommodations, setAccommodations] = useState<AccommodationListingDTO[]>([]);
   const [services, setServices] = useState<ServiceListingDTO[]>([]);
@@ -456,13 +486,39 @@ export default function StudentDashboardPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
         {/* VIEW 1: CAMPUS RADAR (OVERVIEW) */}
         {activeTab === 'overview' && (
-          <div className="py-24 sm:py-36 flex flex-col items-center justify-center text-center animate-in fade-in duration-200">
-            <h1 className="font-heading text-3xl sm:text-5xl font-extrabold text-navyText tracking-tight">
-              Welcome back,{' '}
-              <span className="bg-gradient-to-r from-skyBrand-600 via-skyBrand-500 to-lavenderBrand-600 bg-clip-text text-transparent">
+          <div
+            key={welcomeKey}
+            className="relative py-24 sm:py-36 flex flex-col items-center justify-center text-center animate-pop-greeting overflow-hidden select-none"
+          >
+            {/* Ambient Breathing Glow Rings */}
+            <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-skyBrand-200/50 via-lavenderBrand-200/40 to-transparent blur-3xl pointer-events-none animate-glow" />
+            <div className="absolute w-48 h-48 rounded-full bg-gradient-to-br from-roseBrand-100/40 via-skyBrand-100/30 to-transparent blur-2xl pointer-events-none animate-float" />
+
+            {/* Floating Top Time Badge */}
+            <div className="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-skyBrand-100 text-xs font-bold text-navyText shadow-xs mb-4">
+              <Sparkles className="w-3.5 h-3.5 text-skyBrand-500 animate-pulse" />
+              <span>{getTimeGreeting()}</span>
+              <span className="text-skyBrand-300">•</span>
+              <span className="text-navyText-500 font-medium">
+                {profile?.collegeName?.split(',')[0] || 'Christ University'}
+              </span>
+            </div>
+
+            {/* Main Animated Welcome Line */}
+            <h1 className="relative z-10 font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold text-navyText tracking-tight flex items-center justify-center gap-3 flex-wrap">
+              <span>Welcome back,</span>
+              <span className="bg-gradient-to-r from-skyBrand-600 via-skyBrand-500 to-lavenderBrand-600 bg-clip-text text-transparent animate-shimmer-text">
                 {user?.fullName?.split(' ')[0] || 'Scholar'}
               </span>
+              <span className="animate-wave text-3xl sm:text-5xl" role="img" aria-label="waving hand">
+                👋
+              </span>
             </h1>
+
+            {/* Clean Subtitle */}
+            <p className="relative z-10 text-xs sm:text-sm text-navyText-400 font-medium mt-3 max-w-md">
+              Your personalized campus workspace is active and ready.
+            </p>
           </div>
         )}
 
