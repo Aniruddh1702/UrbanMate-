@@ -48,6 +48,7 @@ import SavedCollectionsView from '@/components/saved/SavedCollectionsView';
 import LivingCostCalculator from '@/components/dashboard/LivingCostCalculator';
 import DottedCityGlobe from '@/components/discovery/DottedCityGlobe';
 import AccommodationCard from '@/components/accommodations/AccommodationCard';
+import WelcomeHero from '@/components/dashboard/WelcomeHero';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -486,40 +487,11 @@ export default function StudentDashboardPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
         {/* VIEW 1: CAMPUS RADAR (OVERVIEW) */}
         {activeTab === 'overview' && (
-          <div
-            key={welcomeKey}
-            className="relative py-24 sm:py-36 flex flex-col items-center justify-center text-center animate-pop-greeting overflow-hidden select-none"
-          >
-            {/* Ambient Breathing Glow Rings */}
-            <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-skyBrand-200/50 via-lavenderBrand-200/40 to-transparent blur-3xl pointer-events-none animate-glow" />
-            <div className="absolute w-48 h-48 rounded-full bg-gradient-to-br from-roseBrand-100/40 via-skyBrand-100/30 to-transparent blur-2xl pointer-events-none animate-float" />
-
-            {/* Floating Top Time Badge */}
-            <div className="relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-skyBrand-100 text-xs font-bold text-navyText shadow-xs mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-skyBrand-500 animate-pulse" />
-              <span>{getTimeGreeting()}</span>
-              <span className="text-skyBrand-300">•</span>
-              <span className="text-navyText-500 font-medium">
-                {profile?.collegeName?.split(',')[0] || 'Christ University'}
-              </span>
-            </div>
-
-            {/* Main Animated Welcome Line */}
-            <h1 className="relative z-10 font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold text-navyText tracking-tight flex items-center justify-center gap-3 flex-wrap">
-              <span>Welcome back,</span>
-              <span className="bg-gradient-to-r from-skyBrand-600 via-skyBrand-500 to-lavenderBrand-600 bg-clip-text text-transparent animate-shimmer-text">
-                {user?.fullName?.split(' ')[0] || 'Scholar'}
-              </span>
-              <span className="animate-wave text-3xl sm:text-5xl" role="img" aria-label="waving hand">
-                👋
-              </span>
-            </h1>
-
-            {/* Clean Subtitle */}
-            <p className="relative z-10 text-xs sm:text-sm text-navyText-400 font-medium mt-3 max-w-md">
-              Your personalized campus workspace is active and ready.
-            </p>
-          </div>
+          <WelcomeHero
+            name={user?.fullName?.split(' ')[0] || 'Ananya'}
+            collegeName={profile?.collegeName?.split(',')[0] || 'Christ University'}
+            triggerKey={welcomeKey}
+          />
         )}
 
         {/* VIEW 2: SCHOLAR QUARTERS (HOUSING EXPLORER) */}
