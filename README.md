@@ -1,6 +1,9 @@
 # UrbanMate — Campus Habitat OS & AI Companion
 
 <p align="center">
+  <a href="https://urbanmate-alpha.vercel.app/" target="_blank">
+    <img src="https://img.shields.io/badge/🚀_Live_Demo-urbanmate--alpha.vercel.app-0070F3?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+  </a>
   <img src="https://img.shields.io/badge/Next.js-14.2-black?style=for-the-badge&logo=next.js" alt="Next.js" />
   <img src="https://img.shields.io/badge/Node.js-v20-green?style=for-the-badge&logo=node.js" alt="Node.js" />
   <img src="https://img.shields.io/badge/TypeScript-5.5-blue?style=for-the-badge&logo=typescript" alt="TypeScript" />
@@ -9,6 +12,8 @@
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker" alt="Docker" />
   <img src="https://img.shields.io/badge/Tests-118%2F118_Passing-success?style=for-the-badge&logo=vitest" alt="Vitest" />
 </p>
+
+> 🌐 **Live Web Application**: [https://urbanmate-alpha.vercel.app](https://urbanmate-alpha.vercel.app) — Explore verified student accommodations, campus daily provisions, transit intelligence, and the AI Buddy live in production.
 
 **UrbanMate** is a full-stack, production-grade campus relocation and student living platform engineered for college students navigating unfamiliar university habitats. Built specifically around the **Christ University Central Campus (SG Palya, Bangalore)** ecosystem, UrbanMate unifies zero-brokerage accommodation discovery, verified daily student services, multi-mode transit fare intelligence, and an intelligent **voice-enabled AI Buddy**.
 
@@ -94,7 +99,15 @@ UrbanMate/
 
 ## 🚀 Quick Start
 
-### 1. Prerequisites
+### 🌐 Live Production Demo
+Experience the full UrbanMate platform immediately on Vercel without local setup:
+👉 **[urbanmate-alpha.vercel.app](https://urbanmate-alpha.vercel.app)**
+
+---
+
+### 💻 Local Development Setup
+
+#### 1. Prerequisites
 - **Node.js** >= 20.x
 - **npm** >= 10.x
 - **MongoDB** (Local instance or free MongoDB Atlas URI)
