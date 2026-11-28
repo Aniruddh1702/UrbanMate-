@@ -28,6 +28,11 @@ export interface AIChatRequestDTO {
     cityId?: string;
     latitude?: number;
     longitude?: number;
+    activeTab?: string;
+  };
+  confirmedAction?: {
+    action: string;
+    payload: Record<string, unknown>;
   };
 }
 
@@ -35,5 +40,13 @@ export interface AIChatResponseDTO {
   conversationId: string;
   message: AIChatMessage;
   suggestions?: string[];
+  actionPrompt?: {
+    action: string;
+    description: string;
+    payload: Record<string, unknown>;
+  };
+  navigation?: {
+    targetTab: string;
+    reason?: string;
+  };
 }
-

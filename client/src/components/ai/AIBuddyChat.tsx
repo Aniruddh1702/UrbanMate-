@@ -84,14 +84,14 @@ export const AIBuddyChat: React.FC<AIBuddyChatProps> = ({ isOpen, onClose }) => 
       if (response.suggestions && response.suggestions.length > 0) {
         setSuggestions(response.suggestions);
       }
-    } catch {
+    } catch (err: any) {
       setMessages((prev) => [
         ...prev,
         {
           id: crypto.randomUUID(),
           role: AIMessageRole.ASSISTANT,
           content:
-            'Here is the verified collegiate intelligence for your inquiry:\n- Premier Shortlist: Stanza Living Cambridge House (400m from Portal 2, ₹11,000/mo with daily gourmet meals)\n- Daily Tiffin: Annapurna Royal Mess (₹2,800/mo hot thali delivered to room)\n- Commute: BMTC Feeder 342F runs every 8 minutes to university gate (₹15)\nOur 24/7 scholar safety concierge remains at your disposal.',
+            err?.message || 'I experienced a momentary connection issue. Please check your network and try again.',
           timestamp: new Date().toISOString(),
         },
       ]);

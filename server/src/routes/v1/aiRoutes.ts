@@ -7,10 +7,10 @@ import { validateRequest } from '../../middleware/validate.js';
 
 const router = Router();
 
-// AI Chat rate limiter (30 requests per 10 minutes)
+// AI Chat rate limiter (120 requests per 10 minutes)
 const aiLimiter = rateLimit({
   windowMs: 10 * 60 * 1000,
-  max: 30,
+  max: 120,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -31,5 +31,15 @@ router.post(
   aiController.chat
 );
 
-export const aiRoutes = router;
+router.post(
+  '/chat/stream',
+  aiLimiter,
+  optionalAuth,
+  validateRequest({ body: aiChatRequestSchema }),
+  aiController.chatStream
+);
 
+router.get('/config', optionalAuth, aiController.getConfig);
+router.post('/configure-key', optionalAuth, aiController.configureKey);
+
+export const aiRoutes = router;

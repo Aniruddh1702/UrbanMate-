@@ -148,5 +148,66 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(payload),
       }),
+    chatStream: async (
+      payload: AIChatRequestDTO,
+      onToken: (token: string) => void,
+      onDone: (data: AIChatResponseDTO) => void,
+      onError: (err: any) => void
+    ) => {
+      try {
+        const url = `${API_BASE}/ai/chat/stream`;
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (typeof window !== 'undefined') {
+          const token = localStorage.getItem('urbanmate_token');
+          if (token) headers['Authorization'] = `Bearer ${token}`;
+        }
+        const response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+          credentials: 'include',
+        });
+        if (!response.ok || !response.body) {
+          throw new Error('Stream request failed');
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const rawJson = line.slice(6);
+              try {
+                const chunk = JSON.parse(rawJson);
+                if (chunk.type === 'token') {
+                  onToken(chunk.data);
+                } else if (chunk.type === 'done') {
+                  onDone(chunk.data);
+                } else if (chunk.type === 'error') {
+                  onError(new Error(chunk.data));
+                }
+              } catch {}
+            }
+          }
+        }
+      } catch (error) {
+        onError(error);
+      }
+    },
+    getConfig: () => request<{ hasLiveKey: boolean; provider: string }>('/ai/config'),
+    configureKey: (apiKey: string, provider: 'gemini' | 'groq' | 'openai' = 'gemini') =>
+      request<{ message: string; provider: string }>('/ai/configure-key', {
+        method: 'POST',
+        body: JSON.stringify({ apiKey, provider }),
+      }),
   },
 };

@@ -2,6 +2,9 @@ import mongoose from 'mongoose';
 import { env } from './env.js';
 import { logger } from '../utils/logger.js';
 
+// Disable Mongoose command buffering so queries fail-fast when offline instead of hanging 10s
+mongoose.set('bufferCommands', false);
+
 interface DatabaseHealth {
   status: 'connected' | 'disconnected' | 'connecting' | 'disabled';
 }

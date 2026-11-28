@@ -2,11 +2,6 @@
 
 import React, { useState } from 'react';
 import { 
-  Radar, 
-  Building2, 
-  UtensilsCrossed, 
-  Navigation2, 
-  Sparkles, 
   Bookmark, 
   User, 
   LogOut, 
@@ -24,6 +19,7 @@ interface AppHeaderProps {
   setActiveTab: (tab: string) => void;
   savedCount: number;
   onLogout: () => void;
+  onSelectModule?: (id: string) => void;
 }
 
 export default function AppHeader({
@@ -36,15 +32,6 @@ export default function AppHeader({
 }: AppHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const navItems = [
-    { id: 'overview', label: 'Campus Radar', icon: Radar },
-    { id: 'housing', label: 'Scholar Quarters', icon: Building2 },
-    { id: 'services', label: 'Campus Concierge', icon: UtensilsCrossed },
-    { id: 'transit', label: 'Transit & Safety', icon: Navigation2 },
-    { id: 'ai', label: 'MateAI Copilot', icon: Sparkles },
-    { id: 'profile', label: 'Scholar ID', icon: GraduationCap },
-  ];
-
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-skyBrand-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -52,7 +39,7 @@ export default function AppHeader({
           {/* Left: Brand Monogram & Campus Context */}
           <div className="flex items-center gap-3 sm:gap-5">
             <button
-              onClick={() => setActiveTab('overview')}
+              onClick={() => setActiveTab('dashboard')}
               className="flex items-center gap-2.5 text-left group"
             >
               <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-skyBrand-500 to-lavenderBrand-500 text-white flex items-center justify-center font-heading font-extrabold text-sm shadow-sm group-hover:scale-105 transition-transform">
@@ -78,28 +65,6 @@ export default function AppHeader({
               </span>
             </div>
           </div>
-
-          {/* Center: Desktop Navigation Tabs */}
-          <nav className="hidden lg:flex items-center gap-1 bg-skyBrand-50/70 p-1 rounded-2xl border border-skyBrand-100">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    isActive
-                      ? 'bg-skyBrand-500 text-white shadow-sm'
-                      : 'text-navyText-600 hover:text-navyText hover:bg-white'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-navyText-400'}`} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
 
           {/* Right: Saved Bookmarks & Profile Menu */}
           <div className="flex items-center gap-2.5">
@@ -128,11 +93,11 @@ export default function AppHeader({
                 className="flex items-center gap-2 p-1 pl-2 bg-white rounded-xl border border-skyBrand-100 hover:border-skyBrand-300 transition-all shadow-sm"
               >
                 <div className="w-7 h-7 rounded-lg bg-skyBrand-100 text-skyBrand-700 font-extrabold text-xs flex items-center justify-center font-heading">
-                  {user?.fullName?.charAt(0) || 'S'}
+                  {user?.fullName?.charAt(0) || 'A'}
                 </div>
                 <div className="hidden sm:flex flex-col text-left">
                   <span className="text-xs font-bold text-navyText leading-tight max-w-[100px] truncate">
-                    {user?.fullName?.split(' ')[0] || 'Scholar'}
+                    {user?.fullName?.split(' ')[0] || 'Aniruddh'}
                   </span>
                   <span className="text-[10px] text-emerald-600 font-semibold leading-none flex items-center gap-0.5">
                     <CheckCircle2 className="w-2.5 h-2.5" /> Verified
@@ -149,35 +114,24 @@ export default function AppHeader({
                   />
                   <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl border border-skyBrand-100 shadow-xl py-2 z-50 text-xs animate-in fade-in zoom-in-95 duration-150">
                     <div className="px-4 py-2 border-b border-skyBrand-50">
-                      <p className="font-bold text-navyText truncate">{user?.fullName || 'Scholar'}</p>
+                      <p className="font-bold text-navyText truncate">{user?.fullName || 'Aniruddh'}</p>
                       <p className="text-[11px] text-navyText-400 truncate">{user?.email || 'student@urbanmate.app'}</p>
                     </div>
 
                     <button
                       onClick={() => {
-                        setActiveTab('profile');
+                        setActiveTab('your-credentials');
                         setMenuOpen(false);
                       }}
                       className="w-full text-left px-4 py-2 text-navyText hover:bg-skyBrand-50 font-medium flex items-center gap-2"
                     >
                       <GraduationCap className="w-4 h-4 text-skyBrand-500" />
-                      <span>Scholar Passport & ID</span>
+                      <span>Your Credentials</span>
                     </button>
 
                     <button
                       onClick={() => {
-                        setActiveTab('saved');
-                        setMenuOpen(false);
-                      }}
-                      className="w-full text-left px-4 py-2 text-navyText hover:bg-skyBrand-50 font-medium flex items-center gap-2"
-                    >
-                      <Bookmark className="w-4 h-4 text-skyBrand-500" />
-                      <span>Shortlisted Stays ({savedCount})</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setActiveTab('transit');
+                        setActiveTab('transport');
                         setMenuOpen(false);
                       }}
                       className="w-full text-left px-4 py-2 text-navyText hover:bg-skyBrand-50 font-medium flex items-center gap-2"
@@ -203,28 +157,6 @@ export default function AppHeader({
               )}
             </div>
           </div>
-        </div>
-
-        {/* Mobile Subnav Strip */}
-        <div className="flex lg:hidden overflow-x-auto py-2 gap-1.5 border-t border-skyBrand-50 no-scrollbar">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
-                  isActive
-                    ? 'bg-skyBrand-500 text-white shadow-xs'
-                    : 'bg-skyBrand-50/70 text-navyText-600 hover:bg-skyBrand-100'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-navyText-400'}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
         </div>
       </div>
     </header>

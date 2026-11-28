@@ -6,6 +6,7 @@ interface WelcomeHeroProps {
   name?: string;
   collegeName?: string;
   triggerKey?: number;
+  onAnimationComplete?: () => void;
 }
 
 interface Particle {
@@ -24,9 +25,10 @@ interface Particle {
 }
 
 export default function WelcomeHero({
-  name = 'Ananya',
+  name = 'Aniruddh',
   collegeName = 'Christ University',
   triggerKey = 0,
+  onAnimationComplete,
 }: WelcomeHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -282,7 +284,10 @@ export default function WelcomeHero({
       }
 
       if (rawProgress >= 1) {
-        isSettledRef.current = true;
+        if (!isSettledRef.current) {
+          isSettledRef.current = true;
+          onAnimationComplete?.();
+        }
         if (textHeadingRef.current) {
           textHeadingRef.current.style.opacity = '1';
         }
