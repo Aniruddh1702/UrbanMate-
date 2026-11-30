@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 // ============================================================================
 // VERIFIED CAMPUS DATA (CHRIST UNIVERSITY & SG PALYA HABITAT)
 // ============================================================================
 
-export const VERIFIED_ACCOMMODATIONS = [
+const VERIFIED_ACCOMMODATIONS = [
   {
     id: 'acc_1',
     title: 'The Lumina Pavilion — Elite Scholar Residences',
@@ -115,7 +117,7 @@ export const VERIFIED_ACCOMMODATIONS = [
   },
 ];
 
-export const VERIFIED_SERVICES = [
+const VERIFIED_SERVICES = [
   // 1. LAUNDRY
   {
     id: 'srv_laundry_1',
@@ -243,7 +245,7 @@ export const VERIFIED_SERVICES = [
   },
 ];
 
-export const CAMPUS_LOCATIONS = [
+const CAMPUS_LOCATIONS = [
   {
     id: 'gate_1',
     name: 'Gate 1 (Hosur Road Main Gate)',
