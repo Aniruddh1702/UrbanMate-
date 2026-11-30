@@ -3,7 +3,11 @@ const backendHost =
   process.env.INTERNAL_BACKEND_URL ||
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  (process.env.NODE_ENV === 'production' && !process.env.VERCEL ? 'http://backend:5000' : 'http://localhost:5001');
+  (!process.env.VERCEL && process.env.NODE_ENV !== 'production'
+    ? 'http://localhost:5001'
+    : !process.env.VERCEL && process.env.NODE_ENV === 'production'
+    ? 'http://backend:5000'
+    : undefined);
 
 const nextConfig = {
   reactStrictMode: true,
