@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AIBuddyService } from '../../src/services/ai/aiBuddyService.js';
 import { MockAIAdapter } from '../../src/services/ai/mockAdapter.js';
+import { GeminiAdapter } from '../../src/services/ai/geminiAdapter.js';
 import { ToolExecutor } from '../../src/services/ai/toolRegistry.js';
 import { accommodationService } from '../../src/services/accommodationService.js';
 import { localServicesService } from '../../src/services/localServicesService.js';
@@ -102,6 +103,89 @@ describe('AI Buddy Orchestration & Tool Execution', () => {
       expect(result.message).toBeDefined();
       expect(result.message.content).toBeDefined();
       expect(Array.isArray(result.suggestions)).toBe(true);
+    });
+  });
+
+  describe('GeminiAdapter Intent Routing & Fallback Intelligence', () => {
+    let geminiAdapter: GeminiAdapter;
+
+    beforeEach(() => {
+      geminiAdapter = new GeminiAdapter();
+    });
+
+    it('accurately parses "Find double sharing PGs under ₹11,000" and routes to searchAccommodationListings', async () => {
+      const response = await geminiAdapter.generateResponse(
+        'system prompt',
+        [{ role: 'user', content: 'Find double sharing PGs under ₹11,000' }],
+        []
+      );
+
+      expect(response.toolCalls).toBeDefined();
+      expect(response.toolCalls?.length).toBe(1);
+      expect(response.toolCalls?.[0].toolName).toBe('searchAccommodationListings');
+      expect(response.toolCalls?.[0].arguments).toEqual({
+        targetGender: 'co_ed',
+        maxPrice: 11000,
+      });
+    });
+
+    it('accurately parses "Show hygienic tiffin meal plans" and routes to findNearbyServices', async () => {
+      const response = await geminiAdapter.generateResponse(
+        'system prompt',
+        [{ role: 'user', content: 'Show hygienic tiffin meal plans' }],
+        []
+      );
+
+      expect(response.toolCalls).toBeDefined();
+      expect(response.toolCalls?.length).toBe(1);
+      expect(response.toolCalls?.[0].toolName).toBe('findNearbyServices');
+      expect(response.toolCalls?.[0].arguments).toHaveProperty('category', 'tiffin_meals');
+    });
+
+    it('accurately routes "How to reach Majestic from Gate 1?" to getTransportGuidance', async () => {
+      const response = await geminiAdapter.generateResponse(
+        'system prompt',
+        [{ role: 'user', content: 'How to reach Majestic from Gate 1?' }],
+        []
+      );
+
+      expect(response.toolCalls).toBeDefined();
+      expect(response.toolCalls?.length).toBe(1);
+      expect(response.toolCalls?.[0].toolName).toBe('getTransportGuidance');
+      expect(response.toolCalls?.[0].arguments).toEqual({
+        destination: 'Majestic Railway Station',
+      });
+    });
+
+    it('returns authoritative campus guidance for BMTC and Metro transit queries', async () => {
+      const bmtcRes = await geminiAdapter.generateResponse(
+        'system prompt',
+        [{ role: 'user', content: 'Show BMTC student bus timetable' }],
+        []
+      );
+      expect(bmtcRes.content).toContain('BMTC');
+      expect(bmtcRes.content).toContain('Route 340');
+
+      const metroRes = await geminiAdapter.generateResponse(
+        'system prompt',
+        [{ role: 'user', content: 'Which metro line connects Dairy Circle?' }],
+        []
+      );
+      expect(metroRes.content).toContain('Pink Line');
+      expect(metroRes.content).toContain('Dairy Circle');
+    });
+
+    it('end-to-end synthesizes verified listings when student asks "Find double sharing PGs under ₹11,000"', async () => {
+      const liveService = new AIBuddyService(geminiAdapter, toolExecutor);
+      const res = await liveService.processChat('user_test', {
+        message: 'Find double sharing PGs under ₹11,000',
+      });
+
+      expect(res.message.toolCalls).toBeDefined();
+      expect(res.message.toolCalls?.some((t) => t.toolName === 'searchAccommodationListings')).toBe(true);
+      expect(res.message.content).toContain('verified student stays');
+      expect(res.message.content).toContain('The Lumina Pavilion');
+      expect(res.suggestions).toBeDefined();
     });
   });
 });

@@ -143,6 +143,49 @@ export class AuthController {
       next(error);
     }
   };
+
+  requestOtp = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        throw AppError.badRequest('Student email is required');
+      }
+      const result = await this.service.requestPasswordResetOtp(email);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  verifyOtp = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { email, otp } = req.body;
+      if (!email || !otp) {
+        throw AppError.badRequest('Email and 6-digit OTP code are required');
+      }
+      const result = await this.service.verifyPasswordResetOtp(email, otp);
+      res.status(200).json({ success: true, data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  resetPassword = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { email, newPassword, resetToken } = req.body;
+      if (!email || !newPassword) {
+        throw AppError.badRequest('Email and new password are required');
+      }
+      const result = await this.service.resetPassword(email, newPassword, resetToken);
+      const response: ApiResponseSuccess<{ message: string }> = {
+        success: true,
+        data: result,
+      };
+      res.status(200).json(response);
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export const authController = new AuthController();

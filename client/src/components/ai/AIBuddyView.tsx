@@ -112,11 +112,32 @@ You can talk to me naturally in **English, Hindi, or Hinglish** — ask question
     api.ai.getConfig().then((cfg) => {
       if (cfg) setLlmConfig(cfg);
     }).catch(() => {});
+
+    return () => {
+      cleanupRecognition();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
   }, []);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const speechSynthRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const cleanupRecognition = () => {
+    if (recognitionRef.current) {
+      const rec = recognitionRef.current;
+      rec.onstart = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      try {
+        rec.abort();
+      } catch {}
+      recognitionRef.current = null;
+    }
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -197,15 +218,16 @@ You can talk to me naturally in **English, Hindi, or Hinglish** — ask question
   const startListening = () => {
     if (typeof window === 'undefined') return;
 
-    if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-      alert('Speech recognition is not supported in this browser. Please use Chrome or Brave.');
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setErrorMessage('Voice recognition is not supported in this browser. Please use Google Chrome, Brave, or Edge.');
       return;
     }
 
     stopSpeaking();
+    cleanupRecognition();
 
     try {
-      const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       const rec = new SpeechRec();
       rec.lang = 'en-IN'; // Works for English, Indian English, and Hinglish
       rec.interimResults = true;
@@ -218,44 +240,71 @@ You can talk to me naturally in **English, Hindi, or Hinglish** — ask question
       };
 
       rec.onresult = (event: any) => {
-        const transcript = Array.from(event.results)
-          .map((r: any) => r[0]?.transcript)
-          .join('');
+        let interimTranscript = '';
+        let finalTranscript = '';
 
-        setInputText(transcript);
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const item = event.results[i];
+          if (item.isFinal) {
+            finalTranscript += item[0]?.transcript || '';
+          } else {
+            interimTranscript += item[0]?.transcript || '';
+          }
+        }
 
-        if (event.results[0]?.isFinal) {
-          rec.stop();
+        const currentText = (finalTranscript || interimTranscript).trim();
+        if (currentText) {
+          setInputText(currentText);
+        }
+
+        if (finalTranscript.trim()) {
+          cleanupRecognition();
           setAiState('thinking');
-          handleSendMessage(transcript);
+          handleSendMessage(finalTranscript.trim());
         }
       };
 
       rec.onerror = (e: any) => {
-        setAiState('idle');
-        if (e.error !== 'no-speech') {
-          setErrorMessage(`Mic error: ${e.error}`);
+        // Harmless events that should never display user-facing error banners
+        if (e.error === 'no-speech' || e.error === 'aborted') {
+          setAiState((prev) => (prev === 'listening' ? 'idle' : prev));
+          return;
         }
+
+        setAiState('idle');
+
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          setErrorMessage('Microphone access was denied. Please allow microphone permissions in your browser address bar.');
+          return;
+        }
+        if (e.error === 'audio-capture') {
+          setErrorMessage('No microphone input detected. Please verify your microphone device connection.');
+          return;
+        }
+        if (e.error === 'network') {
+          setErrorMessage('Speech recognition network issue. Please check your internet connection.');
+          return;
+        }
+
+        setErrorMessage(`Microphone notice: ${e.error}`);
       };
 
       rec.onend = () => {
-        if (aiState === 'listening') {
-          setAiState('idle');
-        }
+        setAiState((prev) => (prev === 'listening' ? 'idle' : prev));
       };
 
       recognitionRef.current = rec;
       rec.start();
     } catch (err: any) {
       setAiState('idle');
-      setErrorMessage(err.message || 'Could not start microphone');
+      if (err.name !== 'InvalidStateError') {
+        setErrorMessage(err.message || 'Could not start microphone');
+      }
     }
   };
 
   const stopListening = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
+    cleanupRecognition();
     setAiState('idle');
   };
 

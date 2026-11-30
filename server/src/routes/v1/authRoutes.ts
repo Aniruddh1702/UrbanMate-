@@ -41,6 +41,10 @@ router.post('/refresh', authController.refresh);
 
 router.post('/logout', authenticate, authController.logout);
 
+router.post('/request-otp', authLimiter, authController.requestOtp);
+router.post('/verify-otp', authLimiter, authController.verifyOtp);
+router.post('/reset-password', authLimiter, authController.resetPassword);
+
 router.get('/me', authenticate, authController.getMe);
 
 export const authRoutes = router;

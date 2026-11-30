@@ -46,6 +46,10 @@ export class AppError extends Error {
     return new AppError(message, 409, ErrorCode.CONFLICT, true);
   }
 
+  static tooManyRequests(message = 'Too many requests. Please try again later.'): AppError {
+    return new AppError(message, 429, ErrorCode.RATE_LIMIT_EXCEEDED, true);
+  }
+
   static internal(message = 'Internal server error'): AppError {
     return new AppError(message, 500, ErrorCode.INTERNAL_SERVER_ERROR, false);
   }

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import {
   AccommodationFilterQuery,
   AccommodationListingDTO,
@@ -319,15 +320,20 @@ export class AccommodationService {
   async searchAccommodations(
     filters: AccommodationFilterQuery
   ): Promise<PaginatedResult<AccommodationListingDTO>> {
-    try {
-      const result = await this.repo.find(filters);
-      return {
-        data: result.data.map((l) => this.repo.toDTO(l)),
-        meta: result.meta,
-      };
-    } catch (err) {
-      // Degraded / In-Memory fallback mode
-      let data = [...IN_MEMORY_ACCOMMODATIONS];
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const result = await this.repo.find(filters);
+        return {
+          data: result.data.map((l) => this.repo.toDTO(l)),
+          meta: result.meta,
+        };
+      } catch (err) {
+        // Fall back to in-memory below
+      }
+    }
+
+    // Degraded / In-Memory fallback mode
+    let data = [...IN_MEMORY_ACCOMMODATIONS];
       const filterAny = filters as any;
 
       if (filterAny.gender || filterAny.targetGender) {
@@ -361,7 +367,6 @@ export class AccommodationService {
           totalPages: 1,
         },
       };
-    }
   }
 
   async getAccommodationById(id: string): Promise<AccommodationListingDTO> {

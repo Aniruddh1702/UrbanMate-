@@ -1,0 +1,24 @@
+[
+  {
+    "id": "usr_1795864940387_s0jfl",
+    "email": "aryan.sharma@college.edu",
+    "fullName": "Aryan Sharma",
+    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$zfcX2SJQQJRyjasloAwhiw$qJYs5KHxt2sVrs8mXpkfvoU2rfF+mLI5Dcsh6ybOxHI",
+    "role": "student",
+    "status": "active",
+    "isEmailVerified": true,
+    "createdAt": "2026-11-28T11:22:20.387Z",
+    "updatedAt": "2026-11-28T11:22:20.387Z"
+  },
+  {
+    "id": "usr_1795865634764_qnl78",
+    "email": "teststudent@christuniversity.in",
+    "fullName": "Aniruddh Shukla",
+    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$7p8dRk45Q2hgVumeeH71Lw$rtydUxPI5RWwBUl/xF+SpUVkhhkS0ynBq2CflFloZeI",
+    "role": "student",
+    "status": "active",
+    "isEmailVerified": true,
+    "createdAt": "2026-11-28T11:33:54.764Z",
+    "updatedAt": "2026-11-29T19:27:33.893Z"
+  }
+]

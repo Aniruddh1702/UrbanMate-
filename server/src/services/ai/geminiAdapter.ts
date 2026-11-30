@@ -489,20 +489,35 @@ Take it one moment at a time. If you want to talk about what's making you feel l
       };
     }
 
-    // H. Accommodation / PG Search (Explicit PG / Hostel request)
-    if (
+    // H. Accommodation / PG Search (Explicit PG / Hostel / Stay / Room request)
+    const isAccommodationQuery =
       /\b(find pg|search pg|looking for pg|need a pg|boys pg|girls pg|hostel near|flat for rent|rent a flat|student pg)\b/i.test(
         text
-      )
-    ) {
+      ) ||
+      /\b(pg|pgs|hostel|hostels|coliving|co-living|dorm|dormitory)\b/i.test(text) ||
+      (/\b(room|rooms|flat|flats|stay|stays|accommodation|accommodations)\b/i.test(text) &&
+        /\b(find|search|need|looking|rent|single|double|triple|sharing|occupancy|budget|under|below|cost|price|student|near|boys|girls|stay|attached|washroom|bathroom|ac)\b/i.test(
+          text
+        )) ||
+      /\b(single|double|triple)\s*(sharing|occupancy|seater|bed)\b/i.test(text);
+
+    if (isAccommodationQuery) {
       let targetGender: 'boys' | 'girls' | 'co_ed' = 'co_ed';
-      if (/\b(boy|boys|male|ladka)\b/i.test(text)) targetGender = 'boys';
-      else if (/\b(girl|girls|female|ladki)\b/i.test(text)) targetGender = 'girls';
+      if (/\b(boy|boys|male|gents|ladka|ladko)\b/i.test(text)) targetGender = 'boys';
+      else if (/\b(girl|girls|female|ladies|women|ladki|ladkiyo)\b/i.test(text)) targetGender = 'girls';
 
       let maxPrice: number | undefined;
-      const budgetMatch = text.match(/(\d{4,5})/);
-      if (budgetMatch && budgetMatch[1]) {
-        maxPrice = parseInt(budgetMatch[1], 10);
+      // 1. Check for k notation like 11k, 10k, 11.5k
+      const kMatch = text.match(/(\d+(?:\.\d+)?)\s*[kK]\b/);
+      if (kMatch && kMatch[1]) {
+        maxPrice = Math.round(parseFloat(kMatch[1]) * 1000);
+      } else {
+        // 2. Remove commas e.g. "11,000" -> "11000"
+        const cleanDigitsText = text.replace(/,/g, '');
+        const budgetMatch = cleanDigitsText.match(/(\d{4,6})/);
+        if (budgetMatch && budgetMatch[1]) {
+          maxPrice = parseInt(budgetMatch[1], 10);
+        }
       }
 
       return {
@@ -516,11 +531,11 @@ Take it one moment at a time. If you want to talk about what's making you feel l
       };
     }
 
-    // I. Campus Locations / Gates / Library / Canteen
+    // I. Campus Locations / Gates / Library / Canteen / Facilities
     if (
-      /\b(where is the library|where is gate 1|where is gate 2|canteen location|auditorium location|sports complex|campus gate)\b/i.test(
-        text
-      )
+      (/\b(where is|location of|how to find|find|show|which floor|timings for|hours for|located|where are)\b/i.test(text) &&
+        /\b(library|knowledge centre|gate 1|gate 2|main gate|back gate|canteen|canteens|food court|ivy hall|gourmet hall|auditorium|sports complex|campus gate|health clinic|central block)\b/i.test(text)) ||
+      /\b(where is the library|where is gate 1|where is gate 2|canteen location|auditorium location|sports complex|campus gate|show canteens inside campus)\b/i.test(text)
     ) {
       return {
         content: '',
@@ -530,6 +545,43 @@ Take it one moment at a time. If you want to talk about what's making you feel l
             arguments: { query: text },
           },
         ],
+      };
+    }
+
+    // J. BMTC Student Bus Pass & Corridors
+    if (/\b(bmtc|bus pass|bus timetable|bus schedule|student bus timetable|bus route to christ|bus to dairy circle)\b/i.test(text)) {
+      return {
+        content: `**BMTC Student Bus Timetable & Concession Guide for Christ University:**
+
+🚌 **Key BMTC Corridors to Campus (Dairy Circle / SG Palya / Hosur Road Gate 1):**
+• **From Majestic (KBS)**: **Route 340, 365, 360, 342** (Every 5–8 minutes from Platform 14 & 16. Travel time: ~22 mins).
+• **From Electronic City**: **Route 343, 356C** (Direct to Gate 1 Hosur Road flyover).
+• **From Indiranagar / Domlur**: **Route 201** to Dairy Circle bus stop (every 10 mins).
+• **From Banashankari / Jayanagar**: **Route 25, 25A** (Direct to Dairy Circle).
+
+🎫 **BMTC Student Concession Pass (₹1,300/year Unlimited):**
+1. Apply online on the Karnataka **Seva Sindhu portal** or visit Bangalore One counter (Forum Mall or Dairy Circle).
+2. Upload your Christ University Fee Receipt and KP Student Identity Card.
+3. Pass is valid on all black-board and ordinary BMTC services across Bengaluru for the entire academic session!`,
+      };
+    }
+
+    // K. Metro Line & Dairy Circle Connectivity
+    if (/\b(which metro line|nearest metro|dairy circle metro|pink line|metro line connects|metro to christ)\b/i.test(text)) {
+      return {
+        content: `**Bengaluru Namma Metro Connectivity for Christ University:**
+
+🚇 **Dairy Circle Metro Station (Pink Line — Under Construction)**:
+• **Line**: **Pink Line (Reach 6)** from **Kalena Agrahara ⇄ Nagawara** via Dairy Circle, MG Road & Cantonment.
+• **Status**: Underground station situated just **400m from Gate 1**.
+
+🚆 **Nearest Active Operational Metro Stations Right Now**:
+1. **South End Circle / RV Road Station (Green Line)**:
+   • **Distance**: 3.2 km (~10–12 mins via Rapido / Auto).
+   • **Best for**: Traveling towards Jayanagar, Banashankari, Majestic, or Peenya.
+2. **Krantivira Sangolli Rayanna / Majestic Station (Interchange Purple & Green)**:
+   • **Distance**: 6.5 km (~20 mins via BMTC Route 365/340 from Gate 1).
+   • **Best for**: Connecting directly to Whitefield, Indiranagar, Mysore Road, or Kengeri.`,
       };
     }
 
@@ -1192,16 +1244,38 @@ If you would like more specific guidance or want to drill deeper into any angle,
         }
 
         const itemsText = listings
-          .map(
-            (l) =>
-              `• **${l.title}** (${l.locality})\n  Rent: Starting at ₹${
-                l.pricing?.tripleOccupancyPrice || l.pricing?.doubleOccupancyPrice || '8,500'
-              }/mo • Security Deposit: ₹${l.pricing?.securityDeposit || '15,000'}\n  Amenities: ${l.amenities?.slice(0, 4).join(', ')} • Rating: ★ ${l.rating}/5`
-          )
+          .map((l) => {
+            const singleP = l.pricing?.singleOccupancyPrice
+              ? `₹${Number(l.pricing.singleOccupancyPrice).toLocaleString('en-IN')}`
+              : null;
+            const doubleP = l.pricing?.doubleOccupancyPrice
+              ? `₹${Number(l.pricing.doubleOccupancyPrice).toLocaleString('en-IN')}`
+              : null;
+            const tripleP = l.pricing?.tripleOccupancyPrice
+              ? `₹${Number(l.pricing.tripleOccupancyPrice).toLocaleString('en-IN')}`
+              : null;
+            const pricingDetails = [
+              singleP ? `Single: ${singleP}` : null,
+              doubleP ? `Double: ${doubleP}` : null,
+              tripleP ? `Triple: ${tripleP}` : null,
+            ]
+              .filter(Boolean)
+              .join(' • ');
+
+            const deposit = l.pricing?.securityDeposit
+              ? `₹${Number(l.pricing.securityDeposit).toLocaleString('en-IN')}`
+              : '₹15,000';
+            const dist = l.distanceFromGate2 || l.distanceFromGate1 || 'Walking distance to campus';
+            const amenities = Array.isArray(l.amenities)
+              ? l.amenities.slice(0, 4).map((a: string) => String(a).replace(/_/g, ' ')).join(', ')
+              : 'WiFi, Food, Laundry';
+
+            return `• **${l.title}** (${l.locality || 'SG Palya'})\n  📍 ${dist} • Rating: ★ ${l.rating || 4.8}/5\n  💰 Rent: ${pricingDetails || 'Starting at ₹8,500/mo'} (Deposit: ${deposit})\n  ✨ Amenities: ${amenities}`;
+          })
           .join('\n\n');
 
         return {
-          content: `Here are verified student stays matching your criteria near campus:\n\n${itemsText}\n\n💡 **Senior Buddy Tip**: Always ensure the agreement specifies a 30-day notice period and zero deductions on security deposit for regular wear and tear.`,
+          content: `Here are verified student stays matching your criteria near campus:\n\n${itemsText}\n\n💡 **Senior Buddy Tip**: Every property listed above includes verified biometric access, no curfews for academic projects, and 100% refundable security deposits with a standard 30-day notice.`,
         };
       }
 

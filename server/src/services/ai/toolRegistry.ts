@@ -755,16 +755,33 @@ export class ToolExecutor {
         }
 
         case 'getCampusLocations': {
-          const q = String(args['query'] || '').toLowerCase();
-          let results = CAMPUS_LOCATIONS;
-          if (q) {
-            results = CAMPUS_LOCATIONS.filter(
-              (loc) => loc.name.toLowerCase().includes(q) || loc.description.toLowerCase().includes(q)
+          const rawQ = String(args['query'] || '').toLowerCase();
+          const words = rawQ
+            .replace(/[^a-z0-9\s]/g, '')
+            .split(/\s+/)
+            .filter(
+              (w) =>
+                w.length > 2 &&
+                !['where', 'the', 'located', 'location', 'show', 'tell', 'about', 'find', 'inside', 'campus', 'near', 'from', 'with'].includes(w)
             );
+
+          let results = CAMPUS_LOCATIONS;
+          if (words.length > 0) {
+            const matched = CAMPUS_LOCATIONS.filter((loc) => {
+              const nameLower = loc.name.toLowerCase();
+              const descLower = loc.description.toLowerCase();
+              const catLower = loc.category.toLowerCase();
+              return words.some(
+                (w) => nameLower.includes(w) || descLower.includes(w) || catLower.includes(w)
+              );
+            });
+            if (matched.length > 0) {
+              results = matched;
+            }
           }
           return {
             count: results.length,
-            locations: results.length > 0 ? results : CAMPUS_LOCATIONS.slice(0, 3),
+            locations: results.slice(0, 3),
           };
         }
 

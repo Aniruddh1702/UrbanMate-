@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import {
   CreateServiceListingInput,
   ServiceFilterQuery,
@@ -466,15 +467,20 @@ export class LocalServicesService {
   async searchServices(
     filters: ServiceFilterQuery
   ): Promise<PaginatedResult<ServiceListingDTO>> {
-    try {
-      const result = await this.repo.find(filters);
-      return {
-        data: result.data.map((s) => this.repo.toDTO(s)),
-        meta: result.meta,
-      };
-    } catch (err) {
-      // In-Memory Fallback
-      let data = [...IN_MEMORY_SERVICES];
+    if (mongoose.connection.readyState === 1) {
+      try {
+        const result = await this.repo.find(filters);
+        return {
+          data: result.data.map((s) => this.repo.toDTO(s)),
+          meta: result.meta,
+        };
+      } catch (err) {
+        // Fall back to in-memory below
+      }
+    }
+
+    // In-Memory Fallback
+    let data = [...IN_MEMORY_SERVICES];
 
       if (filters.category) {
         data = data.filter((s) => s.category === filters.category);
@@ -489,7 +495,6 @@ export class LocalServicesService {
           totalPages: 1,
         },
       };
-    }
   }
 
   async getServiceById(id: string): Promise<ServiceListingDTO> {

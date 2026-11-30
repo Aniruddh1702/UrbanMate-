@@ -81,6 +81,21 @@ export const api = {
       }),
     getMe: () => request<UserDTO>('/auth/me'),
     logout: () => request<{ message: string }>('/auth/logout', { method: 'POST' }),
+    requestOtp: (email: string) =>
+      request<{ message: string; demoCode?: string }>('/auth/request-otp', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      }),
+    verifyOtp: (payload: { email: string; otp: string }) =>
+      request<{ resetToken: string; message: string }>('/auth/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    resetPassword: (payload: { email: string; newPassword: string; resetToken?: string }) =>
+      request<{ message: string }>('/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
   },
   profile: {
     get: () => request<StudentProfileDTO>('/profile'),
